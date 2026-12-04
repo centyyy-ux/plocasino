@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 const { query } = require('../../../lib/db');
 const { getSession } = require('../../../lib/auth');
 const { json, err } = require('../../../lib/api');
