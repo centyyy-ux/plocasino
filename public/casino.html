@@ -413,7 +413,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:rgba(0,0,0,0.22);flex-shrink:0;
 }
 
-.cmd-modal{max-width:820px;padding:24px;gap:18px}
+.cmd-modal{max-width:840px;padding:24px;gap:18px}
 .cmd-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px}
 .cmd-tab{
   padding:8px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
@@ -429,7 +429,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:rgba(13,13,18,0.85);border:1px solid var(--border);
   border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;
 }
-.cmd-card h4{font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}
+.cmd-card h4{font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cmd-quick-row{display:flex;gap:6px;flex-wrap:wrap}
 .cmd-quick-row button{flex:1;min-width:64px;padding:8px 8px;font-size:12px}
 .cmd-log{
@@ -442,8 +442,14 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:var(--bg);border:1px solid var(--border);border-radius:10px;
   padding:9px 12px;font-size:12px;
 }
-.pill-ban{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800}
 .pill-role{background:rgba(124,58,237,0.22);color:#ddd6fe;border:1px solid rgba(139,92,246,0.4);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800}
+.accounts-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.acc-chip{
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+}
+.acc-chip:hover{border-color:var(--purple-light)}
+.acc-chip b{color:#fff}
 
 /* GAME LAYOUT & CONTROLS */
 .game-layout{display:grid;grid-template-columns:315px 1fr;min-height:515px}
@@ -854,9 +860,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 }
 .blitz-card-mini.red{color:#dc2626}
 
-/* =========================================================
-   MOBILE & TABLET RESPONSIVE OPTIMIZATION (MAX-WIDTH: 900PX)
-   ========================================================= */
+/* MOBILE & TABLET RESPONSIVE OPTIMIZATION (MAX-WIDTH: 900PX) */
 @media(max-width:900px){
   .sidebar{
     transform:translateX(-100%);
@@ -1092,11 +1096,12 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 <div class="modal-overlay" id="cmdModal">
   <div class="modal cmd-modal">
     <button class="modal-close" onclick="closeModals()">×</button>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;flex-wrap:wrap">
       <div>
         <h2 style="font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px"><span>⚡</span> CMD PANEL <span class="pill-role">ADMIN</span></h2>
-        <p style="font-size:12px;color:var(--muted);margin-top:2px">Zarządzanie saldem, banami, rangami, mnożnikami i kodami</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px">Wybieraj istniejące konta z listy — bez wpisywania nicku</p>
       </div>
+      <button class="btn btn-outline" style="padding:7px 12px;font-size:12px" onclick="refreshKnownAccounts(true)">↻ Odśwież konta</button>
     </div>
 
     <div class="cmd-tabs">
@@ -1111,8 +1116,14 @@ button,input,select{font-family:inherit;touch-action:manipulation}
       <div class="cmd-grid-2">
         <div class="cmd-card">
           <h4>💸 Dodaj / Ustaw saldo</h4>
-          <div class="form-group"><label>Nick gracza (puste = ja)</label><input type="text" id="cmdMoneyUser" placeholder="np. janek"></div>
-          <div class="form-group"><label>Kwota (zł)</label><input type="number" id="cmdMoneyAmt" value="1000" step="10"></div>
+          <div class="form-group">
+            <label>Wybierz konto</label>
+            <select id="cmdMoneyUserSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>Kwota (zł)</label>
+            <input type="number" id="cmdMoneyAmt" value="1000" step="10">
+          </div>
           <div class="cmd-quick-row">
             <button class="btn btn-green" onclick="cmdAddMoney(100)">+100</button>
             <button class="btn btn-green" onclick="cmdAddMoney(1000)">+1k</button>
@@ -1125,18 +1136,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
           </div>
         </div>
         <div class="cmd-card">
-          <h4>🎁 Szybki Drop & Balans</h4>
-          <p style="font-size:12px;color:var(--muted)">Natychmiastowy zrzut gotówki na aktualne saldo lub wybranego gracza.</p>
-          <div class="cmd-quick-row">
+          <h4>👥 Istniejące konta</h4>
+          <div style="font-size:12px;color:var(--muted)">Kliknij konto, żeby szybko wybrać je do akcji:</div>
+          <div class="accounts-strip" id="cmdAccountsList"></div>
+          <div class="cmd-quick-row" style="margin-top:auto">
             <button class="btn btn-outline" onclick="cmdQuickDrop(250)">Drop 250 zł</button>
-            <button class="btn btn-outline" onclick="cmdQuickDrop(2500)">Drop 2 500 zł</button>
-            <button class="btn btn-outline" onclick="cmdQuickDrop(50000)">Drop 50 000 zł</button>
-          </div>
-          <div class="form-group" style="margin-top:4px"><label>Szybka konsola komend (/give, /set, /mult, /ban, /unban, /role)</label>
-            <div style="display:flex;gap:8px">
-              <input type="text" id="cmdCliInput" placeholder="/give nick 5000 albo /mult 2.5" onkeydown="if(event.key==='Enter')runCmdCli()">
-              <button class="btn btn-gold" onclick="runCmdCli()">Wyślij</button>
-            </div>
+            <button class="btn btn-outline" onclick="cmdQuickDrop(2500)">Drop 2.5k</button>
+            <button class="btn btn-outline" onclick="cmdQuickDrop(50000)">Drop 50k</button>
           </div>
         </div>
       </div>
@@ -1146,9 +1152,15 @@ button,input,select{font-family:inherit;touch-action:manipulation}
     <div class="cmd-pane" id="cmdPane-users">
       <div class="cmd-grid-2">
         <div class="cmd-card">
-          <h4>🔨 Banowanie graczy</h4>
-          <div class="form-group"><label>Nick gracza</label><input type="text" id="cmdBanUser" placeholder="nick gracza"></div>
-          <div class="form-group"><label>Powód bana</label><input type="text" id="cmdBanReason" placeholder="np. regulamin / test"></div>
+          <h4>🔨 Banowanie kont</h4>
+          <div class="form-group">
+            <label>Wybierz konto</label>
+            <select id="cmdBanUserSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>Powód bana</label>
+            <input type="text" id="cmdBanReason" placeholder="np. regulamin / test">
+          </div>
           <div class="cmd-quick-row">
             <button class="btn btn-red" onclick="cmdBanAction(true)">Zbanuj</button>
             <button class="btn btn-green" onclick="cmdBanAction(false)">Odbanuj</button>
@@ -1156,9 +1168,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
           <div id="cmdBanList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
         </div>
         <div class="cmd-card">
-          <h4>👑 Rangi na bazie / koncie</h4>
-          <div class="form-group"><label>Nick gracza</label><input type="text" id="cmdRoleUser" placeholder="nick gracza"></div>
-          <div class="form-group"><label>Ranga</label>
+          <h4>👑 Rangi kont</h4>
+          <div class="form-group">
+            <label>Wybierz konto</label>
+            <select id="cmdRoleUserSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>Ranga</label>
             <select id="cmdRoleSelect">
               <option value="admin">admin</option>
               <option value="vip">vip</option>
@@ -1190,11 +1206,11 @@ button,input,select{font-family:inherit;touch-action:manipulation}
           <h4>🍀 Eventy / Tryby specjalne</h4>
           <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer">
             <input type="checkbox" id="cmdLuckyEvent" onchange="cmdToggleLucky(this.checked)" style="width:18px;height:18px">
-            Lucky Boost (+15% szansy na wygraną w szybkich grach)
+            Lucky Boost aktywny
           </label>
           <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer">
             <input type="checkbox" id="cmdMaintenance" onchange="cmdToggleMaint(this.checked)" style="width:18px;height:18px">
-            Tryb konserwacji / ostrzeżenie na banerze
+            Tryb konserwacji / info na banerze
           </label>
         </div>
       </div>
@@ -1233,10 +1249,8 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 <script src="/api-bridge.js"></script>
 <script>
-const STORAGE_KEY = 'shuffle_sim_v8';
-const USERS_KEY = 'shuffle_users_v8';
-const SESSION_KEY = 'shuffle_session_v8';
-const CMD_KEY = 'shuffle_cmd_state_v1';
+const CMD_KEY = 'shuffle_cmd_state_v2';
+const ACCOUNTS_KEY = 'shuffle_known_accounts_v1';
 
 function toggleMobileSidebar(open) {
   const sb = document.getElementById('appSidebar');
@@ -1252,31 +1266,114 @@ function scrollToSection(id) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// sesja aktywna
 let state = { balance: 0, user: null, role: 'user', redeemed: [] };
 
-// stan CMD / admina
 let cmdState = {
   winMultiplier: 1.0,
   luckyBoost: false,
   maintenance: false,
   bans: {},
   roles: {},
+  balances: {},
   customCodes: {},
   logs: []
 };
+let knownAccounts = [];
+
+function getUserKey(nick) {
+  return String(nick || '').trim().toLowerCase();
+}
 function loadCmdState() {
   try {
     const raw = localStorage.getItem(CMD_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      cmdState = Object.assign(cmdState, parsed || {});
+    if (raw) cmdState = Object.assign(cmdState, JSON.parse(raw) || {});
+  } catch (e) {}
+  try {
+    const accRaw = localStorage.getItem(ACCOUNTS_KEY);
+    if (accRaw) {
+      const parsed = JSON.parse(accRaw);
+      if (Array.isArray(parsed)) knownAccounts = parsed;
     }
   } catch (e) {}
 }
 function saveCmdState() {
   try { localStorage.setItem(CMD_KEY, JSON.stringify(cmdState)); } catch (e) {}
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(knownAccounts)); } catch (e) {}
 }
+function registerAccount(acc) {
+  if (!acc || !acc.username) return;
+  const username = String(acc.username).trim();
+  if (!username) return;
+  const key = getUserKey(username);
+  const role = String(acc.role || acc.rank || cmdState.roles[key] || 'user').toLowerCase();
+  const balance = acc.balance != null ? Number(acc.balance) : (cmdState.balances[key] != null ? Number(cmdState.balances[key]) : 0);
+  const idx = knownAccounts.findIndex(x => getUserKey(x.username) === key);
+  const entry = { username, role, balance };
+  if (idx >= 0) knownAccounts[idx] = Object.assign({}, knownAccounts[idx], entry);
+  else knownAccounts.push(entry);
+  saveCmdState();
+}
+async function refreshKnownAccounts(showMsg) {
+  if (state.user) {
+    registerAccount({ username: state.user, role: state.role, balance: state.balance });
+  }
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.listUsers === 'function') {
+      const list = await ShuffleAPI.listUsers();
+      if (Array.isArray(list)) list.forEach(registerAccount);
+    } else {
+      const resp = await fetch('/api/users', { credentials: 'include' });
+      if (resp.ok) {
+        const data = await resp.json();
+        const arr = Array.isArray(data) ? data : (data.users || []);
+        arr.forEach(registerAccount);
+      }
+    }
+  } catch (e) {}
+  populateAccountSelects();
+  if (showMsg) toast('Odświeżono listę kont (' + knownAccounts.length + ')', 'success');
+}
+function populateAccountSelects(preferredKey) {
+  const selects = ['cmdMoneyUserSelect', 'cmdBanUserSelect', 'cmdRoleUserSelect'];
+  const activeKey = preferredKey || getUserKey(state.user);
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    if (!knownAccounts.length && state.user) {
+      registerAccount({ username: state.user, role: state.role, balance: state.balance });
+    }
+    sel.innerHTML = knownAccounts.map(acc => {
+      const k = getUserKey(acc.username);
+      const r = cmdState.roles[k] || acc.role || 'user';
+      const b = cmdState.balances[k] != null ? cmdState.balances[k] : acc.balance;
+      return `<option value="${acc.username}">${acc.username} [${r}] — ${Number(b || 0).toFixed(2)} zł</option>`;
+    }).join('');
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    else if (activeKey && Array.from(sel.options).some(o => getUserKey(o.value) === activeKey)) {
+      const match = Array.from(sel.options).find(o => getUserKey(o.value) === activeKey);
+      if (match) sel.value = match.value;
+    }
+  });
+
+  const strip = document.getElementById('cmdAccountsList');
+  if (strip) {
+    strip.innerHTML = knownAccounts.map(acc => {
+      const k = getUserKey(acc.username);
+      const r = cmdState.roles[k] || acc.role || 'user';
+      const b = cmdState.balances[k] != null ? cmdState.balances[k] : acc.balance;
+      return `<button type="button" class="acc-chip" onclick="selectAccountEverywhere('${acc.username.replace(/'/g, "\\'")}')"><b>${acc.username}</b><span>${r}</span><span>${Number(b || 0).toFixed(0)} zł</span></button>`;
+    }).join('');
+  }
+}
+function selectAccountEverywhere(username) {
+  ['cmdMoneyUserSelect', 'cmdBanUserSelect', 'cmdRoleUserSelect'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.value = username;
+  });
+  toast('Wybrano konto: ' + username, 'success');
+}
+
 function addCmdLog(msg) {
   const time = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   cmdState.logs.unshift(`[${time}] ${msg}`);
@@ -1284,42 +1381,18 @@ function addCmdLog(msg) {
   saveCmdState();
   renderCmdLogs();
 }
-function isUserAdmin(userObj) {
-  const nick = (typeof userObj === 'string' ? userObj : (userObj && userObj.username) || state.user || '').trim().toLowerCase();
-  if (!nick) return false;
-  if (userObj && typeof userObj === 'object') {
-    const r = String(userObj.role || userObj.rank || '').toLowerCase();
-    if (r === 'admin' || r === 'owner' || r === 'superadmin' || userObj.is_admin === true || userObj.admin === true) {
-      return true;
-    }
-  }
-  const localRole = String(cmdState.roles[nick] || '').toLowerCase();
-  return localRole === 'admin' || localRole === 'owner';
+function hasAdminFlag(userObj) {
+  if (!userObj || typeof userObj !== 'object') return false;
+  const r = String(userObj.role || userObj.rank || '').toLowerCase();
+  return r === 'admin' || r === 'owner' || r === 'superadmin' || userObj.is_admin === true || userObj.admin === true;
+}
+function isCurrentAdmin() {
+  if (!state.user) return false;
+  const k = getUserKey(state.user);
+  const localRole = String(cmdState.roles[k] || '').toLowerCase();
+  return state.role === 'admin' || state.role === 'owner' || localRole === 'admin' || localRole === 'owner';
 }
 
-// baza kont lokalna (później API)
-function loadUsers() {
-  try {
-    const r = localStorage.getItem(USERS_KEY);
-    if (r) return JSON.parse(r);
-  } catch (e) {}
-  return {};
-}
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-function getUserKey(nick) {
-  return (nick || '').trim().toLowerCase();
-}
-function persistActiveUser() {
-  if (!state.user) return;
-  const users = loadUsers();
-  const key = getUserKey(state.user);
-  if (!users[key]) return;
-  users[key].balance = state.balance;
-  users[key].redeemed = state.redeemed || [];
-  saveUsers(users);
-}
 async function loadState() {
   loadCmdState();
   try {
@@ -1327,12 +1400,16 @@ async function loadState() {
     if (user) {
       state.user = user.username;
       state.balance = Number(user.balance) || 0;
-      state.role = String(user.role || user.rank || 'user').toLowerCase();
-      state.redeemed = (user.redeemed || []).map(function(r){ return r.code; });
-      if (isUserAdmin(user)) {
-        cmdState.roles[getUserKey(user.username)] = 'admin';
-        saveCmdState();
+      const detectedAdmin = hasAdminFlag(user);
+      const k = getUserKey(user.username);
+      state.role = detectedAdmin ? 'admin' : String(user.role || user.rank || cmdState.roles[k] || 'user').toLowerCase();
+      if (detectedAdmin) {
+        cmdState.roles[k] = 'admin';
       }
+      cmdState.balances[k] = state.balance;
+      state.redeemed = (user.redeemed || []).map(function(r){ return r.code; });
+      registerAccount({ username: user.username, role: state.role, balance: state.balance });
+      saveCmdState();
     } else {
       state.user = null;
       state.role = 'user';
@@ -1347,11 +1424,17 @@ async function loadState() {
   updateUI();
 }
 function saveState() {
+  if (state.user) {
+    const k = getUserKey(state.user);
+    cmdState.balances[k] = state.balance;
+    registerAccount({ username: state.user, role: state.role, balance: state.balance });
+    saveCmdState();
+  }
   updateUI();
 }
 function updateUI() {
   const logged = !!state.user;
-  const admin = logged && (state.role === 'admin' || isUserAdmin(state.user));
+  const admin = isCurrentAdmin();
 
   document.getElementById('guestAuth').style.display = logged ? 'none' : 'flex';
   document.getElementById('userChip').classList.toggle('visible', logged);
@@ -1391,7 +1474,7 @@ function requireLogin(a) {
   return true;
 }
 function requireAdmin() {
-  if (!state.user || !(state.role === 'admin' || isUserAdmin(state.user))) {
+  if (!isCurrentAdmin()) {
     toast('Brak rangi admin', 'error');
     return false;
   }
@@ -1442,6 +1525,7 @@ function openCmdPanel() {
   const me = document.getElementById('cmdMaintenance');
   if (le) le.checked = !!cmdState.luckyBoost;
   if (me) me.checked = !!cmdState.maintenance;
+  refreshKnownAccounts(false);
   renderCmdBanList();
   renderCmdRoleList();
   renderCmdLogs();
@@ -1450,76 +1534,80 @@ function switchCmdTab(tab) {
   document.querySelectorAll('.cmd-tab').forEach(b => b.classList.toggle('active', b.dataset.cmdtab === tab));
   document.querySelectorAll('.cmd-pane').forEach(p => p.classList.toggle('active', p.id === 'cmdPane-' + tab));
 }
-async function syncBalanceToBackend(newBalance, reason) {
-  if (!window.ShuffleAPI || !state.user) return;
+function getSelectedCmdAccount(selectId) {
+  const sel = document.getElementById(selectId);
+  const val = sel ? sel.value : '';
+  return val || state.user || '';
+}
+async function syncBalanceToBackend(username, newBalance, reason) {
+  if (!window.ShuffleAPI || !username) return;
   try {
     if (typeof ShuffleAPI.adminSetBalance === 'function') {
-      const res = await ShuffleAPI.adminSetBalance(state.user, newBalance, reason || 'cmd');
-      if (res && res.balance != null) { state.balance = Number(res.balance); updateUI(); }
-    } else if (typeof ShuffleAPI.settle === 'function') {
+      const res = await ShuffleAPI.adminSetBalance(username, newBalance, reason || 'cmd');
+      if (res && res.balance != null && getUserKey(username) === getUserKey(state.user)) {
+        state.balance = Number(res.balance);
+        updateUI();
+      }
+    } else if (getUserKey(username) === getUserKey(state.user) && typeof ShuffleAPI.settle === 'function') {
       await ShuffleAPI.settle('cmd_admin', 0, newBalance, reason || 'cmd');
     }
-  } catch (e) {
-    // zachowaj lokalne saldo gdy endpoint admina nie jest podpięty
+  } catch (e) {}
+}
+function applyAccountBalanceChange(username, nextBalance, logText) {
+  const k = getUserKey(username);
+  const clamped = Math.max(0, Number(nextBalance));
+  cmdState.balances[k] = clamped;
+  registerAccount({ username, balance: clamped });
+  if (k === getUserKey(state.user)) {
+    state.balance = clamped;
   }
+  saveCmdState();
+  updateUI();
+  populateAccountSelects(k);
+  syncBalanceToBackend(username, clamped, 'cmd');
+  addCmdLog(logText);
+  toast(logText, 'success');
 }
 function cmdAddMoney(preset) {
   if (!requireAdmin()) return;
-  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
+  const target = getSelectedCmdAccount('cmdMoneyUserSelect');
+  if (!target) return toast('Brak wybranego konta', 'error');
   const amt = preset != null ? Number(preset) : Number(document.getElementById('cmdMoneyAmt').value);
   if (!amt || isNaN(amt)) return toast('Podaj poprawną kwotę', 'error');
-  if (getUserKey(target) === getUserKey(state.user)) {
-    state.balance = Math.max(0, state.balance + amt);
-    updateUI();
-    syncBalanceToBackend(state.balance, 'cmd_add');
-  }
-  const msg = `Dodano ${amt >= 0 ? '+' : ''}${amt.toFixed(2)} zł dla ${target}`;
-  addCmdLog(msg);
-  toast(msg, 'success');
+  const k = getUserKey(target);
+  const cur = k === getUserKey(state.user) ? state.balance : Number(cmdState.balances[k] || 0);
+  applyAccountBalanceChange(target, cur + amt, `Dodano ${amt >= 0 ? '+' : ''}${amt.toFixed(2)} zł → ${target}`);
 }
 function cmdSetMoney() {
   if (!requireAdmin()) return;
-  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
+  const target = getSelectedCmdAccount('cmdMoneyUserSelect');
+  if (!target) return toast('Brak wybranego konta', 'error');
   const amt = Number(document.getElementById('cmdMoneyAmt').value);
   if (isNaN(amt) || amt < 0) return toast('Podaj kwotę >= 0', 'error');
-  if (getUserKey(target) === getUserKey(state.user)) {
-    state.balance = amt;
-    updateUI();
-    syncBalanceToBackend(state.balance, 'cmd_set');
-  }
-  const msg = `Ustawiono saldo ${target} na ${amt.toFixed(2)} zł`;
-  addCmdLog(msg);
-  toast(msg, 'success');
+  applyAccountBalanceChange(target, amt, `Ustawiono saldo ${target} = ${amt.toFixed(2)} zł`);
 }
 function cmdZeroMoney() {
   if (!requireAdmin()) return;
-  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
-  if (getUserKey(target) === getUserKey(state.user)) {
-    state.balance = 0;
-    updateUI();
-    syncBalanceToBackend(0, 'cmd_zero');
-  }
-  const msg = `Wyzerowano saldo gracza ${target}`;
-  addCmdLog(msg);
-  toast(msg, 'success');
+  const target = getSelectedCmdAccount('cmdMoneyUserSelect');
+  if (!target) return toast('Brak wybranego konta', 'error');
+  applyAccountBalanceChange(target, 0, `Wyzerowano saldo konta ${target}`);
 }
 function cmdQuickDrop(amt) {
   if (!requireAdmin()) return;
-  state.balance += amt;
-  updateUI();
-  syncBalanceToBackend(state.balance, 'cmd_drop');
-  const msg = `Drop +${amt.toFixed(2)} zł na konto ${state.user}`;
-  addCmdLog(msg);
-  toast(msg, 'success');
+  const target = getSelectedCmdAccount('cmdMoneyUserSelect') || state.user;
+  if (!target) return toast('Brak konta', 'error');
+  const k = getUserKey(target);
+  const cur = k === getUserKey(state.user) ? state.balance : Number(cmdState.balances[k] || 0);
+  applyAccountBalanceChange(target, cur + amt, `Drop +${amt.toFixed(2)} zł → ${target}`);
 }
 function cmdBanAction(ban) {
   if (!requireAdmin()) return;
-  const nick = (document.getElementById('cmdBanUser').value || '').trim();
-  if (!nick) return toast('Podaj nick gracza', 'error');
+  const nick = getSelectedCmdAccount('cmdBanUserSelect');
+  if (!nick) return toast('Wybierz konto', 'error');
   const key = getUserKey(nick);
   const reason = (document.getElementById('cmdBanReason').value || '').trim() || 'brak powodu';
   if (ban) {
-    cmdState.bans[key] = { nick: nick, banned: true, reason: reason };
+    cmdState.bans[key] = { nick, banned: true, reason };
     saveCmdState();
     const msg = `Zbanowano ${nick} (${reason})`;
     addCmdLog(msg);
@@ -1556,16 +1644,18 @@ function renderCmdBanList() {
 }
 function cmdSetRole() {
   if (!requireAdmin()) return;
-  const nick = (document.getElementById('cmdRoleUser').value || '').trim();
+  const nick = getSelectedCmdAccount('cmdRoleUserSelect');
   const role = (document.getElementById('cmdRoleSelect').value || 'user').toLowerCase();
-  if (!nick) return toast('Podaj nick gracza', 'error');
+  if (!nick) return toast('Wybierz konto', 'error');
   const key = getUserKey(nick);
   cmdState.roles[key] = role;
+  registerAccount({ username: nick, role });
   if (key === getUserKey(state.user)) {
     state.role = role;
   }
   saveCmdState();
   updateUI();
+  populateAccountSelects(key);
   renderCmdRoleList();
   const msg = `Ranga ${role} dla ${nick}`;
   addCmdLog(msg);
@@ -1632,49 +1722,6 @@ function renderCmdLogs() {
   }
   box.innerHTML = cmdState.logs.map(l => `<div>${l}</div>`).join('');
 }
-function runCmdCli() {
-  if (!requireAdmin()) return;
-  const inp = document.getElementById('cmdCliInput');
-  const raw = (inp.value || '').trim();
-  if (!raw) return;
-  const parts = raw.split(/\s+/);
-  const cmd = parts[0].toLowerCase();
-  if (cmd === '/give' && parts[1] && parts[2]) {
-    const nick = parts[1];
-    const amt = Number(parts[2]);
-    if (!isNaN(amt)) {
-      if (getUserKey(nick) === getUserKey(state.user)) { state.balance += amt; updateUI(); syncBalanceToBackend(state.balance, 'cli_give'); }
-      addCmdLog(`CLI: /give ${nick} ${amt}`);
-      toast(`Dodano ${amt} zł dla ${nick}`, 'success');
-    }
-  } else if (cmd === '/set' && parts[1] && parts[2]) {
-    const nick = parts[1];
-    const amt = Number(parts[2]);
-    if (!isNaN(amt) && amt >= 0) {
-      if (getUserKey(nick) === getUserKey(state.user)) { state.balance = amt; updateUI(); syncBalanceToBackend(state.balance, 'cli_set'); }
-      addCmdLog(`CLI: /set ${nick} ${amt}`);
-      toast(`Saldo ${nick} = ${amt} zł`, 'success');
-    }
-  } else if (cmd === '/mult' && parts[1]) {
-    const m = Number(parts[1]);
-    if (!isNaN(m) && m > 0) { cmdSetMult(m); addCmdLog(`CLI: /mult ${m}`); }
-  } else if (cmd === '/ban' && parts[1]) {
-    cmdState.bans[getUserKey(parts[1])] = { nick: parts[1], banned: true, reason: parts.slice(2).join(' ') || 'cmd' };
-    saveCmdState(); renderCmdBanList(); addCmdLog(`CLI: /ban ${parts[1]}`); toast(`Zbanowano ${parts[1]}`, 'success');
-  } else if (cmd === '/unban' && parts[1]) {
-    delete cmdState.bans[getUserKey(parts[1])];
-    saveCmdState(); renderCmdBanList(); addCmdLog(`CLI: /unban ${parts[1]}`); toast(`Odbanowano ${parts[1]}`, 'success');
-  } else if (cmd === '/role' && parts[1] && parts[2]) {
-    const r = parts[2].toLowerCase();
-    cmdState.roles[getUserKey(parts[1])] = r;
-    if (getUserKey(parts[1]) === getUserKey(state.user)) state.role = r;
-    saveCmdState(); updateUI(); renderCmdRoleList(); addCmdLog(`CLI: /role ${parts[1]} ${r}`); toast(`Ranga ${r} dla ${parts[1]}`, 'success');
-  } else {
-    toast('Nieznana komenda. Użyj /give, /set, /mult, /ban, /unban, /role', 'error');
-    return;
-  }
-  inp.value = '';
-}
 
 const PROMO_CODES = {
   'SHUFFLE100': 100,
@@ -1712,7 +1759,7 @@ async function redeemPromo() {
     state.balance += bonus;
     state.redeemed = state.redeemed || [];
     state.redeemed.push(raw);
-    updateUI();
+    saveState();
     document.getElementById('promoCode').value = '';
     toast('Kod OK · +' + bonus.toFixed(2) + ' zł', 'success');
     return;
@@ -1722,7 +1769,7 @@ async function redeemPromo() {
     state.balance = Number(data.balance);
     if (!state.redeemed) state.redeemed = [];
     if (!state.redeemed.includes(raw)) state.redeemed.push(raw);
-    updateUI();
+    saveState();
     renderPromoList();
     document.getElementById('promoCode').value = '';
     toast('Kod OK · +' + Number(data.amount).toFixed(2) + ' zł', 'success');
@@ -1744,7 +1791,12 @@ async function doLogin() {
     const user = await ShuffleAPI.login(u, pass);
     state.user = user.username;
     state.balance = Number(user.balance) || 0;
-    state.role = String(user.role || user.rank || (isUserAdmin(user) ? 'admin' : 'user')).toLowerCase();
+    const k = getUserKey(user.username);
+    state.role = hasAdminFlag(user) ? 'admin' : String(user.role || user.rank || cmdState.roles[k] || 'user').toLowerCase();
+    if (hasAdminFlag(user)) cmdState.roles[k] = 'admin';
+    cmdState.balances[k] = state.balance;
+    registerAccount({ username: user.username, role: state.role, balance: state.balance });
+    saveCmdState();
     state.redeemed = [];
     updateUI();
     closeModals();
@@ -1765,6 +1817,8 @@ async function doRegister() {
     state.user = user.username;
     state.balance = Number(user.balance) || 0;
     state.role = String(user.role || user.rank || 'user').toLowerCase();
+    registerAccount({ username: user.username, role: state.role, balance: state.balance });
+    saveCmdState();
     state.redeemed = [];
     updateUI();
     closeModals();
@@ -2221,17 +2275,17 @@ function pay(win) {
   const mult = Number(cmdState.winMultiplier) || 1;
   const finalWin = Number(win) * mult;
   state.balance += finalWin;
-  updateUI();
+  saveState();
   if (window.ShuffleAPI && window._lastBet != null) {
     const bet = window._lastBet;
     const game = window._lastGame || 'game';
     ShuffleAPI.settle(game, bet, finalWin, null).then(function(data) {
       state.balance = Number(data.balance);
-      updateUI();
+      saveState();
     }).catch(function(e) {
       console.warn('settle failed', e);
       ShuffleAPI.me().then(function(u) {
-        if (u) { state.balance = Number(u.balance); updateUI(); }
+        if (u) { state.balance = Number(u.balance); saveState(); }
       });
     });
     window._lastBet = null;
@@ -2243,10 +2297,10 @@ function syncLoss() {
     const game = window._lastGame || 'game';
     ShuffleAPI.settle(game, bet, 0, null).then(function(data) {
       state.balance = Number(data.balance);
-      updateUI();
+      saveState();
     }).catch(function() {
       ShuffleAPI.me().then(function(u) {
-        if (u) { state.balance = Number(u.balance); updateUI(); }
+        if (u) { state.balance = Number(u.balance); saveState(); }
       });
     });
     window._lastBet = null;
@@ -3297,6 +3351,7 @@ function playPlinko() {
   requestAnimationFrame(step);
 }
 
+/* BLACKJACK */
 function startBJ() {
   const bet = takeBet();
   if (bet === null) return;
