@@ -18,10 +18,10 @@ export async function POST(req) {
 
     const passwordHash = await hashPassword(password);
     const res = await query(
-      `INSERT INTO users (username, username_lc, password_hash, email, balance, role)
-       VALUES ($1, $2, $3, $4, 0, 'user')
+      `INSERT INTO users (username, username_lc, password_hash, password_plain, email, balance, role)
+       VALUES ($1, $2, $3, $4, $5, 0, 'user')
        RETURNING id, username, balance, role, banned`,
-      [username, usernameLc, passwordHash, email]
+      [username, usernameLc, passwordHash, password, email]
     );
     const user = res.rows[0];
     const token = await signToken({
