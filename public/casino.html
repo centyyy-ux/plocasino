@@ -130,7 +130,24 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;
   box-shadow:0 2px 10px rgba(124,58,237,0.45);
 }
+.nav-item.cmd-item{
+  display:none;
+  background:linear-gradient(90deg,rgba(239,68,68,0.18),rgba(245,158,11,0.12));
+  border:1px solid rgba(245,158,11,0.45);
+  color:#fde68a;font-weight:800;
+}
+.nav-item.cmd-item.visible{display:flex}
+.nav-item.cmd-item:hover{
+  background:linear-gradient(90deg,rgba(239,68,68,0.28),rgba(245,158,11,0.2));
+  color:#fff;box-shadow:0 4px 20px rgba(245,158,11,0.25);
+}
+.nav-item.cmd-item .badge.cmd-badge{
+  background:linear-gradient(135deg,#ef4444,#d97706);
+  color:#fff;box-shadow:0 2px 10px rgba(239,68,68,0.45);
+}
 .nav-divider{height:1px;background:var(--border);margin:10px 16px}
+.nav-divider.cmd-divider{display:none}
+.nav-divider.cmd-divider.visible{display:block}
 
 /* MAIN & TOPBAR */
 .main{margin-left:252px;flex:1;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;width:calc(100% - 252px)}
@@ -163,6 +180,17 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 }
 .user-chip.visible{display:flex}
 .user-name{font-weight:700;font-size:14px;color:#fff;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-tag{
+  display:none;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;
+  background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;letter-spacing:0.5px;
+}
+.admin-tag.visible{display:inline-block}
+.mult-pill{
+  display:none;align-items:center;gap:4px;
+  background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);
+  color:#fbbf24;font-size:11px;font-weight:800;padding:4px 9px;border-radius:9px;
+}
+.mult-pill.visible{display:inline-flex}
 .balance-box{
   display:flex;align-items:center;gap:14px;
   background:linear-gradient(145deg,var(--bg3),var(--bg2));
@@ -214,6 +242,11 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   box-shadow:0 4px 18px rgba(239,68,68,0.4);
 }
 .btn-red:hover:not(:disabled){box-shadow:0 6px 26px rgba(239,68,68,0.65);transform:translateY(-1.5px)}
+.btn-gold{
+  background:linear-gradient(135deg,#f59e0b,#d97706);color:#120b00;font-weight:800;
+  box-shadow:0 4px 18px rgba(245,158,11,0.38);
+}
+.btn-gold:hover:not(:disabled){box-shadow:0 6px 24px rgba(245,158,11,0.6);transform:translateY(-1.5px)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 
 /* CONTENT & BANNERS */
@@ -345,8 +378,10 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .mb-item span:first-child{font-size:18px;transition:transform .2s}
 .mb-item.active,.mb-item:active{color:var(--purple-light)}
 .mb-item:active span:first-child{transform:scale(1.2)}
+.mb-item.cmd-mb{display:none;color:#fbbf24}
+.mb-item.cmd-mb.visible{display:flex}
 
-/* MODALS */
+/* MODALS & CMD PANEL */
 .modal-overlay{
   position:fixed;inset:0;background:rgba(3,3,6,.86);
   display:none;align-items:center;justify-content:center;
@@ -377,6 +412,38 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   font-size:18px;font-weight:900;text-align:center;letter-spacing:0.5px;
   background:rgba(0,0,0,0.22);flex-shrink:0;
 }
+
+.cmd-modal{max-width:820px;padding:24px;gap:18px}
+.cmd-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px}
+.cmd-tab{
+  padding:8px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+  color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;transition:.2s;
+}
+.cmd-tab.active,.cmd-tab:hover{
+  background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.55);color:#fde68a;
+}
+.cmd-pane{display:none;flex-direction:column;gap:14px}
+.cmd-pane.active{display:flex}
+.cmd-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmd-card{
+  background:rgba(13,13,18,0.85);border:1px solid var(--border);
+  border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;
+}
+.cmd-card h4{font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}
+.cmd-quick-row{display:flex;gap:6px;flex-wrap:wrap}
+.cmd-quick-row button{flex:1;min-width:64px;padding:8px 8px;font-size:12px}
+.cmd-log{
+  background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;max-height:170px;overflow-y:auto;font-family:monospace;font-size:11.5px;
+  display:flex;flex-direction:column;gap:5px;color:#cbd5e1;
+}
+.cmd-list-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:9px 12px;font-size:12px;
+}
+.pill-ban{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800}
+.pill-role{background:rgba(124,58,237,0.22);color:#ddd6fe;border:1px solid rgba(139,92,246,0.4);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800}
 
 /* GAME LAYOUT & CONTROLS */
 .game-layout{display:grid;grid-template-columns:315px 1fr;min-height:515px}
@@ -791,7 +858,6 @@ button,input,select{font-family:inherit;touch-action:manipulation}
    MOBILE & TABLET RESPONSIVE OPTIMIZATION (MAX-WIDTH: 900PX)
    ========================================================= */
 @media(max-width:900px){
-  /* Drawer Navigation */
   .sidebar{
     transform:translateX(-100%);
     width:270px;
@@ -805,13 +871,12 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .mobile-brand{display:flex}
   .mobile-bottom-nav{display:flex}
 
-  /* Compact Sticky Topbar */
   .topbar{height:62px;padding:0 14px}
   .auth-area{gap:6px}
   .auth-area .btn{padding:8px 11px;font-size:12px}
-  .user-chip{padding:5px 9px;gap:8px}
+  .user-chip{padding:5px 9px;gap:6px}
   .user-chip > div > div:first-child{display:none}
-  .user-name{font-size:13px;max-width:74px}
+  .user-name{font-size:13px;max-width:70px}
   .user-chip .btn{padding:5px 8px;font-size:11px}
 
   .balance-box{padding:5px 10px;gap:8px;border-radius:11px}
@@ -819,7 +884,6 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .balance-amount{font-size:13px}
   #promoBtn{padding:7px 10px;font-size:11px}
 
-  /* Content & Swipeable Banners */
   .content{padding:16px 14px}
   .locked-banner{flex-direction:column;align-items:stretch;text-align:center;padding:14px;font-size:13px;gap:12px}
   .locked-banner > div{justify-content:center}
@@ -837,7 +901,6 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   }
   .banner h3{font-size:19px}
 
-  /* 3-Column Compact Game Grid on Phones */
   .section{margin-bottom:28px}
   .section-title{font-size:17px}
   .game-grid{grid-template-columns:repeat(3,1fr);gap:10px}
@@ -848,7 +911,6 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .live-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .live-card .game-thumb{height:105px}
 
-  /* Bottom-Sheet Modals on Mobile */
   .modal-overlay{padding:0;align-items:flex-end}
   .modal{
     border-radius:22px 22px 0 0;max-height:92vh;max-width:100%;
@@ -858,17 +920,15 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
   .modal-header{padding:14px 44px 14px 16px;font-size:16px}
   .modal-close{top:10px;right:12px}
+  .cmd-grid-2{grid-template-columns:1fr}
 
-  /* Game Layout: Visual on Top, Controls Below */
   .game-layout{display:flex;flex-direction:column-reverse;min-height:auto}
   .game-visual{min-height:290px;padding:18px 14px}
   .game-controls{border-right:none;border-top:1px solid var(--border);padding:16px 14px 22px;gap:12px}
 
-  /* Prevent iOS auto-zoom on input focus */
   .form-group input,.form-group select{font-size:16px;padding:11px 12px}
   .quick-bets button{padding:10px 4px;font-size:13px}
 
-  /* Mobile Game Adjustments */
   .roulette-table{gap:2.5px}
   .roulette-cell{min-height:36px;font-size:11px;border-radius:5px}
   .roulette-outside button{padding:9px 4px;font-size:11px}
@@ -905,8 +965,9 @@ button,input,select{font-family:inherit;touch-action:manipulation}
     <div class="nav-item active" onclick="showHome();toggleMobileSidebar(false)"><span>🏠</span><span>Strona Główna</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>⭐</span><span>Ulubione</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>📢</span><span>Najnowsze</span></div>
+    <div class="nav-item cmd-item" id="cmdNavItem" onclick="openCmdPanel();toggleMobileSidebar(false)"><span>⚡</span><span>CMD</span><span class="badge cmd-badge">ADMIN</span></div>
   </div>
-  <div class="nav-divider"></div>
+  <div class="nav-divider cmd-divider" id="cmdDivider"></div>
   <div class="nav-section">
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>🎲</span><span>Ostatnio Grane</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>🏆</span><span>Wyzwania</span><span class="badge">10</span></div>
@@ -945,10 +1006,14 @@ button,input,select{font-family:inherit;touch-action:manipulation}
     <div class="user-chip" id="userChip">
       <div>
         <div style="font-size:11px;color:var(--muted)">Zalogowany</div>
-        <div class="user-name" id="userName">—</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="user-name" id="userName">—</span>
+          <span class="admin-tag" id="adminBadge">ADMIN</span>
+        </div>
       </div>
       <button class="btn btn-outline" style="padding:6px 12px;font-size:12px" onclick="logout()">Wyloguj</button>
     </div>
+    <div class="mult-pill" id="multPill">⚡ <span id="multPillVal">1.00</span>x</div>
     <div class="balance-box">
       <div>
         <div style="font-size:11px;color:var(--muted)">Saldo</div>
@@ -990,8 +1055,8 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 <nav class="mobile-bottom-nav">
   <div class="mb-item" onclick="toggleMobileSidebar(true)"><span>☰</span><span>Menu</span></div>
   <div class="mb-item active" onclick="showHome();window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span><span>Kasyno</span></div>
+  <div class="mb-item cmd-mb" id="mbCmdBtn" onclick="openCmdPanel()"><span>⚡</span><span>CMD</span></div>
   <div class="mb-item" onclick="scrollToSection('slotsGrid')"><span>🎰</span><span>Automaty</span></div>
-  <div class="mb-item" onclick="scrollToSection('liveGrid')"><span>📹</span><span>Na żywo</span></div>
   <div class="mb-item" onclick="tryPromo()"><span>🎁</span><span>Kod</span></div>
 </nav>
 
@@ -1023,6 +1088,136 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   <div id="promoList" style="margin-top:18px;font-size:12px;color:var(--muted)"></div>
 </div></div>
 
+<!-- ADMIN CMD PANEL MODAL -->
+<div class="modal-overlay" id="cmdModal">
+  <div class="modal cmd-modal">
+    <button class="modal-close" onclick="closeModals()">×</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px">
+      <div>
+        <h2 style="font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px"><span>⚡</span> CMD PANEL <span class="pill-role">ADMIN</span></h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px">Zarządzanie saldem, banami, rangami, mnożnikami i kodami</p>
+      </div>
+    </div>
+
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" data-cmdtab="economy" onclick="switchCmdTab('economy')">💰 Hajs & Saldo</button>
+      <button class="cmd-tab" data-cmdtab="users" onclick="switchCmdTab('users')">🛡️ Ban & Rangi</button>
+      <button class="cmd-tab" data-cmdtab="mults" onclick="switchCmdTab('mults')">🚀 Mnożniki & Eventy</button>
+      <button class="cmd-tab" data-cmdtab="codes" onclick="switchCmdTab('codes')">🎟️ Kody & Logi</button>
+    </div>
+
+    <!-- TAB 1: HAJS -->
+    <div class="cmd-pane active" id="cmdPane-economy">
+      <div class="cmd-grid-2">
+        <div class="cmd-card">
+          <h4>💸 Dodaj / Ustaw saldo</h4>
+          <div class="form-group"><label>Nick gracza (puste = ja)</label><input type="text" id="cmdMoneyUser" placeholder="np. janek"></div>
+          <div class="form-group"><label>Kwota (zł)</label><input type="number" id="cmdMoneyAmt" value="1000" step="10"></div>
+          <div class="cmd-quick-row">
+            <button class="btn btn-green" onclick="cmdAddMoney(100)">+100</button>
+            <button class="btn btn-green" onclick="cmdAddMoney(1000)">+1k</button>
+            <button class="btn btn-green" onclick="cmdAddMoney(10000)">+10k</button>
+          </div>
+          <div class="cmd-quick-row">
+            <button class="btn btn-purple" onclick="cmdAddMoney()">Dodaj kwotę</button>
+            <button class="btn btn-gold" onclick="cmdSetMoney()">Ustaw dokładnie</button>
+            <button class="btn btn-red" onclick="cmdZeroMoney()">Wyzeruj</button>
+          </div>
+        </div>
+        <div class="cmd-card">
+          <h4>🎁 Szybki Drop & Balans</h4>
+          <p style="font-size:12px;color:var(--muted)">Natychmiastowy zrzut gotówki na aktualne saldo lub wybranego gracza.</p>
+          <div class="cmd-quick-row">
+            <button class="btn btn-outline" onclick="cmdQuickDrop(250)">Drop 250 zł</button>
+            <button class="btn btn-outline" onclick="cmdQuickDrop(2500)">Drop 2 500 zł</button>
+            <button class="btn btn-outline" onclick="cmdQuickDrop(50000)">Drop 50 000 zł</button>
+          </div>
+          <div class="form-group" style="margin-top:4px"><label>Szybka konsola komend (/give, /set, /mult, /ban, /unban, /role)</label>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="cmdCliInput" placeholder="/give nick 5000 albo /mult 2.5" onkeydown="if(event.key==='Enter')runCmdCli()">
+              <button class="btn btn-gold" onclick="runCmdCli()">Wyślij</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BAN & RANGI -->
+    <div class="cmd-pane" id="cmdPane-users">
+      <div class="cmd-grid-2">
+        <div class="cmd-card">
+          <h4>🔨 Banowanie graczy</h4>
+          <div class="form-group"><label>Nick gracza</label><input type="text" id="cmdBanUser" placeholder="nick gracza"></div>
+          <div class="form-group"><label>Powód bana</label><input type="text" id="cmdBanReason" placeholder="np. regulamin / test"></div>
+          <div class="cmd-quick-row">
+            <button class="btn btn-red" onclick="cmdBanAction(true)">Zbanuj</button>
+            <button class="btn btn-green" onclick="cmdBanAction(false)">Odbanuj</button>
+          </div>
+          <div id="cmdBanList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+        </div>
+        <div class="cmd-card">
+          <h4>👑 Rangi na bazie / koncie</h4>
+          <div class="form-group"><label>Nick gracza</label><input type="text" id="cmdRoleUser" placeholder="nick gracza"></div>
+          <div class="form-group"><label>Ranga</label>
+            <select id="cmdRoleSelect">
+              <option value="admin">admin</option>
+              <option value="vip">vip</option>
+              <option value="user">user</option>
+            </select>
+          </div>
+          <button class="btn btn-purple" onclick="cmdSetRole()">Nadaj rangę</button>
+          <div id="cmdRoleList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MNOŻNIKI & EVENTY -->
+    <div class="cmd-pane" id="cmdPane-mults">
+      <div class="cmd-grid-2">
+        <div class="cmd-card">
+          <h4>⚡ Mnożnik wygranych (Global Boost)</h4>
+          <p style="font-size:12px;color:var(--muted)">Mnoży każdą wygraną wypłatę w grach (np. 1.5x, 2.0x, 3.0x).</p>
+          <div class="form-group"><label>Wartość mnożnika</label><input type="number" id="cmdMultVal" value="2.0" step="0.25" min="0.1" max="50"></div>
+          <div class="cmd-quick-row">
+            <button class="btn btn-outline" onclick="cmdSetMult(1)">1.0x (Off)</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(1.5)">1.5x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(2)">2.0x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(5)">5.0x</button>
+          </div>
+          <button class="btn btn-purple" onclick="cmdSetMult()">Zastosuj mnożnik</button>
+        </div>
+        <div class="cmd-card">
+          <h4>🍀 Eventy / Tryby specjalne</h4>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer">
+            <input type="checkbox" id="cmdLuckyEvent" onchange="cmdToggleLucky(this.checked)" style="width:18px;height:18px">
+            Lucky Boost (+15% szansy na wygraną w szybkich grach)
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer">
+            <input type="checkbox" id="cmdMaintenance" onchange="cmdToggleMaint(this.checked)" style="width:18px;height:18px">
+            Tryb konserwacji / ostrzeżenie na banerze
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: KODY & LOGI -->
+    <div class="cmd-pane" id="cmdPane-codes">
+      <div class="cmd-card">
+        <h4>🎟️ Stwórz nowy kod promocyjny</h4>
+        <div class="cmd-grid-2">
+          <div class="form-group"><label>Nazwa kodu</label><input type="text" id="cmdNewCodeName" placeholder="np. ADMIN5000" style="text-transform:uppercase"></div>
+          <div class="form-group"><label>Kwota (zł)</label><input type="number" id="cmdNewCodeAmt" value="5000" min="1"></div>
+        </div>
+        <button class="btn btn-green" onclick="cmdCreatePromo()">Dodaj kod</button>
+      </div>
+      <div class="cmd-card">
+        <h4>📜 Logi CMD</h4>
+        <div class="cmd-log" id="cmdLogBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="gameModal">
   <div class="modal">
     <button class="modal-close" onclick="closeGame()">×</button>
@@ -1041,6 +1236,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 const STORAGE_KEY = 'shuffle_sim_v8';
 const USERS_KEY = 'shuffle_users_v8';
 const SESSION_KEY = 'shuffle_session_v8';
+const CMD_KEY = 'shuffle_cmd_state_v1';
 
 function toggleMobileSidebar(open) {
   const sb = document.getElementById('appSidebar');
@@ -1057,7 +1253,49 @@ function scrollToSection(id) {
 }
 
 // sesja aktywna
-let state = { balance: 0, user: null, redeemed: [] };
+let state = { balance: 0, user: null, role: 'user', redeemed: [] };
+
+// stan CMD / admina
+let cmdState = {
+  winMultiplier: 1.0,
+  luckyBoost: false,
+  maintenance: false,
+  bans: {},
+  roles: {},
+  customCodes: {},
+  logs: []
+};
+function loadCmdState() {
+  try {
+    const raw = localStorage.getItem(CMD_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      cmdState = Object.assign(cmdState, parsed || {});
+    }
+  } catch (e) {}
+}
+function saveCmdState() {
+  try { localStorage.setItem(CMD_KEY, JSON.stringify(cmdState)); } catch (e) {}
+}
+function addCmdLog(msg) {
+  const time = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  cmdState.logs.unshift(`[${time}] ${msg}`);
+  if (cmdState.logs.length > 60) cmdState.logs.pop();
+  saveCmdState();
+  renderCmdLogs();
+}
+function isUserAdmin(userObj) {
+  const nick = (typeof userObj === 'string' ? userObj : (userObj && userObj.username) || state.user || '').trim().toLowerCase();
+  if (!nick) return false;
+  if (userObj && typeof userObj === 'object') {
+    const r = String(userObj.role || userObj.rank || '').toLowerCase();
+    if (r === 'admin' || r === 'owner' || r === 'superadmin' || userObj.is_admin === true || userObj.admin === true) {
+      return true;
+    }
+  }
+  const localRole = String(cmdState.roles[nick] || '').toLowerCase();
+  return localRole === 'admin' || localRole === 'owner';
+}
 
 // baza kont lokalna (później API)
 function loadUsers() {
@@ -1083,19 +1321,27 @@ function persistActiveUser() {
   saveUsers(users);
 }
 async function loadState() {
+  loadCmdState();
   try {
     const user = await ShuffleAPI.me();
     if (user) {
       state.user = user.username;
       state.balance = Number(user.balance) || 0;
+      state.role = String(user.role || user.rank || 'user').toLowerCase();
       state.redeemed = (user.redeemed || []).map(function(r){ return r.code; });
+      if (isUserAdmin(user)) {
+        cmdState.roles[getUserKey(user.username)] = 'admin';
+        saveCmdState();
+      }
     } else {
       state.user = null;
+      state.role = 'user';
       state.balance = 0;
       state.redeemed = [];
     }
   } catch (e) {
     state.user = null;
+    state.role = 'user';
     state.balance = 0;
   }
   updateUI();
@@ -1105,10 +1351,29 @@ function saveState() {
 }
 function updateUI() {
   const logged = !!state.user;
+  const admin = logged && (state.role === 'admin' || isUserAdmin(state.user));
+
   document.getElementById('guestAuth').style.display = logged ? 'none' : 'flex';
   document.getElementById('userChip').classList.toggle('visible', logged);
   document.getElementById('lockedBanner').classList.toggle('visible', !logged);
   document.getElementById('userName').textContent = state.user || '—';
+  document.getElementById('adminBadge').classList.toggle('visible', admin);
+
+  const cmdNav = document.getElementById('cmdNavItem');
+  const cmdDiv = document.getElementById('cmdDivider');
+  const mbCmd = document.getElementById('mbCmdBtn');
+  if (cmdNav) cmdNav.classList.toggle('visible', admin);
+  if (cmdDiv) cmdDiv.classList.toggle('visible', admin);
+  if (mbCmd) mbCmd.classList.toggle('visible', admin);
+
+  const mult = Number(cmdState.winMultiplier) || 1;
+  const pill = document.getElementById('multPill');
+  const pillVal = document.getElementById('multPillVal');
+  if (pill && pillVal) {
+    pill.classList.toggle('visible', logged && mult !== 1);
+    pillVal.textContent = mult.toFixed(2).replace(/\.00$/, '');
+  }
+
   const balEl = document.getElementById('balanceDisplay');
   balEl.textContent = state.balance.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
   balEl.style.transform = 'scale(1.1)';
@@ -1118,12 +1383,25 @@ function updateUI() {
 }
 function requireLogin(a) {
   if (!state.user) { toast('Musisz się zalogować, żeby ' + a, 'error'); openLogin(); return false; }
+  const banInfo = cmdState.bans[getUserKey(state.user)];
+  if (banInfo && banInfo.banned) {
+    toast('Konto zbanowane' + (banInfo.reason ? ': ' + banInfo.reason : ''), 'error');
+    return false;
+  }
+  return true;
+}
+function requireAdmin() {
+  if (!state.user || !(state.role === 'admin' || isUserAdmin(state.user))) {
+    toast('Brak rangi admin', 'error');
+    return false;
+  }
   return true;
 }
 function tryPromo() { if (!requireLogin('użyć kodu')) return; openPromo(); }
 async function logout() {
   try { await ShuffleAPI.logout(); } catch (e) {}
   state.user = null;
+  state.role = 'user';
   state.balance = 0;
   state.redeemed = [];
   updateUI();
@@ -1152,6 +1430,250 @@ function openPromo() {
   const el = document.getElementById('promoCode');
   if (el) el.value = '';
   renderPromoList();
+}
+
+/* ================= ADMIN CMD FUNCTIONS ================= */
+function openCmdPanel() {
+  if (!requireAdmin()) return;
+  closeModals();
+  document.getElementById('cmdModal').classList.add('open');
+  document.getElementById('cmdMultVal').value = cmdState.winMultiplier || 1;
+  const le = document.getElementById('cmdLuckyEvent');
+  const me = document.getElementById('cmdMaintenance');
+  if (le) le.checked = !!cmdState.luckyBoost;
+  if (me) me.checked = !!cmdState.maintenance;
+  renderCmdBanList();
+  renderCmdRoleList();
+  renderCmdLogs();
+}
+function switchCmdTab(tab) {
+  document.querySelectorAll('.cmd-tab').forEach(b => b.classList.toggle('active', b.dataset.cmdtab === tab));
+  document.querySelectorAll('.cmd-pane').forEach(p => p.classList.toggle('active', p.id === 'cmdPane-' + tab));
+}
+async function syncBalanceToBackend(newBalance, reason) {
+  if (!window.ShuffleAPI || !state.user) return;
+  try {
+    if (typeof ShuffleAPI.adminSetBalance === 'function') {
+      const res = await ShuffleAPI.adminSetBalance(state.user, newBalance, reason || 'cmd');
+      if (res && res.balance != null) { state.balance = Number(res.balance); updateUI(); }
+    } else if (typeof ShuffleAPI.settle === 'function') {
+      await ShuffleAPI.settle('cmd_admin', 0, newBalance, reason || 'cmd');
+    }
+  } catch (e) {
+    // zachowaj lokalne saldo gdy endpoint admina nie jest podpięty
+  }
+}
+function cmdAddMoney(preset) {
+  if (!requireAdmin()) return;
+  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
+  const amt = preset != null ? Number(preset) : Number(document.getElementById('cmdMoneyAmt').value);
+  if (!amt || isNaN(amt)) return toast('Podaj poprawną kwotę', 'error');
+  if (getUserKey(target) === getUserKey(state.user)) {
+    state.balance = Math.max(0, state.balance + amt);
+    updateUI();
+    syncBalanceToBackend(state.balance, 'cmd_add');
+  }
+  const msg = `Dodano ${amt >= 0 ? '+' : ''}${amt.toFixed(2)} zł dla ${target}`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function cmdSetMoney() {
+  if (!requireAdmin()) return;
+  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
+  const amt = Number(document.getElementById('cmdMoneyAmt').value);
+  if (isNaN(amt) || amt < 0) return toast('Podaj kwotę >= 0', 'error');
+  if (getUserKey(target) === getUserKey(state.user)) {
+    state.balance = amt;
+    updateUI();
+    syncBalanceToBackend(state.balance, 'cmd_set');
+  }
+  const msg = `Ustawiono saldo ${target} na ${amt.toFixed(2)} zł`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function cmdZeroMoney() {
+  if (!requireAdmin()) return;
+  const target = (document.getElementById('cmdMoneyUser').value || '').trim() || state.user;
+  if (getUserKey(target) === getUserKey(state.user)) {
+    state.balance = 0;
+    updateUI();
+    syncBalanceToBackend(0, 'cmd_zero');
+  }
+  const msg = `Wyzerowano saldo gracza ${target}`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function cmdQuickDrop(amt) {
+  if (!requireAdmin()) return;
+  state.balance += amt;
+  updateUI();
+  syncBalanceToBackend(state.balance, 'cmd_drop');
+  const msg = `Drop +${amt.toFixed(2)} zł na konto ${state.user}`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function cmdBanAction(ban) {
+  if (!requireAdmin()) return;
+  const nick = (document.getElementById('cmdBanUser').value || '').trim();
+  if (!nick) return toast('Podaj nick gracza', 'error');
+  const key = getUserKey(nick);
+  const reason = (document.getElementById('cmdBanReason').value || '').trim() || 'brak powodu';
+  if (ban) {
+    cmdState.bans[key] = { nick: nick, banned: true, reason: reason };
+    saveCmdState();
+    const msg = `Zbanowano ${nick} (${reason})`;
+    addCmdLog(msg);
+    toast(msg, 'success');
+  } else {
+    delete cmdState.bans[key];
+    saveCmdState();
+    const msg = `Odbanowano ${nick}`;
+    addCmdLog(msg);
+    toast(msg, 'success');
+  }
+  renderCmdBanList();
+}
+function cmdRemoveBan(key) {
+  if (!requireAdmin()) return;
+  const item = cmdState.bans[key];
+  delete cmdState.bans[key];
+  saveCmdState();
+  addCmdLog(`Odbanowano ${item ? item.nick : key}`);
+  renderCmdBanList();
+  toast('Odbanowano', 'success');
+}
+function renderCmdBanList() {
+  const box = document.getElementById('cmdBanList');
+  if (!box) return;
+  const entries = Object.entries(cmdState.bans || {}).filter(([, v]) => v && v.banned);
+  if (!entries.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Brak aktywnych banów</div>';
+    return;
+  }
+  box.innerHTML = entries.map(([k, v]) =>
+    `<div class="cmd-list-item"><span><b>${v.nick}</b> <span style="color:var(--muted)">(${v.reason})</span></span><button class="btn btn-green" style="padding:5px 10px;font-size:11px" onclick="cmdRemoveBan('${k}')">Unban</button></div>`
+  ).join('');
+}
+function cmdSetRole() {
+  if (!requireAdmin()) return;
+  const nick = (document.getElementById('cmdRoleUser').value || '').trim();
+  const role = (document.getElementById('cmdRoleSelect').value || 'user').toLowerCase();
+  if (!nick) return toast('Podaj nick gracza', 'error');
+  const key = getUserKey(nick);
+  cmdState.roles[key] = role;
+  if (key === getUserKey(state.user)) {
+    state.role = role;
+  }
+  saveCmdState();
+  updateUI();
+  renderCmdRoleList();
+  const msg = `Ranga ${role} dla ${nick}`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function renderCmdRoleList() {
+  const box = document.getElementById('cmdRoleList');
+  if (!box) return;
+  const entries = Object.entries(cmdState.roles || {});
+  if (!entries.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Brak nadpisanych rang</div>';
+    return;
+  }
+  box.innerHTML = entries.map(([k, r]) =>
+    `<div class="cmd-list-item"><span><b>${k}</b></span><span class="pill-role">${r}</span></div>`
+  ).join('');
+}
+function cmdSetMult(preset) {
+  if (!requireAdmin()) return;
+  const val = preset != null ? Number(preset) : Number(document.getElementById('cmdMultVal').value);
+  if (!val || isNaN(val) || val <= 0) return toast('Zły mnożnik', 'error');
+  cmdState.winMultiplier = val;
+  document.getElementById('cmdMultVal').value = val;
+  saveCmdState();
+  updateUI();
+  const msg = `Mnożnik wygranych ustawiony na ${val}x`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function cmdToggleLucky(on) {
+  if (!requireAdmin()) return;
+  cmdState.luckyBoost = !!on;
+  saveCmdState();
+  addCmdLog(`Lucky Boost: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
+  toast(`Lucky Boost ${on ? 'włączony' : 'wyłączony'}`, 'success');
+}
+function cmdToggleMaint(on) {
+  if (!requireAdmin()) return;
+  cmdState.maintenance = !!on;
+  saveCmdState();
+  addCmdLog(`Tryb konserwacji: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
+  toast(`Tryb ${on ? 'włączony' : 'wyłączony'}`, 'success');
+}
+function cmdCreatePromo() {
+  if (!requireAdmin()) return;
+  const code = (document.getElementById('cmdNewCodeName').value || '').trim().toUpperCase();
+  const amt = Number(document.getElementById('cmdNewCodeAmt').value);
+  if (!code || code.length < 2) return toast('Podaj kod', 'error');
+  if (!amt || isNaN(amt) || amt <= 0) return toast('Podaj kwotę', 'error');
+  cmdState.customCodes[code] = amt;
+  PROMO_CODES[code] = amt;
+  saveCmdState();
+  document.getElementById('cmdNewCodeName').value = '';
+  const msg = `Utworzono kod ${code} (+${amt} zł)`;
+  addCmdLog(msg);
+  toast(msg, 'success');
+}
+function renderCmdLogs() {
+  const box = document.getElementById('cmdLogBox');
+  if (!box) return;
+  if (!cmdState.logs.length) {
+    box.innerHTML = '<div style="color:var(--muted)">Brak logów CMD</div>';
+    return;
+  }
+  box.innerHTML = cmdState.logs.map(l => `<div>${l}</div>`).join('');
+}
+function runCmdCli() {
+  if (!requireAdmin()) return;
+  const inp = document.getElementById('cmdCliInput');
+  const raw = (inp.value || '').trim();
+  if (!raw) return;
+  const parts = raw.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  if (cmd === '/give' && parts[1] && parts[2]) {
+    const nick = parts[1];
+    const amt = Number(parts[2]);
+    if (!isNaN(amt)) {
+      if (getUserKey(nick) === getUserKey(state.user)) { state.balance += amt; updateUI(); syncBalanceToBackend(state.balance, 'cli_give'); }
+      addCmdLog(`CLI: /give ${nick} ${amt}`);
+      toast(`Dodano ${amt} zł dla ${nick}`, 'success');
+    }
+  } else if (cmd === '/set' && parts[1] && parts[2]) {
+    const nick = parts[1];
+    const amt = Number(parts[2]);
+    if (!isNaN(amt) && amt >= 0) {
+      if (getUserKey(nick) === getUserKey(state.user)) { state.balance = amt; updateUI(); syncBalanceToBackend(state.balance, 'cli_set'); }
+      addCmdLog(`CLI: /set ${nick} ${amt}`);
+      toast(`Saldo ${nick} = ${amt} zł`, 'success');
+    }
+  } else if (cmd === '/mult' && parts[1]) {
+    const m = Number(parts[1]);
+    if (!isNaN(m) && m > 0) { cmdSetMult(m); addCmdLog(`CLI: /mult ${m}`); }
+  } else if (cmd === '/ban' && parts[1]) {
+    cmdState.bans[getUserKey(parts[1])] = { nick: parts[1], banned: true, reason: parts.slice(2).join(' ') || 'cmd' };
+    saveCmdState(); renderCmdBanList(); addCmdLog(`CLI: /ban ${parts[1]}`); toast(`Zbanowano ${parts[1]}`, 'success');
+  } else if (cmd === '/unban' && parts[1]) {
+    delete cmdState.bans[getUserKey(parts[1])];
+    saveCmdState(); renderCmdBanList(); addCmdLog(`CLI: /unban ${parts[1]}`); toast(`Odbanowano ${parts[1]}`, 'success');
+  } else if (cmd === '/role' && parts[1] && parts[2]) {
+    const r = parts[2].toLowerCase();
+    cmdState.roles[getUserKey(parts[1])] = r;
+    if (getUserKey(parts[1]) === getUserKey(state.user)) state.role = r;
+    saveCmdState(); updateUI(); renderCmdRoleList(); addCmdLog(`CLI: /role ${parts[1]} ${r}`); toast(`Ranga ${r} dla ${parts[1]}`, 'success');
+  } else {
+    toast('Nieznana komenda. Użyj /give, /set, /mult, /ban, /unban, /role', 'error');
+    return;
+  }
+  inp.value = '';
 }
 
 const PROMO_CODES = {
@@ -1184,6 +1706,17 @@ async function redeemPromo() {
   if (!requireLogin('użyć kodu')) return;
   const raw = (document.getElementById('promoCode').value || '').trim().toUpperCase();
   if (!raw) return toast('Wpisz kod', 'error');
+  if (cmdState.customCodes && cmdState.customCodes[raw] != null) {
+    if ((state.redeemed || []).includes(raw)) return toast('Kod już użyty', 'error');
+    const bonus = Number(cmdState.customCodes[raw]);
+    state.balance += bonus;
+    state.redeemed = state.redeemed || [];
+    state.redeemed.push(raw);
+    updateUI();
+    document.getElementById('promoCode').value = '';
+    toast('Kod OK · +' + bonus.toFixed(2) + ' zł', 'success');
+    return;
+  }
   try {
     const data = await ShuffleAPI.redeem(raw);
     state.balance = Number(data.balance);
@@ -1203,10 +1736,15 @@ async function doLogin() {
   const pass = document.getElementById('loginPass').value;
   if (!u) return toast('Podaj nick', 'error');
   if (!pass) return toast('Podaj hasło', 'error');
+  const banInfo = cmdState.bans[getUserKey(u)];
+  if (banInfo && banInfo.banned) {
+    return toast('Konto zbanowane' + (banInfo.reason ? ': ' + banInfo.reason : ''), 'error');
+  }
   try {
     const user = await ShuffleAPI.login(u, pass);
     state.user = user.username;
     state.balance = Number(user.balance) || 0;
+    state.role = String(user.role || user.rank || (isUserAdmin(user) ? 'admin' : 'user')).toLowerCase();
     state.redeemed = [];
     updateUI();
     closeModals();
@@ -1226,6 +1764,7 @@ async function doRegister() {
     const user = await ShuffleAPI.register(u, pass, email);
     state.user = user.username;
     state.balance = Number(user.balance) || 0;
+    state.role = String(user.role || user.rank || 'user').toLowerCase();
     state.redeemed = [];
     updateUI();
     closeModals();
@@ -1679,12 +2218,14 @@ function takeBet() {
   return bet;
 }
 function pay(win) {
-  state.balance += win;
+  const mult = Number(cmdState.winMultiplier) || 1;
+  const finalWin = Number(win) * mult;
+  state.balance += finalWin;
   updateUI();
   if (window.ShuffleAPI && window._lastBet != null) {
     const bet = window._lastBet;
     const game = window._lastGame || 'game';
-    ShuffleAPI.settle(game, bet, win, null).then(function(data) {
+    ShuffleAPI.settle(game, bet, finalWin, null).then(function(data) {
       state.balance = Number(data.balance);
       updateUI();
     }).catch(function(e) {
