@@ -22248,30 +22248,43 @@ function updateUI() {
   const lucky = !!cmdState.luckyBoost;
   const maint = !!cmdState.maintenance;
   const multOn = mult !== 1;
-  const eventOn = multOn || lucky || maint;
+  const customTitle = (cmdState.eventTitle && String(cmdState.eventTitle).trim()) ? String(cmdState.eventTitle).trim() : '';
+  const eventOn = multOn || lucky || maint || !!customTitle;
   if (evBan) {
     evBan.classList.toggle('visible', eventOn);
     if (maint) {
       if (evIcon) evIcon.textContent = '🛠️';
-      if (evTitle) evTitle.textContent = 'TRYB KONSERWACJI';
+      if (evTitle) evTitle.textContent = customTitle || 'TRYB KONSERWACJI';
       if (evSub) evSub.textContent = 'Część funkcji może być chwilowo niedostępna';
       if (evMult) evMult.textContent = 'OFF';
     } else if (multOn) {
       if (evIcon) evIcon.textContent = '⚡';
-      if (evTitle) evTitle.textContent = 'EVENT MNOŻNIKA';
+      if (evTitle) evTitle.textContent = customTitle || 'EVENT MNOŻNIKA';
       if (evSub) evSub.textContent = lucky ? 'Globalny mnożnik + Lucky Boost aktywny' : 'Mnożnik wygranych na wszystkich grach';
       if (evMult) evMult.textContent = mult.toFixed(2).replace(/\.00$/, '') + 'x';
     } else if (lucky) {
       if (evIcon) evIcon.textContent = '🍀';
-      if (evTitle) evTitle.textContent = 'LUCKY BOOST';
+      if (evTitle) evTitle.textContent = customTitle || 'LUCKY BOOST';
       if (evSub) evSub.textContent = 'Zwiększona szansa na lepsze dropy';
       if (evMult) evMult.textContent = 'ON';
+    } else if (customTitle) {
+      if (evIcon) evIcon.textContent = '📢';
+      if (evTitle) evTitle.textContent = customTitle;
+      if (evSub) evSub.textContent = 'Event na żywo';
+      if (evMult) evMult.textContent = 'LIVE';
     }
   }
   if (slot) slot.classList.toggle('event-hot', eventOn && !maint);
   if (eventOn && !maint) {
-    if (h3) h3.innerHTML = (multOn ? (mult.toFixed(2).replace(/\.00$/, '') + 'x EVENT') : 'LUCKY BOOST') + '<br>LIVE NOW';
-    if (p) p.textContent = multOn ? ('Globalny mnożnik ' + mult.toFixed(2).replace(/\.00$/, '') + 'x' + (lucky ? ' + Lucky' : '')) : 'Lucky Boost aktywny';
+    if (h3) {
+      if (customTitle) h3.innerHTML = escapeHtmlChat ? escapeHtmlChat(customTitle) : customTitle;
+      else h3.innerHTML = (multOn ? (mult.toFixed(2).replace(/\.00$/, '') + 'x EVENT') : 'LUCKY BOOST') + '<br>LIVE NOW';
+    }
+    if (p) {
+      if (multOn) p.textContent = 'Globalny mnożnik ' + mult.toFixed(2).replace(/\.00$/, '') + 'x' + (lucky ? ' + Lucky' : '');
+      else if (lucky) p.textContent = 'Lucky Boost aktywny';
+      else p.textContent = customTitle ? 'Event aktywny' : 'LIVE';
+    }
   } else {
     if (h3) h3.innerHTML = '2x RAKEBACK<br>THIS WEEKEND';
     if (p) p.textContent = '72 Hours Only';
@@ -30960,7 +30973,7 @@ function applyGlobalConfig(cfg, fromServer) {
     const v = !!cfg.maintenance;
     if (!!cmdState.maintenance !== v) { cmdState.maintenance = v; changed = true; }
   }
-  if (cfg.eventTitle) cmdState.eventTitle = String(cfg.eventTitle);
+  if (cfg.eventTitle !== undefined) cmdState.eventTitle = cfg.eventTitle ? String(cfg.eventTitle) : null;
   if (changed || fromServer) {
     try { localStorage.setItem(GLOBAL_CFG_KEY, JSON.stringify({
       winMultiplier: cmdState.winMultiplier,
@@ -31051,6 +31064,7 @@ let chatCollapsed = true;
 let chatUnread = 0;
 let chatTimer = null;
 let chatLastId = 0;
+let chatWipeId = 0;
 let chatSending = false;
 const chatSeenIds = new Set();
 const chatBC = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nexus_chat_v1') : null;
@@ -31127,7 +31141,7 @@ const ADMIN_CHAT_HELP = [
   '/role <nick> admin|user — zmienia rangę',
   '/promo <kod> <kwota> — tworzy kod promocyjny',
   '/reload — wymusza pobranie configu z serwera',
-  '/clear — czyści tylko Twój widok czatu',
+  '/clear — czyści czat u WSZYSTKICH graczy',
   '/say <tekst> — publiczna wiadomość (widzą wszyscy)'
 ];
 async function handleAdminChatCommand(raw) {
@@ -31153,10 +31167,34 @@ async function handleAdminChatCommand(raw) {
     return true;
   }
   if (cmd === 'clear') {
-    const log = document.getElementById('chatLog');
-    if (log) log.innerHTML = '';
-    chatSeenIds.clear();
-    chatSystemLine('Wyczyszczono lokalny widok czatu.', 'ok');
+    try {
+      let wipeId = null;
+      if (window.ShuffleAPI && typeof ShuffleAPI.chatClear === 'function') {
+        const data = await ShuffleAPI.chatClear();
+        if (data && data.wipeId != null) wipeId = Number(data.wipeId);
+      } else {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'clear' })
+        });
+        const data = await res.json().catch(function(){ return {}; });
+        if (!res.ok) throw new Error(data.error || 'clear failed');
+        if (data.wipeId != null) wipeId = Number(data.wipeId);
+      }
+      if (wipeId != null) chatWipeId = wipeId;
+      chatLastId = 0;
+      chatSeenIds.clear();
+      const log = document.getElementById('chatLog');
+      if (log) log.innerHTML = '';
+      if (chatBC) {
+        try { chatBC.postMessage({ type: 'wipe', wipeId: chatWipeId }); } catch (e) {}
+      }
+      chatSystemLine('Czat wyczyszczony u wszystkich.', 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /clear: ' + (e && e.message ? e.message : e), 'err');
+    }
     return true;
   }
   if (cmd === 'reload') {
@@ -31436,6 +31474,13 @@ async function fetchChatMessages() {
       if (res.ok) data = await res.json();
     }
     if (!data) return;
+    if (data.wipeId != null && Number(data.wipeId) > chatWipeId) {
+      chatWipeId = Number(data.wipeId);
+      chatLastId = 0;
+      chatSeenIds.clear();
+      const log = document.getElementById('chatLog');
+      if (log) log.innerHTML = '';
+    }
     const list = (data.messages || data.logs || data.items) || [];
     list.forEach(m => appendChatLine(m, { silentScroll: true }));
     const log = document.getElementById('chatLog');
@@ -31505,8 +31550,18 @@ function initNexusChat() {
   if (chatBC) {
     chatBC.onmessage = (ev) => {
       const d = ev.data || {};
+      if (d.type === 'wipe') {
+        const w = Number(d.wipeId) || 0;
+        if (w >= chatWipeId) {
+          chatWipeId = w;
+          chatLastId = 0;
+          chatSeenIds.clear();
+          const log = document.getElementById('chatLog');
+          if (log) log.innerHTML = '';
+        }
+        return;
+      }
       if (d.type === 'chat' && d.msg) {
-        // BC tylko dla innych kart; własne id i tak złapie chatSeenIds
         appendChatLine(d.msg);
       }
     };
