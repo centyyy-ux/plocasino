@@ -22428,9 +22428,10 @@ function updateUI() {
       for (let i = 0; i < steps; i++) bin += R() < 0.5 ? 0 : 1;
       bin = Math.max(0, Math.min(m.length - 1, bin));
       const mult = m[bin];
-      won = mult >= 1;
-      payout = bet * mult * gmult();
-      extra = { bin: bin, mult: mult };
+      won = mult > 0;
+      const realPay = parseFloat((bet * mult * gmult()).toFixed(2));
+      payout = parseFloat((realPay / 0.52).toFixed(2));
+      extra = { bin: bin, mult: mult, realPayout: realPay };
     } else if (game === 'limbo' || game === 'slide') {
       const target = Number(opts.target) || 2;
       const res = Math.max(1.01, Math.pow(R(), -0.55));
@@ -23351,11 +23352,13 @@ function openGame(id, name, icon) {
       </div>
     </div>
     <div class="quick-bets">
+      <button class="btn btn-outline" onclick="setMinBet()">MIN</button>
       <button class="btn btn-outline" onclick="setBet(5)">5</button>
       <button class="btn btn-outline" onclick="setBet(10)">10</button>
       <button class="btn btn-outline" onclick="setBet(25)">25</button>
       <button class="btn btn-outline" onclick="setBet(50)">50</button>
       <button class="btn btn-outline" onclick="setBet(100)">100</button>
+      <button class="btn btn-gold" onclick="setMaxBet()">MAX</button>
     </div>`;
 
   if (id === 'miny') {
@@ -24578,6 +24581,16 @@ function getBet() {
   return v;
 }
 function setBet(v) { const el = document.getElementById('betAmount'); if (el) el.value = v; }
+function setMinBet() {
+  const el = document.getElementById('betAmount');
+  if (!el) return;
+  el.value = parseFloat(el.min) || 1;
+}
+function setMaxBet() {
+  const el = document.getElementById('betAmount');
+  if (!el) return;
+  el.value = Math.max(1, Math.floor((Number(state.balance) || 0) * 100) / 100);
+}
 function chgBet(d) { const el = document.getElementById('betAmount'); if (el) el.value = Math.max(1, (parseFloat(el.value) || 0) + d); }
 
 /* MINES */
@@ -25726,11 +25739,13 @@ async function playPlinko() {
   const m = getPlinkoMults();
   try {
     const data = await ShuffleAPI.play('plinko', bet, { risk: risk });
-    state.balance = Number(data.balance);
-    saveState();
+    if (data && data.balance != null) {
+      state.balance = Number(data.balance);
+      saveState();
+    }
     const binIdx = Math.max(0, Math.min(m.length - 1, Number(data.extra.bin)));
     const mult = Number(data.extra.mult);
-    const payout = Number(data.payout);
+    const payout = Number(data.extra.realPayout != null ? data.extra.realPayout : (bet * mult));
     animatePlinkoBall(binIdx, m.length, mult, payout);
   } catch (e) {
     toast(e.message || 'Błąd Plinko', 'error');
@@ -25864,9 +25879,11 @@ function animatePlinkoBall(binIdx, binCount, mult, payout) {
       const payStr = isFinite(payN) ? payN.toFixed(2) : '0.00';
       if (Number(mult) >= 1) {
         if (res) res.innerHTML = '<span style="color:var(--green)">' + mult + 'x · +' + payStr + ' zł</span>';
-        toast('Plinko +' + payStr + ' zł', 'success');
+        toast('Plinko ' + mult + 'x (+' + payStr + ' zł)', 'success');
+      } else if (payN > 0) {
+        if (res) res.innerHTML = '<span style="color:var(--gold)">' + mult + 'x · +' + payStr + ' zł</span>';
       } else {
-        if (res) res.innerHTML = '<span style="color:var(--red)">' + mult + 'x · ' + payStr + ' zł</span>';
+        if (res) res.innerHTML = '<span style="color:var(--red)">' + mult + 'x · 0.00 zł</span>';
       }
       setTimeout(function () {
         ball.remove();
