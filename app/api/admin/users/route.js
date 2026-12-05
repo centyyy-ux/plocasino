@@ -1,6 +1,7 @@
-const { query } = require('../../../../lib/db');
-const { getSession } = require('../../../../lib/auth');
-const { json, err } = require('../../../../lib/api');
+// app/api/admin/users/route.js
+const { query } = require('../.../.../lib/db');
+const { getSession } = require('../.../.../lib/auth');
+const { json, err } = require('../.../.../lib/api');
 
 export async function GET() {
   try {
@@ -13,11 +14,11 @@ export async function GET() {
     if (me.banned) return err('Konto zbanowane', 403);
     if (me.role !== 'admin') return err('Brak uprawnień administratora', 403);
 
-    const usersRes = await query(
-      `SELECT id, username, balance, role, banned, ban_reason, created_at, last_seen_at
-       FROM users
-       ORDER BY id ASC`
-    );
+    const usersRes = await query(`
+      SELECT id, username, balance, role, banned, ban_reason, created_at, last_seen_at
+      FROM users
+      ORDER BY id ASC
+    `);
 
     return json({
       users: usersRes.rows.map((u) => ({
