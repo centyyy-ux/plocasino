@@ -31291,7 +31291,7 @@ function chatSystemLine(text, kind) {
   el.innerHTML = '<span class="c-msg" style="color:'+color+';font-weight:700">'+escapeHtmlChat(text)+'</span>';
   log.appendChild(el);
   while (log.children.length > CHAT_MAX) log.removeChild(log.firstChild);
-  log.scrollTop = log.scrollHeight;
+  if (typeof chatLogNearBottom !== 'function' || chatLogNearBottom(log)) log.scrollTop = log.scrollHeight;
 }
 const ADMIN_CHAT_HELP = [
   '/help — lista komend (tylko admin, niewidoczne dla graczy)',
@@ -31620,13 +31620,23 @@ function appendChatLine(msg, opts) {
     }
     log.removeChild(first);
   }
-  if (!opts || !opts.silentScroll) log.scrollTop = log.scrollHeight;
+  // scroll only if pinned to bottom (or own message)
+  if (opts && opts.forceScroll) {
+    log.scrollTop = log.scrollHeight;
+  } else if (!opts || !opts.silentScroll) {
+    if (chatLogNearBottom(log) || (opts && opts.mine)) log.scrollTop = log.scrollHeight;
+  }
   if (chatCollapsed && !(opts && opts.mine)) {
     chatUnread++;
     const u = document.getElementById('chatUnread');
     if (u) { u.style.display = 'inline'; u.textContent = String(chatUnread); }
   }
   return true;
+}
+function chatLogNearBottom(log, px) {
+  if (!log) return true;
+  px = px == null ? 48 : px;
+  return (log.scrollHeight - log.scrollTop - log.clientHeight) <= px;
 }
 async function fetchChatMessages() {
   try {
@@ -31641,17 +31651,18 @@ async function fetchChatMessages() {
       if (res.ok) data = await res.json();
     }
     if (!data) return;
+    const log = document.getElementById('chatLog');
+    const stick = chatLogNearBottom(log);
     if (data.wipeId != null && Number(data.wipeId) > chatWipeId) {
       chatWipeId = Number(data.wipeId);
       chatLastId = 0;
       chatSeenIds.clear();
-      const log = document.getElementById('chatLog');
       if (log) log.innerHTML = '';
     }
     const list = (data.messages || data.logs || data.items) || [];
-    list.forEach(m => appendChatLine(m, { silentScroll: true }));
-    const log = document.getElementById('chatLog');
-    if (log && !chatCollapsed) log.scrollTop = log.scrollHeight;
+    list.forEach(function (m) { appendChatLine(m, { silentScroll: true }); });
+    // NIE teleportuj na dół gdy user czyta historię
+    if (log && !chatCollapsed && stick) log.scrollTop = log.scrollHeight;
     if (data.online != null) {
       const o = document.getElementById('chatOnlineCount');
       if (o) o.textContent = String(data.online);
