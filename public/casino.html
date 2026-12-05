@@ -216,11 +216,12 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 }
 .balance-box:hover{border-color:rgba(139,92,246,0.45);box-shadow:0 6px 26px rgba(124,58,237,0.2)}
 .balance-amount{
-  font-weight:900;font-size:15px;color:var(--green);
+  font-weight:900;font-size:15px;color:#4ade80;
   font-variant-numeric:tabular-nums;
-  text-shadow:0 0 18px rgba(34,197,94,0.35);
+  text-shadow:0 0 20px rgba(34,197,94,0.55);
   transition:transform .28s cubic-bezier(.34,1.56,.64,1);
   white-space:nowrap;
+  letter-spacing:0.2px;
 }
 
 
@@ -339,9 +340,9 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 }
 .game-card:nth-child(n){animation-delay:calc(0.025s * var(--i, 1))}
 .game-card:hover{
-  border-color:rgba(167,139,250,0.72);
+  border-color:rgba(167,139,250,0.85);
   transform:translateY(-8px) scale(1.035);
-  box-shadow:0 22px 42px rgba(124,58,237,0.42),0 0 0 1px rgba(124,58,237,0.45);
+  box-shadow:0 22px 48px rgba(124,58,237,0.5),0 0 0 1px rgba(124,58,237,0.55),inset 0 1px 0 rgba(255,255,255,0.08);
 }
 .game-card:active{transform:scale(0.96)}
 .game-card::before{
@@ -484,10 +485,12 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 @keyframes modalPop{from{opacity:0;transform:scale(0.94) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
 .modal-close{
-  position:absolute;top:14px;right:16px;
-  background:rgba(255,255,255,0.06);border:1px solid var(--border);
-  border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;
-  color:var(--muted);font-size:20px;cursor:pointer;z-index:5;line-height:1;transition:.22s;
+  position:absolute;top:12px;right:12px;
+  background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.25);
+  border-radius:12px;width:44px;height:44px;min-width:44px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:22px;cursor:pointer;z-index:30;line-height:1;transition:.22s;
+  box-shadow:0 4px 16px rgba(0,0,0,0.5);
 }
 .modal-close:hover{color:#fff;background:rgba(239,68,68,0.22);border-color:var(--red);transform:rotate(90deg)}
 .modal-header{
@@ -702,7 +705,31 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   box-shadow:0 0 15px rgba(0,0,0,.5);
 }
 .roulette-table-wrap{display:flex;flex-direction:column;gap:8px;width:100%;overflow-x:auto;padding-bottom:4px}
-.roulette-table{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:100%;min-width:340px}
+.roulette-table{
+  display:grid;
+  grid-template-columns: 42px repeat(12, 1fr);
+  grid-template-rows: repeat(3, minmax(40px, 1fr));
+  gap:3px;width:100%;min-width:360px;
+}
+.roulette-table .r0{
+  grid-column:1;grid-row:1 / span 3;
+  writing-mode:vertical-rl;text-orientation:upright;
+  letter-spacing:2px;min-height:100%;
+}
+.roulette-table .r-dozen-row,.roulette-table .r-column-btn{font-size:11px;font-weight:800}
+.roulette-felt{
+  background:linear-gradient(160deg,#0b3d2e,#14532d 40%,#0f2918);
+  border:2px solid #1a5c40;border-radius:14px;padding:10px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,0.45);
+}
+.roulette-cols-row{display:grid;grid-template-columns:42px repeat(12,1fr);gap:3px;margin-top:4px}
+.roulette-cols-row button{
+  padding:8px 2px;font-size:10px;font-weight:800;border-radius:6px;
+  border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.35);color:#e2e8f0;cursor:pointer;
+}
+.roulette-cols-row button.active,.roulette-outside button.active{
+  outline:2px solid #fde047;background:rgba(124,58,237,0.35);
+}
 .roulette-cell{
   min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   font-size:12px;font-weight:800;border-radius:7px;cursor:pointer;
@@ -716,7 +743,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .roulette-cell.selected{outline:2px solid #fde047;outline-offset:1px;box-shadow:0 0 15px rgba(253,224,71,0.55)}
 .roulette-cell .r-chip{font-size:10px;font-weight:900;color:#fde047;min-height:12px;line-height:1;text-shadow:0 1px 2px #000}
 .roulette-cell .r-num{line-height:1.1}
-.roulette-outside{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-width:340px}
+.roulette-outside{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;min-width:360px;margin-bottom:6px}
+.roulette-dozens{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0;min-width:360px}
+.roulette-dozens button{
+  padding:10px 4px;font-size:12px;font-weight:800;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.35);color:#fff;cursor:pointer;
+}
+.roulette-dozens button.active{outline:2px solid #fde047;background:rgba(124,58,237,0.35)}
 .roulette-outside button{
   padding:10px 6px;font-size:12px;font-weight:700;border-radius:9px;
   border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;transition:.16s;
@@ -930,10 +963,15 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .plinko-trail{position:absolute;width:8px;height:8px;border-radius:50%;background:rgba(245,158,11,.45);pointer-events:none;z-index:4;transform:translate(-50%,-50%)}
 .plinko-bins{position:absolute;bottom:0;left:0;right:0;display:flex;height:46px;gap:2px;padding:0 3px 3px}
 .plinko-bin{
-  flex:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;
-  border-radius:7px 7px 5px 5px;background:var(--bg3);border:1px solid var(--border);
+  flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;
+  border-radius:7px 7px 5px 5px;background:linear-gradient(180deg,#1e1b4b,#0f172a);
+  border:1px solid rgba(167,139,250,0.35);color:#e9d5ff;
   transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);
 }
+.plinko-bin:nth-child(1),.plinko-bin:nth-child(10){background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff}
+.plinko-bin:nth-child(2),.plinko-bin:nth-child(9){background:linear-gradient(180deg,#2563eb,#1e3a8a);color:#fff}
+
 .plinko-bin.hit{background:rgba(124,58,237,.58);border-color:#c4b5fd;box-shadow:0 0 20px var(--purple-glow);transform:scaleY(1.12)}
 
 /* SLOT MACHINE */
@@ -950,7 +988,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   color:var(--slot-accent,#a78bfa);margin-bottom:12px;text-shadow:0 0 12px color-mix(in srgb, var(--slot-accent,#7c3aed) 50%, transparent);
 }
 .slot-reels-row{
-  display:flex;gap:6px;height:168px;background:#060609;border-radius:12px;
+  display:flex;gap:6px;height:180px;background:#060609;border-radius:12px;
   border:2px solid rgba(255,255,255,0.08);overflow:hidden;position:relative;
 }
 .slot-col{
@@ -963,9 +1001,10 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   will-change:transform;
 }
 .slot-sym{
-  height:56px;width:100%;display:flex;align-items:center;justify-content:center;
-  font-size:32px;flex-shrink:0;
+  height:60px;width:100%;display:flex;align-items:center;justify-content:center;
+  font-size:34px;flex-shrink:0;line-height:60px;
   text-shadow:0 2px 8px rgba(0,0,0,0.6);
+  color:#fff;opacity:1;visibility:visible;
 }
 .slot-payline{
   position:absolute;left:14px;right:14px;top:50%;height:3px;
@@ -1198,10 +1237,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .modal{
     border-radius:22px 22px 0 0;max-height:92vh;max-width:100%;
     border-bottom:none;padding-bottom:var(--safe-bottom);
+    padding-top:8px;
     animation:sheetUp .3s cubic-bezier(.22,1,.36,1);
   }
+  .modal-close{top:8px;right:10px;width:48px;height:48px;font-size:24px;z-index:40;
+    background:rgba(0,0,0,0.75);border:2px solid rgba(255,255,255,0.35);}
   @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-  .modal-header{padding:14px 44px 14px 16px;font-size:16px}
+  .modal-header{padding:14px 56px 14px 16px;font-size:16px;position:relative;z-index:1}
   .modal-close{top:10px;right:12px}
   .cmd-grid-2{grid-template-columns:1fr}
   .cmd-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1211,9 +1253,22 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .game-layout{display:flex;flex-direction:column-reverse;min-height:auto}
   .game-visual{min-height:260px;padding:14px 10px}
   .game-controls{border-right:none;border-top:1px solid var(--border);padding:14px 12px 20px;gap:10px}
-  .slot-reels-row{height:140px}
-  .slot-sym{height:46px;font-size:26px}
+  .slot-reels-row{height:180px !important;min-height:180px !important;overflow:hidden}
+  .slot-sym{
+    height:60px !important;min-height:60px !important;max-height:60px !important;
+    font-size:34px !important;line-height:60px !important;
+    color:#fff !important;opacity:1 !important;visibility:visible !important;
+    display:flex !important;align-items:center;justify-content:center;
+  }
   .slot-machine{max-width:100%}
+  .slot-frame{overflow:hidden;padding:12px 8px 16px}
+  .slot-col{overflow:hidden}
+  .slot-strip{will-change:transform}
+  #slotResult,.result-text#slotResult{
+    font-size:17px !important;font-weight:900 !important;min-height:32px !important;
+    margin-top:12px !important;text-align:center;color:#fff !important;
+    display:block !important;opacity:1 !important;position:relative;z-index:5;
+  }
   .live-board{gap:8px}
   .live-option{padding:16px 8px;font-size:12px;min-height:56px}
 
@@ -1696,6 +1751,73 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .mini-tile:hover:not(.done){border-color:var(--purple-light);transform:translateY(-2px) scale(1.04)}
 .mini-tile.good{background:linear-gradient(145deg,#15803d,#14532d);border-color:#4ade80;color:#fff}
 .mini-tile.bad{background:linear-gradient(145deg,#b91c1c,#7f1d1d);border-color:#f87171;color:#fff}
+
+
+/* ===== 10 NEW UNIQUE GAMES ===== */
+.sniper-stage{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sniper-scope{
+  width:220px;height:220px;border-radius:50%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#1e293b 0%,#020617 70%);
+  border:4px solid #64748b;box-shadow:0 0 40px rgba(0,0,0,0.6),inset 0 0 30px #000;
+}
+.sniper-cross{position:absolute;inset:0;pointer-events:none}
+.sniper-cross::before,.sniper-cross::after{content:'';position:absolute;background:rgba(248,250,252,0.7)}
+.sniper-cross::before{left:50%;top:10%;bottom:10%;width:1px;transform:translateX(-50%)}
+.sniper-cross::after{top:50%;left:10%;right:10%;height:1px;transform:translateY(-50%)}
+.sniper-target{position:absolute;font-size:28px;transform:translate(-50%,-50%);transition:left .15s,top .15s;filter:drop-shadow(0 0 8px #f59e0b)}
+
+.reactor-stage{width:100%;max-width:400px;text-align:center}
+.reactor-core{font-size:64px;margin:10px auto;filter:drop-shadow(0 0 20px #22c55e);transition:transform .3s,filter .3s}
+.reactor-core.overheat{filter:drop-shadow(0 0 28px #ef4444);animation:shake .4s}
+.reactor-bars{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.reactor-bar{width:28px;height:70px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);overflow:hidden;position:relative}
+.reactor-bar span{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#4ade80,#16a34a);transition:height .25s}
+
+.heist-stage{width:100%;max-width:440px}
+.heist-rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.heist-room{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid rgba(148,163,184,0.25);display:flex;align-items:center;justify-content:center;font-size:28px;transition:.25s}
+.heist-room.safe{border-color:#4ade80;background:linear-gradient(145deg,#14532d,#166534);box-shadow:0 0 16px rgba(34,197,94,0.4)}
+.heist-room.alarm{border-color:#f87171;background:linear-gradient(145deg,#7f1d1d,#991b1b);animation:shake .4s}
+
+.wave-stage{width:100%;max-width:420px;text-align:center}
+.wave-ocean{height:120px;border-radius:16px;background:linear-gradient(180deg,#0c4a6e,#0369a1 40%,#0ea5e9);position:relative;overflow:hidden;border:2px solid rgba(14,165,233,0.4)}
+.wave-surfer{position:absolute;bottom:18px;left:20%;font-size:36px;transition:left 1.8s cubic-bezier(.2,.8,.2,1),bottom .4s}
+.wave-mult{font-size:36px;font-weight:900;color:var(--green);margin-top:10px;font-variant-numeric:tabular-nums}
+
+.alch-stage{text-align:center}
+.alch-pot{font-size:72px;margin:8px auto;transition:transform .3s}
+.alch-pot.brew{animation:shake .5s}
+.alch-ings{display:flex;flex-wrap:wrap;gap:6px}
+.alch-ing{padding:8px 10px;border-radius:10px;background:var(--bg3);border:2px solid var(--border);cursor:pointer;font-size:20px;transition:.2s}
+.alch-ing.sel{border-color:#a78bfa;background:rgba(124,58,237,0.25);transform:scale(1.08)}
+
+.arena-stage{width:100%;max-width:400px;text-align:center}
+.arena-fighters{display:flex;align-items:center;justify-content:center;gap:20px;margin:12px 0}
+.arena-you,.arena-foe{font-size:52px;transition:transform .35s}
+.arena-vs{font-weight:900;color:var(--purple-light);letter-spacing:2px}
+.arena-you.hit,.arena-foe.hit{animation:shake .35s}
+
+.nebula-stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+#nebCanvas{border-radius:50%;border:2px solid rgba(167,139,250,0.4);box-shadow:0 0 40px rgba(124,58,237,0.35);background:#050508}
+
+.gold-stage{width:100%;max-width:360px}
+.gold-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gold-tile{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#422006,#78350f);border:2px solid #b45309;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:.2s}
+.gold-tile:hover{transform:translateY(-3px);border-color:#fde047}
+.gold-tile.win{background:linear-gradient(145deg,#ca8a04,#a16207);border-color:#fde047;box-shadow:0 0 20px rgba(250,204,21,0.5)}
+.gold-tile.lose{background:linear-gradient(145deg,#7f1d1d,#991b1b);border-color:#f87171}
+
+.tempo-stage{text-align:center}
+.tempo-pulse{font-size:64px;transition:transform .12s}
+.tempo-pulse.beat{transform:scale(1.25);filter:drop-shadow(0 0 16px #a78bfa)}
+.tempo-hits{font-size:18px;font-weight:900;color:var(--gold);margin:8px 0}
+
+.mirror-stage{width:100%;max-width:380px;text-align:center}
+.mirror-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:70px}
+.mirror-cell{width:56px;height:56px;border-radius:12px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;transition:.2s}
+.mirror-cell.flash{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#c4b5fd;transform:scale(1.1)}
+.mirror-cell.ok{border-color:#4ade80;background:rgba(34,197,94,0.25)}
+.mirror-cell.bad{border-color:#f87171;background:rgba(239,68,68,0.25)}
 
 </style>
 </head>
@@ -2632,6 +2754,17 @@ const shuffleGames = [
   { id: 'volt_grid', name: 'VOLT MATRIX', icon: '🔋', badge: 'NEW' },
   { id: 'sky_drop', name: 'SKY PARACHUTE', icon: '🪂', badge: 'NEW' },
   { id: 'dragon_vault', name: 'DRAGON HOARD', icon: '🐉', badge: 'HOT' }
+,
+  { id: 'sniper', name: 'SNIPER RANGE', icon: '🔫', badge: 'AIM' },
+  { id: 'reactor', name: 'CORE REACTOR', icon: '☢️', badge: 'RISK' },
+  { id: 'heist', name: 'VAULT HEIST', icon: '🏦', badge: 'NEW' },
+  { id: 'wave', name: 'SURF WAVE', icon: '🌊', badge: 'FUN' },
+  { id: 'alchemy', name: 'POTION MIX', icon: '🧪', badge: 'CRAFT' },
+  { id: 'arena', name: 'GLADIATOR', icon: '🗡️', badge: 'PVP' },
+  { id: 'nebula', name: 'NEBULA RUN', icon: '🌌', badge: 'x50' },
+  { id: 'minesweeper_gold', name: 'GOLD SWEEP', icon: '🏆', badge: 'HOT' },
+  { id: 'tempo', name: 'TEMPO TAP', icon: '🥁', badge: 'RHYTHM' },
+  { id: 'mirror', name: 'MIRROR MATCH', icon: '🪞', badge: 'NEW' }
 ];
 const slots = [
   { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'], mode: 'classic', badge: 'HIGH' },
@@ -3066,6 +3199,99 @@ function openGame(id, name, icon) {
         <div class="result-text" id="blitzResult">—</div>
       </div>`;
   }
+  
+  else if (id === 'sniper') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Odległość celu</label>
+        <select id="snipDist"><option value="near">Blisko (1.8x)</option><option value="mid" selected>Środek (2.8x)</option><option value="far">Daleko (4.5x)</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playSniper()">🎯 STRZAŁ</button>`;
+    vis.innerHTML = `<div class="sniper-stage"><div class="sniper-scope" id="snipScope"><div class="sniper-cross"></div><div class="sniper-target" id="snipTarget">◎</div></div><div class="result-text" id="snipResult">Wyceluj i strzel</div></div>`;
+  }
+  else if (id === 'reactor') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Poziom mocy</label>
+        <input type="range" id="reactPower" min="1" max="5" value="3" oninput="document.getElementById('reactPowLbl').textContent=this.value+' / 5'">
+        <div style="font-size:12px;color:var(--gold);font-weight:800" id="reactPowLbl">3 / 5</div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playReactor()">☢️ AKTYWUJ</button>`;
+    vis.innerHTML = `<div class="reactor-stage"><div class="reactor-core" id="reactCore">⚛️</div><div class="reactor-bars" id="reactBars"></div><div class="result-text" id="reactResult">Ustaw moc rdzenia</div></div>`;
+  }
+  else if (id === 'heist') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Plan napadu</label>
+        <select id="heistPlan"><option value="stealth">Cichy (2.2x)</option><option value="loud" selected>Głośny (3.4x)</option><option value="crazy">Szalony (6.0x)</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playHeist()">🏦 START HEIST</button>`;
+    vis.innerHTML = `<div class="heist-stage"><div class="heist-rooms" id="heistRooms"></div><div class="result-text" id="heistResult">Wybierz plan i ruszaj</div></div>`;
+    buildHeistRooms();
+  }
+  else if (id === 'wave') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Cel fali (x)</label>
+        <input type="number" id="waveTarget" value="2.5" min="1.2" max="20" step="0.1">
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playWave()">🌊 SURF</button>`;
+    vis.innerHTML = `<div class="wave-stage"><div class="wave-ocean" id="waveOcean"><div class="wave-surfer" id="waveSurfer">🏄</div></div><div class="wave-mult" id="waveMult">1.00x</div><div class="result-text" id="waveResult">Łap falę</div></div>`;
+  }
+  else if (id === 'alchemy') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Składniki (kliknij 3)</label>
+        <div class="alch-ings" id="alchIngs"></div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playAlchemy()">🧪 WARZENIE</button>`;
+    vis.innerHTML = `<div class="alch-stage"><div class="alch-pot" id="alchPot">🥣</div><div class="result-text" id="alchResult">Wybierz 3 składniki</div></div>`;
+    buildAlchemyIngs();
+  }
+  else if (id === 'arena') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Styl walki</label>
+        <div class="risk-btns" id="arenaStyle">
+          <button class="btn btn-outline active" data-s="slash">Cięcie</button>
+          <button class="btn btn-outline" data-s="shield">Tarcza</button>
+          <button class="btn btn-outline" data-s="rage">Szał</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playArena()">🗡️ WALCZ</button>`;
+    vis.innerHTML = `<div class="arena-stage"><div class="arena-fighters"><div class="arena-you" id="arenaYou">🛡️</div><div class="arena-vs">VS</div><div class="arena-foe" id="arenaFoe">👹</div></div><div class="result-text" id="arenaResult">Wybierz styl</div></div>`;
+    document.querySelectorAll('#arenaStyle button').forEach(b => b.onclick = function() {
+      document.querySelectorAll('#arenaStyle button').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  }
+  else if (id === 'nebula') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Cel orbity</label>
+        <input type="number" id="nebTarget" value="3.0" min="1.3" max="50" step="0.1">
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playNebula()">🌌 START</button>`;
+    vis.innerHTML = `<div class="nebula-stage"><canvas id="nebCanvas" width="280" height="280"></canvas><div class="result-text" id="nebResult">Ustaw cel orbity</div></div>`;
+    initNebulaPreview();
+  }
+  else if (id === 'minesweeper_gold') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Gęstość pułapek</label>
+        <select id="goldDiff"><option value="easy">Mało (2.1x)</option><option value="med" selected>Środek (3.3x)</option><option value="hard">Dużo (5.5x)</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="startGoldSweep()">🏆 ODKRYJ</button>`;
+    vis.innerHTML = `<div class="gold-stage"><div class="gold-grid" id="goldGrid"></div><div class="result-text" id="goldResult">Wybierz 1 pole ze skarbem</div></div>`;
+    buildGoldGrid(false);
+  }
+  else if (id === 'tempo') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Tempo BPM</label>
+        <select id="tempoBpm"><option value="slow">Wolne</option><option value="mid" selected>Średnie</option><option value="fast">Szybkie</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" id="tempoStartBtn" onclick="startTempo()">🥁 START</button>
+      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="tempoTapBtn" onclick="tapTempo()">TAP</button>`;
+    vis.innerHTML = `<div class="tempo-stage"><div class="tempo-pulse" id="tempoPulse">🥁</div><div class="tempo-hits" id="tempoHits">0 / 5</div><div class="result-text" id="tempoResult">Wpadnij w rytm</div></div>`;
+  }
+  else if (id === 'mirror') {
+    ctrl.innerHTML = betHTML + `
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="startMirror()">🪞 POKAŻ SEKWENCJĘ</button>`;
+    vis.innerHTML = `<div class="mirror-stage"><div class="mirror-row" id="mirrorRow"></div><div class="result-text" id="mirrorResult">Zapamiętaj i powtórz</div></div>`;
+  }
+
   else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].includes(id)) {
     // REAL SLOT MACHINE — each mode plays different
     const slotThemes = {
@@ -3762,29 +3988,97 @@ function buildRoulette() {
     return `<div class="roulette-num-label" style="transform:rotate(${mid}deg)">${num}</div>`;
   }).join('');
 
+  // European felt: 0 vertical + 3 rows (1-34-ish columns) like real table
+  const wrap = document.querySelector('.roulette-table-wrap');
+  if (wrap && !wrap.classList.contains('roulette-felt')) wrap.classList.add('roulette-felt');
+
   const tbl = document.getElementById('rouletteTable');
   tbl.innerHTML = '';
-  for (let i = 0; i <= 36; i++) {
-    const col = i === 0 ? 'green' : (redNums.has(i) ? 'red' : 'black');
-    const c = document.createElement('div');
-    c.className = `roulette-cell ${col}`; c.dataset.n = i;
-    c.innerHTML = `<span class="r-chip"></span><span class="r-num">${i}</span>`;
-    c.onclick = () => {
-      if (selectedRoulette.has(i)) selectedRoulette.delete(i);
-      else selectedRoulette.set(i, 1);
+  // zero spans 3 rows
+  const z = document.createElement('div');
+  z.className = 'roulette-cell green r0';
+  z.dataset.n = '0';
+  z.innerHTML = '<span class="r-chip"></span><span class="r-num">0</span>';
+  z.onclick = () => {
+    if (selectedRoulette.has(0)) selectedRoulette.delete(0);
+    else selectedRoulette.set(0, 1);
+    refreshRouletteChips();
+  };
+  tbl.appendChild(z);
+
+  // numbers 1-36 in European column order: bottom row 1,2,3 ... top is 3rd column
+  // visual: row0 = 3,6,9...36  | row1 = 2,5,8...35 | row2 = 1,4,7...34
+  const rows = [
+    [3,6,9,12,15,18,21,24,27,30,33,36],
+    [2,5,8,11,14,17,20,23,26,29,32,35],
+    [1,4,7,10,13,16,19,22,25,28,31,34]
+  ];
+  rows.forEach(row => {
+    row.forEach(num => {
+      const col = redNums.has(num) ? 'red' : 'black';
+      const c = document.createElement('div');
+      c.className = `roulette-cell ${col}`;
+      c.dataset.n = num;
+      c.innerHTML = `<span class="r-chip"></span><span class="r-num">${num}</span>`;
+      c.onclick = () => {
+        if (selectedRoulette.has(num)) selectedRoulette.delete(num);
+        else selectedRoulette.set(num, 1);
+        refreshRouletteChips();
+      };
+      tbl.appendChild(c);
+    });
+  });
+
+  // column bets row under table
+  let colsRow = document.getElementById('rouletteCols');
+  if (!colsRow) {
+    colsRow = document.createElement('div');
+    colsRow.id = 'rouletteCols';
+    colsRow.className = 'roulette-cols-row';
+    tbl.parentNode.insertBefore(colsRow, tbl.nextSibling);
+  }
+  colsRow.innerHTML = '<div></div>' + [1,2,3].map(c =>
+    `<button type="button" data-t="col${c}">2:1 Col ${c}</button>`
+  ).join('');
+  colsRow.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      const t = btn.dataset.t;
+      if (rouletteOutside.has(t)) rouletteOutside.delete(t);
+      else rouletteOutside.add(t);
       refreshRouletteChips();
     };
-    tbl.appendChild(c);
+  });
+
+  // dozens
+  let doz = document.getElementById('rouletteDozens');
+  if (!doz) {
+    doz = document.createElement('div');
+    doz.id = 'rouletteDozens';
+    doz.className = 'roulette-dozens';
+    colsRow.parentNode.insertBefore(doz, colsRow.nextSibling);
   }
+  doz.innerHTML = [
+    {t:'d1', l:'1st 12 (2:1)'},
+    {t:'d2', l:'2nd 12 (2:1)'},
+    {t:'d3', l:'3rd 12 (2:1)'}
+  ].map(o => `<button type="button" data-t="${o.t}">${o.l}</button>`).join('');
+  doz.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      const t = btn.dataset.t;
+      if (rouletteOutside.has(t)) rouletteOutside.delete(t);
+      else rouletteOutside.add(t);
+      refreshRouletteChips();
+    };
+  });
 
   const out = document.getElementById('rouletteOutside');
   out.innerHTML = [
-    {t:'red', l:'Czerwone 2x', cls:'red-btn'},
-    {t:'black', l:'Czarne 2x', cls:'black-btn'},
-    {t:'even', l:'Parzyste 2x', cls:''},
-    {t:'odd', l:'Nieparzyste 2x', cls:''},
-    {t:'low', l:'1–18 (2x)', cls:''},
-    {t:'high', l:'19–36 (2x)', cls:''}
+    {t:'red', l:'Czerwone', cls:'red-btn'},
+    {t:'black', l:'Czarne', cls:'black-btn'},
+    {t:'even', l:'Parzyste', cls:''},
+    {t:'odd', l:'Nieparzyste', cls:''},
+    {t:'low', l:'1–18', cls:''},
+    {t:'high', l:'19–36', cls:''}
   ].map(o => `<button type="button" class="${o.cls}" data-t="${o.t}" data-label="${o.l}">${o.l}</button>`).join('');
   out.querySelectorAll('button').forEach(btn => {
     btn.onclick = () => {
@@ -4511,9 +4805,9 @@ async function playLimbo() {
 
 /* PLINKO */
 const plinkoMults = {
-  low:  [5.6,2.1,1.1,1,0.5,0.5,1,1.1,2.1,5.6],
-  med:  [13,3,1.3,0.7,0.4,0.4,0.7,1.3,3,13],
-  high: [110,41,10,5,0.2,0.2,5,10,41,110]
+  low:  [16,3.2,1.5,1.1,0.7,0.7,1.1,1.5,3.2,16],
+  med:  [33,8,2.1,1.0,0.5,0.5,1.0,2.1,8,33],
+  high: [120,45,15,5,0.4,0.4,5,15,45,120]
 };
 function getPlinkoMults() {
   const act = document.querySelector('#plinkoRisk button.active');
@@ -4740,19 +5034,23 @@ async function spinSlot() {
     saveState();
 
     // Animate reels spinning and landing one by one
-    const symH = window.innerWidth <= 900 ? 46 : 56;
+    const symH = 60; // fixed height — mobile+desktop same center row
     const stopOffsets = [];
+    // Prefer server-provided reel symbols if present
+    const serverReels = (data.extra && Array.isArray(data.extra.reels)) ? data.extra.reels : null;
     for (let i = 0; i < reelCount; i++) {
-      // Build long strip of 28 symbols with final symbol at index 22 (center row)
-      const finalSym = theme.symbols[Math.floor(Math.random() * theme.symbols.length)];
-      let html = '';
+      const finalSym = serverReels && serverReels[i]
+        ? serverReels[i]
+        : theme.symbols[Math.floor(Math.random() * theme.symbols.length)];
+      let stripHtml = '';
       for (let k = 0; k < 28; k++) {
         const s = (k === 22) ? finalSym : theme.symbols[Math.floor(Math.random() * theme.symbols.length)];
-        html += `<div class="slot-sym">${s}</div>`;
+        stripHtml += `<div class="slot-sym">${s}</div>`;
       }
-      strips[i].innerHTML = html;
+      strips[i].innerHTML = stripHtml;
       strips[i].style.transition = 'none';
       strips[i].style.transform = 'translateY(0px)';
+      strips[i].style.willChange = 'transform';
       stopOffsets.push(-(21 * symH));
     }
 
@@ -4776,10 +5074,24 @@ async function spinSlot() {
 
     if (data.won) {
       if (frame) frame.classList.add('win-flash');
-      document.getElementById('slotResult').innerHTML = `<span style="color:var(--green)">${mult.toFixed(2)}x${bonusText} · +${payout.toFixed(2)} zł!</span>`;
+      const resEl = document.getElementById('slotResult');
+      if (resEl) {
+        resEl.style.display = 'block';
+        resEl.style.opacity = '1';
+        resEl.style.fontSize = '17px';
+        resEl.style.fontWeight = '900';
+        resEl.innerHTML = `<span style="color:var(--green)">${mult.toFixed(2)}x${bonusText} · +${payout.toFixed(2)} zł!</span>`;
+      }
       toast('Wygrana +' + payout.toFixed(2) + ' zł!', 'success');
     } else {
-      document.getElementById('slotResult').innerHTML = `<span style="color:var(--red)">Brak linii${bonusText} · −${bet.toFixed(2)} zł</span>`;
+      const resEl = document.getElementById('slotResult');
+      if (resEl) {
+        resEl.style.display = 'block';
+        resEl.style.opacity = '1';
+        resEl.style.fontSize = '17px';
+        resEl.style.fontWeight = '900';
+        resEl.innerHTML = `<span style="color:var(--red)">Brak linii${bonusText} · −${bet.toFixed(2)} zł</span>`;
+      }
       toast('Brak wygranej', 'error');
     }
   } catch (e) {
@@ -5729,8 +6041,8 @@ async function playDartsV2() {
   board.querySelectorAll('.dart-pin').forEach(p => p.remove());
 
   // Slight natural wind spread around user aim
-  const landX = Math.max(0.08, Math.min(0.92, aim.x + (Math.random() - 0.5) * 0.14));
-  const landY = Math.max(0.08, Math.min(0.92, aim.y + (Math.random() - 0.5) * 0.14));
+  const landX = Math.max(0.08, Math.min(0.92, aim.x + (Math.random() - 0.5) * 0.22));
+  const landY = Math.max(0.08, Math.min(0.92, aim.y + (Math.random() - 0.5) * 0.22));
 
   const pin = document.createElement('div');
   pin.className = 'dart-pin';
@@ -5742,11 +6054,12 @@ async function playDartsV2() {
   const distToTarget = Math.hypot(landX - aim.tx, landY - aim.ty);
   const distToBull = Math.hypot(landX - 0.5, landY - 0.5);
 
+  // tighter scoring — harder to farm
   let mult = 0;
   let label = 'Spudłowano';
-  if (distToBull < 0.11) { mult = 5.0; label = 'BULLSEYE 5.0x'; }
-  else if (distToTarget < 0.14) { mult = 3.2; label = 'CEL TRAFIONY 3.2x'; }
-  else if (distToTarget < 0.25 || distToBull < 0.26) { mult = 1.85; label = 'BLISKO 1.85x'; }
+  if (distToBull < 0.055) { mult = 6.5; label = 'BULLSEYE 6.5x'; }
+  else if (distToTarget < 0.065) { mult = 3.8; label = 'CEL TRAFIONY 3.8x'; }
+  else if (distToTarget < 0.11 || distToBull < 0.12) { mult = 1.65; label = 'BLISKO 1.65x'; }
 
   if (mult > 0) {
     const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
@@ -6071,6 +6384,445 @@ async function playDragonVault() {
 }
 
 /* TOAST */
+
+/* ===== 10 NEW GAME ENGINES ===== */
+let _alchPick = new Set();
+let _tempoState = null;
+let _mirrorState = null;
+let _nebRAF = null;
+
+function buildHeistRooms() {
+  const g = document.getElementById('heistRooms');
+  if (!g) return;
+  const icons = ['🚪','📦','🖥️','🔐','💰','📷','🧯','🧳'];
+  g.innerHTML = icons.map((ic,i) => `<div class="heist-room" data-i="${i}">${ic}</div>`).join('');
+}
+function buildAlchemyIngs() {
+  _alchPick.clear();
+  const g = document.getElementById('alchIngs');
+  if (!g) return;
+  const ings = ['🌿','🍄','💎','🔥','❄️','⚡','🩸','🌙'];
+  g.innerHTML = ings.map((ic,i) => `<div class="alch-ing" data-i="${i}" onclick="toggleAlch(${i},this)">${ic}</div>`).join('');
+}
+function toggleAlch(i, el) {
+  if (_alchPick.has(i)) { _alchPick.delete(i); el.classList.remove('sel'); }
+  else {
+    if (_alchPick.size >= 3) { toast('Max 3 składniki', 'error'); return; }
+    _alchPick.add(i); el.classList.add('sel');
+  }
+}
+function buildGoldGrid(active) {
+  const g = document.getElementById('goldGrid');
+  if (!g) return;
+  g.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const t = document.createElement('div');
+    t.className = 'gold-tile';
+    t.textContent = '⬜';
+    t.onclick = () => clickGold(i, t);
+    g.appendChild(t);
+  }
+}
+
+async function playSniper() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const dist = (document.getElementById('snipDist') && document.getElementById('snipDist').value) || 'mid';
+  const multMap = { near: 1.85, mid: 2.85, far: 4.60 };
+  const hitMap = { near: 0.58, mid: 0.38, far: 0.22 };
+  const mult = multMap[dist] || 2.85;
+  const scope = document.getElementById('snipScope');
+  const tgt = document.getElementById('snipTarget');
+  const tx = 20 + Math.random() * 60;
+  const ty = 20 + Math.random() * 60;
+  if (tgt) { tgt.style.left = tx + '%'; tgt.style.top = ty + '%'; }
+  state.balance -= bet; saveState();
+  await new Promise(r => setTimeout(r, 420));
+  const won = Math.random() < (hitMap[dist] || 0.38);
+  if (won) {
+    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('snipResult').innerHTML = '<span style="color:var(--green)">TRAFIONY ' + mult.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(scope);
+    toast('Trafiony! +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('snipResult').innerHTML = '<span style="color:var(--red)">Pudło · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Pudło', 'error');
+  }
+}
+
+async function playReactor() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const power = parseInt((document.getElementById('reactPower') && document.getElementById('reactPower').value) || '3', 10);
+  const mult = [0, 1.6, 2.2, 3.1, 4.4, 6.5][power] || 3.1;
+  const melt = [0, 0.28, 0.36, 0.48, 0.60, 0.72][power] || 0.48;
+  state.balance -= bet; saveState();
+  const core = document.getElementById('reactCore');
+  const bars = document.getElementById('reactBars');
+  if (bars) {
+    bars.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const b = document.createElement('div');
+      b.className = 'reactor-bar';
+      b.innerHTML = '<span style="height:0%"></span>';
+      bars.appendChild(b);
+    }
+    for (let i = 0; i < power; i++) {
+      await new Promise(r => setTimeout(r, 180));
+      const span = bars.children[i] && bars.children[i].querySelector('span');
+      if (span) {
+        span.style.height = (40 + i * 12) + '%';
+        if (i >= 3) span.style.background = 'linear-gradient(180deg,#fbbf24,#ef4444)';
+      }
+    }
+  }
+  const melted = Math.random() < melt;
+  if (!melted) {
+    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('reactResult').innerHTML = '<span style="color:var(--green)">Rdzeń stabilny ' + mult.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(core);
+    toast('Stabilny! +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    if (core) core.classList.add('overheat');
+    document.getElementById('reactResult').innerHTML = '<span style="color:var(--red)">Przegrzanie! −' + bet.toFixed(2) + ' zł</span>';
+    toast('Przegrzanie', 'error');
+    setTimeout(() => { if (core) core.classList.remove('overheat'); }, 500);
+  }
+}
+
+async function playHeist() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const plan = (document.getElementById('heistPlan') && document.getElementById('heistPlan').value) || 'loud';
+  const multMap = { stealth: 2.25, loud: 3.45, crazy: 6.10 };
+  const failMap = { stealth: 0.32, loud: 0.45, crazy: 0.62 };
+  const mult = multMap[plan] || 3.45;
+  state.balance -= bet; saveState();
+  const rooms = Array.from(document.querySelectorAll('#heistRooms .heist-room'));
+  rooms.forEach(r => r.classList.remove('safe','alarm'));
+  const fail = Math.random() < (failMap[plan] || 0.45);
+  const path = [];
+  while (path.length < 3) {
+    const r = Math.floor(Math.random() * Math.max(1, rooms.length));
+    if (!path.includes(r)) path.push(r);
+  }
+  for (let i = 0; i < path.length; i++) {
+    await new Promise(r => setTimeout(r, 280));
+    if (!rooms[path[i]]) continue;
+    if (fail && i === path.length - 1) {
+      rooms[path[i]].classList.add('alarm');
+      rooms[path[i]].textContent = '🚨';
+    } else {
+      rooms[path[i]].classList.add('safe');
+      rooms[path[i]].textContent = '💰';
+    }
+  }
+  if (!fail) {
+    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('heistResult').innerHTML = '<span style="color:var(--green)">Napad udany ' + mult.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(document.getElementById('heistRooms'));
+    toast('Heist OK +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('heistResult').innerHTML = '<span style="color:var(--red)">Alarm! Ucieczka · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Alarm!', 'error');
+  }
+}
+
+async function playWave() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.2, parseFloat(document.getElementById('waveTarget').value) || 2.5);
+  const prob = Math.min(0.82, Math.max(0.14, 0.88 / Math.pow(target, 0.7)));
+  state.balance -= bet; saveState();
+  const surfer = document.getElementById('waveSurfer');
+  const multEl = document.getElementById('waveMult');
+  const won = Math.random() < prob;
+  const peak = won ? target : parseFloat((1.05 + Math.random() * Math.max(0.2, target * 0.7)).toFixed(2));
+  if (surfer) { surfer.style.left = '75%'; surfer.style.bottom = won ? '40px' : '8px'; }
+  let cur = 1;
+  const steps = 18;
+  for (let i = 1; i <= steps; i++) {
+    await new Promise(r => setTimeout(r, 70));
+    cur = 1 + (peak - 1) * (i / steps);
+    if (multEl) {
+      multEl.textContent = cur.toFixed(2) + 'x';
+      multEl.style.color = (!won && i === steps) ? 'var(--red)' : 'var(--green)';
+    }
+  }
+  if (won) {
+    const pay = parseFloat((bet * target * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('waveResult').innerHTML = '<span style="color:var(--green)">Fala złapana ' + target.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(multEl);
+    toast('Surf! +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('waveResult').innerHTML = '<span style="color:var(--red)">Wywrócenie przy ' + peak.toFixed(2) + 'x · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Wipeout', 'error');
+  }
+  setTimeout(() => { if (surfer) { surfer.style.left = '20%'; surfer.style.bottom = '18px'; } }, 900);
+}
+
+async function playAlchemy() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  if (_alchPick.size < 3) { toast('Wybierz 3 składniki', 'error'); return; }
+  state.balance -= bet; saveState();
+  const pot = document.getElementById('alchPot');
+  if (pot) { pot.classList.add('brew'); pot.textContent = '🫧'; }
+  await new Promise(r => setTimeout(r, 700));
+  if (pot) pot.classList.remove('brew');
+  const picks = Array.from(_alchPick).sort((a,b)=>a-b).join(',');
+  const rare = ['0,1,2','3,4,5','1,5,7','2,4,6'];
+  let mult = 0;
+  if (rare.includes(picks)) mult = 5.5;
+  else if (Math.random() < 0.34) mult = 2.4;
+  else if (Math.random() < 0.5) mult = 1.5;
+  if (mult > 0) {
+    if (pot) pot.textContent = mult >= 5 ? '💎' : '✨';
+    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('alchResult').innerHTML = '<span style="color:var(--green)">Eliksir ' + mult.toFixed(1) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(pot);
+    toast('Uwarzono! +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    if (pot) pot.textContent = '💨';
+    document.getElementById('alchResult').innerHTML = '<span style="color:var(--red)">Mikstura wybuchła · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Bum', 'error');
+  }
+  buildAlchemyIngs();
+}
+
+async function playArena() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const act = document.querySelector('#arenaStyle button.active');
+  const style = act ? act.dataset.s : 'slash';
+  const beats = { slash: 'rage', shield: 'slash', rage: 'shield' };
+  const foeStyles = ['slash','shield','rage'];
+  const foe = foeStyles[Math.floor(Math.random() * 3)];
+  state.balance -= bet; saveState();
+  const you = document.getElementById('arenaYou');
+  const fo = document.getElementById('arenaFoe');
+  if (you) you.textContent = style === 'slash' ? '⚔️' : (style === 'shield' ? '🛡️' : '🔥');
+  if (fo) fo.textContent = foe === 'slash' ? '⚔️' : (foe === 'shield' ? '🛡️' : '🔥');
+  if (you) you.classList.add('hit');
+  if (fo) fo.classList.add('hit');
+  await new Promise(r => setTimeout(r, 400));
+  if (you) you.classList.remove('hit');
+  if (fo) fo.classList.remove('hit');
+  if (beats[style] === foe) {
+    const pay = parseFloat((bet * 2.15 * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('arenaResult').innerHTML = '<span style="color:var(--green)">Zwycięstwo! +' + pay.toFixed(2) + ' zł</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(you);
+    toast('Win +' + pay.toFixed(2) + ' zł', 'success');
+  } else if (style === foe) {
+    state.balance += bet; saveState();
+    document.getElementById('arenaResult').innerHTML = '<span style="color:var(--gold)">Remis — zwrot</span>';
+    toast('Remis');
+  } else {
+    document.getElementById('arenaResult').innerHTML = '<span style="color:var(--red)">Porażka · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Lose', 'error');
+  }
+}
+
+function initNebulaPreview() {
+  if (_nebRAF) cancelAnimationFrame(_nebRAF);
+  const c = document.getElementById('nebCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let a = 0;
+  function draw(crashed, mult) {
+    const w = c.width, h = c.height, cx = w/2, cy = h/2;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let i=0;i<30;i++){ ctx.fillRect(((i*47)%w), ((i*31)%h), 1.5, 1.5); }
+    ctx.strokeStyle = crashed ? 'rgba(239,68,68,0.5)' : 'rgba(167,139,250,0.4)';
+    ctx.setLineDash([5,5]); ctx.beginPath(); ctx.arc(cx,cy,70,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2); ctx.fill();
+    const sx = cx + Math.cos(a)*70, sy = cy + Math.sin(a)*70;
+    ctx.font = '22px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(crashed ? '💥' : '🚀', sx, sy);
+    ctx.fillStyle = crashed ? '#f87171' : '#4ade80';
+    ctx.font = '900 18px Inter,sans-serif';
+    ctx.fillText((mult||1).toFixed(2)+'x', cx, cy);
+  }
+  function loop() {
+    if (!document.getElementById('nebCanvas')) return;
+    a += 0.02; draw(false, 1); _nebRAF = requestAnimationFrame(loop);
+  }
+  loop();
+  window._nebDraw = draw;
+  window._nebAngle = function(){ return a; };
+}
+
+async function playNebula() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.3, parseFloat(document.getElementById('nebTarget').value) || 3);
+  const prob = Math.min(0.8, Math.max(0.12, 0.86 / Math.pow(target, 0.72)));
+  state.balance -= bet; saveState();
+  if (_nebRAF) cancelAnimationFrame(_nebRAF);
+  const won = Math.random() < prob;
+  const peak = won ? target : parseFloat((1.1 + Math.random() * Math.max(0.2, target*0.75)).toFixed(2));
+  let cur = 1, a = window._nebAngle ? window._nebAngle() : 0;
+  const start = performance.now();
+  await new Promise(function(resolve) {
+    function step(now) {
+      const p = Math.min(1, (now - start) / 1600);
+      cur = 1 + (peak - 1) * p;
+      a += 0.08;
+      if (window._nebDraw) window._nebDraw(!won && p >= 1, cur);
+      if (p < 1) requestAnimationFrame(step); else resolve();
+    }
+    requestAnimationFrame(step);
+  });
+  if (won) {
+    const pay = parseFloat((bet * target * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('nebResult').innerHTML = '<span style="color:var(--green)">Orbita OK ' + target.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(document.getElementById('nebCanvas'));
+    toast('Nebula +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('nebResult').innerHTML = '<span style="color:var(--red)">Kolizja przy ' + peak.toFixed(2) + 'x · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Crash', 'error');
+  }
+  setTimeout(function(){ initNebulaPreview(); }, 800);
+}
+
+async function clickGold(i, el) {
+  if (!requireLogin('grać')) return;
+  if (el.classList.contains('done')) return;
+  const bet = getBet(); if (!bet) return;
+  const diff = (document.getElementById('goldDiff') && document.getElementById('goldDiff').value) || 'med';
+  const multMap = { easy: 2.15, med: 3.35, hard: 5.60 };
+  const winMap = { easy: 0.48, med: 0.32, hard: 0.18 };
+  const mult = multMap[diff] || 3.35;
+  state.balance -= bet; saveState();
+  document.querySelectorAll('#goldGrid .gold-tile').forEach(function(t){ t.classList.add('done'); t.onclick = null; });
+  const won = Math.random() < (winMap[diff] || 0.32);
+  if (won) {
+    el.classList.add('win'); el.textContent = '🏆';
+    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
+    state.balance += pay; saveState();
+    document.getElementById('goldResult').innerHTML = '<span style="color:var(--green)">Złoto! ' + mult.toFixed(2) + 'x · +' + pay.toFixed(2) + ' zł</span>';
+    if (typeof spawnWinBurst === 'function') spawnWinBurst(el);
+    toast('Gold +' + pay.toFixed(2) + ' zł', 'success');
+  } else {
+    el.classList.add('lose'); el.textContent = '💣';
+    document.getElementById('goldResult').innerHTML = '<span style="color:var(--red)">Pułapka · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Bomb', 'error');
+  }
+}
+function startGoldSweep() {
+  buildGoldGrid(true);
+  const el = document.getElementById('goldResult');
+  if (el) el.textContent = 'Wybierz pole ze skarbem';
+}
+
+function startTempo() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const bpm = (document.getElementById('tempoBpm') && document.getElementById('tempoBpm').value) || 'mid';
+  const interval = bpm === 'slow' ? 900 : (bpm === 'fast' ? 420 : 620);
+  state.balance -= bet; saveState();
+  _tempoState = { bet: bet, hits: 0, need: 5, interval: interval, last: 0, active: true };
+  document.getElementById('tempoStartBtn').style.display = 'none';
+  document.getElementById('tempoTapBtn').style.display = 'block';
+  document.getElementById('tempoHits').textContent = '0 / 5';
+  document.getElementById('tempoResult').textContent = 'Tapuj w rytm!';
+  const pulse = document.getElementById('tempoPulse');
+  let count = 0;
+  function beat() {
+    if (!_tempoState || !_tempoState.active) return;
+    if (pulse) pulse.classList.add('beat');
+    _tempoState.last = performance.now();
+    setTimeout(function(){ if (pulse) pulse.classList.remove('beat'); }, 120);
+    count++;
+    if (count < 8) setTimeout(beat, interval);
+    else {
+      setTimeout(function() {
+        if (!_tempoState) return;
+        _tempoState.active = false;
+        document.getElementById('tempoStartBtn').style.display = 'block';
+        document.getElementById('tempoTapBtn').style.display = 'none';
+        const good = _tempoState.hits >= 4;
+        if (good) {
+          const mult = _tempoState.hits >= 5 ? 3.2 : 2.1;
+          const pay = parseFloat((_tempoState.bet * mult * getGlobalMult()).toFixed(2));
+          state.balance += pay; saveState();
+          document.getElementById('tempoResult').innerHTML = '<span style="color:var(--green)">Rytm ' + mult.toFixed(1) + 'x · +' + pay.toFixed(2) + ' zł!</span>';
+          if (typeof spawnWinBurst === 'function') spawnWinBurst(pulse);
+          toast('Tempo +' + pay.toFixed(2) + ' zł', 'success');
+        } else {
+          document.getElementById('tempoResult').innerHTML = '<span style="color:var(--red)">Spóźnione tapy · −' + _tempoState.bet.toFixed(2) + ' zł</span>';
+          toast('Off-beat', 'error');
+        }
+      }, 500);
+    }
+  }
+  setTimeout(beat, 400);
+}
+function tapTempo() {
+  if (!_tempoState || !_tempoState.active) return;
+  const now = performance.now();
+  const delta = Math.abs(now - _tempoState.last);
+  if (delta < 180) {
+    _tempoState.hits++;
+    document.getElementById('tempoHits').textContent = _tempoState.hits + ' / 5';
+  }
+}
+
+function startMirror() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  state.balance -= bet; saveState();
+  const icons = ['🔴','🟢','🔵','🟡'];
+  const seq = Array.from({length: 4}, function(){ return Math.floor(Math.random()*4); });
+  _mirrorState = { bet: bet, seq: seq, step: 0, showing: true };
+  const row = document.getElementById('mirrorRow');
+  row.innerHTML = icons.map(function(ic,i){ return '<div class="mirror-cell" data-i="'+i+'" onclick="tapMirror('+i+')">' + ic + '</div>'; }).join('');
+  document.getElementById('mirrorResult').textContent = 'Patrz na sekwencję...';
+  (async function() {
+    for (let si = 0; si < seq.length; si++) {
+      const s = seq[si];
+      await new Promise(function(r){ setTimeout(r, 350); });
+      const cells = row.querySelectorAll('.mirror-cell');
+      if (cells[s]) cells[s].classList.add('flash');
+      await new Promise(function(r){ setTimeout(r, 320); });
+      if (cells[s]) cells[s].classList.remove('flash');
+    }
+    _mirrorState.showing = false;
+    document.getElementById('mirrorResult').textContent = 'Powtórz sekwencję';
+  })();
+}
+function tapMirror(i) {
+  if (!_mirrorState || _mirrorState.showing) return;
+  const cells = document.querySelectorAll('#mirrorRow .mirror-cell');
+  const expect = _mirrorState.seq[_mirrorState.step];
+  if (i === expect) {
+    if (cells[i]) cells[i].classList.add('ok');
+    _mirrorState.step++;
+    if (_mirrorState.step >= _mirrorState.seq.length) {
+      const pay = parseFloat((_mirrorState.bet * 2.8 * getGlobalMult()).toFixed(2));
+      state.balance += pay; saveState();
+      document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--green)">Sekwencja OK 2.8x · +' + pay.toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(document.getElementById('mirrorRow'));
+      toast('Mirror +' + pay.toFixed(2) + ' zł', 'success');
+      _mirrorState = null;
+    }
+  } else {
+    if (cells[i]) cells[i].classList.add('bad');
+    document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--red)">Błąd sekwencji · −' + _mirrorState.bet.toFixed(2) + ' zł</span>';
+    toast('Miss', 'error');
+    _mirrorState = null;
+  }
+}
+
+
 let toastTimer;
 function toast(msg, type = '') {
   const el = document.getElementById('toast');
