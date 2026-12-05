@@ -4,6 +4,16 @@ const { query } = require('../../../lib/db');
 const { getSession } = require('../../../lib/auth');
 const { json, err } = require('../../../lib/api');
 
+function noStore(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      Pragma: 'no-cache',
+    },
+  });
+}
+
 async function ensureTable() {
   await query(`
     CREATE TABLE IF NOT EXISTS chat_messages (
@@ -18,6 +28,46 @@ async function ensureTable() {
   await query(`
     CREATE INDEX IF NOT EXISTS chat_messages_id_desc ON chat_messages (id DESC)
   `);
+  await query(`
+    CREATE TABLE IF NOT EXISTS chat_meta (
+      key TEXT PRIMARY KEY,
+      value JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
+async function getWipeId() {
+  const res = await query(
+    `SELECT value FROM chat_meta WHERE key = 'wipe' LIMIT 1`
+  );
+  if (res.rowCount === 0) return 0;
+  const v = res.rows[0].value || {};
+  return Number(v.id) || 0;
+}
+
+async function bumpWipeId() {
+  const cur = await getWipeId();
+  const next = cur + 1;
+  await query(
+    `INSERT INTO chat_meta (key, value, updated_at)
+     VALUES ('wipe', $1::jsonb, NOW())
+     ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value,
+           updated_at = NOW()`,
+    [JSON.stringify({ id: next })]
+  );
+  return next;
+}
+
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session?.sub) return { error: err('Brak sesji', 401) };
+  const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
+  if (res.rowCount === 0 || res.rows[0].banned || res.rows[0].role !== 'admin') {
+    return { error: err('Brak uprawnień', 403) };
+  }
+  return { adminId: res.rows[0].id };
 }
 
 /** Public GET — lista wiadomości (opcjonalnie ?after=id) */
@@ -27,6 +77,7 @@ export async function GET(req) {
     const url = new URL(req.url);
     const after = Number(url.searchParams.get('after') || 0) || 0;
     const limit = Math.min(80, Math.max(1, Number(url.searchParams.get('limit') || 50) || 50));
+    const wipeId = await getWipeId();
 
     let res;
     if (after > 0) {
@@ -46,7 +97,6 @@ export async function GET(req) {
          LIMIT $1`,
         [limit]
       );
-      // oldest → newest for client append
       res.rows.reverse();
     }
 
@@ -61,7 +111,6 @@ export async function GET(req) {
       created_at: r.created_at,
     }));
 
-    // rough online: distinct authors in last 15 min
     let online = 0;
     try {
       const o = await query(
@@ -74,7 +123,7 @@ export async function GET(req) {
       online = 0;
     }
 
-    return json({ messages, online });
+    return noStore({ messages, online, wipeId });
   } catch (e) {
     console.error(e);
     return err('Błąd serwera', 500);
@@ -97,11 +146,21 @@ export async function POST(req) {
     if (user.banned) return err('Konto zbanowane', 403);
 
     const body = await req.json().catch(() => ({}));
+
+    // admin clear — kasuje czat u wszystkich
+    if (body && body.action === 'clear') {
+      if (user.role !== 'admin') return err('Brak uprawnień', 403);
+      await query('DELETE FROM chat_messages');
+      const wipeId = await bumpWipeId();
+      return noStore({ ok: true, cleared: true, wipeId });
+    }
+
     const text = String(body.text || body.message || '')
       .trim()
       .replace(/\s+/g, ' ')
       .slice(0, 200);
     if (!text) return err('Pusta wiadomość', 400);
+    if (text.startsWith('/')) return err('Komendy tylko lokalnie', 400);
 
     const ins = await query(
       `INSERT INTO chat_messages (user_id, username, role, text)
@@ -120,7 +179,7 @@ export async function POST(req) {
       ts: r.created_at,
       created_at: r.created_at,
     };
-    return json({ message, ok: true });
+    return noStore({ message, ok: true });
   } catch (e) {
     console.error(e);
     return err('Błąd serwera', 500);
