@@ -83,5 +83,49 @@
       if (!res.ok) throw new Error(data.error || 'Błąd zmiany salda');
       return data;
     },
+    async adminBan(username, banned, reason) {
+      const res = await fetch(API + '/api/admin/ban', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, banned: !!banned, reason: reason || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd ban/unban');
+      return data;
+    },
+    async adminSetRole(username, role) {
+      const res = await fetch(API + '/api/admin/role', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, role: String(role || 'user').toLowerCase() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd zmiany rangi');
+      return data;
+    },
+    async adminCreatePromo(code, amount, maxUses) {
+      const res = await fetch(API + '/api/admin/promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          code,
+          amount: Number(amount),
+          max_uses: maxUses != null ? Number(maxUses) : null,
+          active: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd tworzenia kodu');
+      return data;
+    },
+    async adminLogs() {
+      const res = await fetch(API + '/api/admin/logs', { credentials: 'include' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd logów');
+      return data.logs || [];
+    },
   };
 })();
