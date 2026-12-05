@@ -164,6 +164,17 @@
       if (!res.ok) throw new Error(data.error || 'Chat fetch failed');
       return data;
     },
+    async chatClear() {
+      const res = await fetch(API + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action: 'clear' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Chat clear failed');
+      return data;
+    },
     async chatSend(text) {
       const res = await fetch(API + '/api/chat', {
         method: 'POST',
