@@ -210,6 +210,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:7px 14px;
   box-shadow:0 6px 24px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);
   transition:border-color .25s,box-shadow .25s;
+  flex-shrink:0;
 }
 .balance-box:hover{border-color:rgba(139,92,246,0.45);box-shadow:0 6px 26px rgba(124,58,237,0.2)}
 .balance-amount{
@@ -217,7 +218,9 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   font-variant-numeric:tabular-nums;
   text-shadow:0 0 18px rgba(34,197,94,0.35);
   transition:transform .28s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;
 }
+
 
 /* BUTTONS */
 .btn{
@@ -263,7 +266,15 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 
 /* CONTENT & BANNERS */
-.content{padding:32px;flex:1;max-width:1460px;width:100%;margin:0 auto}
+.content{padding:36px 40px;flex:1;max-width:1480px;width:100%;margin:0 auto}
+@media(min-width:1200px){
+  .game-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px}
+  .live-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+  .game-thumb{height:136px;font-size:52px}
+  .slot-card .game-thumb{height:152px}
+  .live-card .game-thumb{height:158px}
+}
+
 .locked-banner{
   background:linear-gradient(90deg,rgba(124,58,237,0.18),rgba(20,20,29,0.92));
   border:1px solid rgba(139,92,246,0.4);border-radius:16px;padding:16px 22px;
@@ -310,10 +321,10 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .view-all{color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:.22s}
 .view-all:hover{color:var(--purple-light);transform:translateX(4px)}
 
-.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px}
 .game-card{
   background:linear-gradient(165deg,var(--bg3),var(--bg2));
-  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  border:1px solid var(--border);border-radius:18px;overflow:hidden;
   cursor:pointer;position:relative;
   transition:all .32s cubic-bezier(.22,1,.36,1);
   animation:cardRise .48s cubic-bezier(.22,1,.36,1) backwards;
@@ -321,8 +332,8 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .game-card:nth-child(n){animation-delay:calc(0.025s * var(--i, 1))}
 .game-card:hover{
   border-color:rgba(167,139,250,0.72);
-  transform:translateY(-7px) scale(1.03);
-  box-shadow:0 18px 38px rgba(124,58,237,0.38),0 0 0 1px rgba(124,58,237,0.4);
+  transform:translateY(-8px) scale(1.035);
+  box-shadow:0 22px 42px rgba(124,58,237,0.42),0 0 0 1px rgba(124,58,237,0.45);
 }
 .game-card:active{transform:scale(0.96)}
 .game-card::before{
@@ -342,12 +353,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .game-card.locked:hover::after{opacity:1}
 
 .game-thumb{
-  height:120px;display:flex;align-items:center;justify-content:center;font-size:46px;
-  background:radial-gradient(circle at 50% 45%,rgba(124,58,237,0.18),var(--bg2) 78%);
+  height:128px;display:flex;align-items:center;justify-content:center;font-size:48px;
+  background:radial-gradient(circle at 50% 45%,rgba(124,58,237,0.22),var(--bg2) 78%);
   position:relative;transition:transform .38s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;
 }
-.game-card:hover .game-thumb{transform:scale(1.16) rotate(-5deg)}
-.game-info{padding:12px 14px;background:rgba(13,13,18,0.92);border-top:1px solid rgba(255,255,255,0.05);position:relative;z-index:2}
+.game-card:hover .game-thumb{transform:scale(1.12) rotate(-4deg)}
+.game-info{padding:13px 14px;background:rgba(13,13,18,0.94);border-top:1px solid rgba(255,255,255,0.06);position:relative;z-index:2}
 .game-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.2px}
 .game-provider{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
 .game-badge{
@@ -356,19 +368,67 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   color:var(--gold);font-size:10px;font-weight:800;padding:3px 8px;border-radius:7px;
   box-shadow:0 2px 10px rgba(0,0,0,0.45);z-index:3;
 }
-.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
-.live-card .game-thumb{height:136px}
+
+/* SLOT cards — richer look */
+.slot-card .game-thumb{
+  height:142px;
+  background:
+    linear-gradient(160deg,rgba(0,0,0,0.25),transparent 55%),
+    radial-gradient(circle at 30% 20%,rgba(255,255,255,0.12),transparent 50%),
+    var(--slot-bg, linear-gradient(145deg,#4c1d95,#1e1b4b));
+}
+.slot-card .game-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,0.45));
+  pointer-events:none;
+}
+.slot-card .slot-reels{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  display:flex;gap:4px;z-index:2;
+}
+.slot-card .slot-reel{
+  width:22px;height:28px;border-radius:4px;
+  background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.slot-card .game-name{font-size:12.5px}
+.slot-card .game-provider{color:#c4b5fd;font-weight:600}
+
+/* LIVE cards */
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.live-card .game-thumb{
+  height:148px;
+  background:
+    linear-gradient(160deg,rgba(0,0,0,0.3),transparent 50%),
+    radial-gradient(circle at 70% 30%,rgba(239,68,68,0.25),transparent 55%),
+    var(--live-bg, linear-gradient(145deg,#0f172a,#1e1b4b));
+}
+.live-card .game-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,0.55));
+  pointer-events:none;
+}
 .live-dot{
-  position:absolute;bottom:8px;left:8px;
-  background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
-  border:1px solid rgba(255,255,255,0.12);
-  color:#fff;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;
+  position:absolute;bottom:10px;left:10px;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,0.14);
+  color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;
   display:flex;align-items:center;gap:6px;z-index:3;
+  box-shadow:0 4px 14px rgba(0,0,0,0.4);
 }
 .live-dot::before{
   content:'';width:7px;height:7px;background:var(--red);border-radius:50%;
   box-shadow:0 0 8px var(--red);animation:pulse 1.4s infinite;
 }
+.live-card .live-tag{
+  position:absolute;top:10px;left:10px;z-index:3;
+  background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;
+  font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;
+  letter-spacing:0.6px;box-shadow:0 2px 10px rgba(239,68,68,0.45);
+}
+.live-card .game-provider{color:#fca5a5;font-weight:600}
+
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(0.8)}}
 @keyframes cardRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeSlideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
@@ -901,18 +961,33 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .mobile-brand{display:flex}
   .mobile-bottom-nav{display:flex}
 
-  .topbar{height:62px;padding:0 12px;gap:8px}
-  .auth-area{gap:6px}
-  .auth-area .btn{padding:8px 10px;font-size:12px;min-height:38px}
-  .user-chip{padding:5px 8px;gap:6px}
+  .topbar{
+    height:58px;padding:0 10px;gap:6px;
+    flex-wrap:nowrap;overflow:hidden;
+  }
+  .topbar-left{flex-shrink:0}
+  .auth-area{gap:5px;flex-shrink:0}
+  .auth-area .btn{padding:7px 9px;font-size:11.5px;min-height:34px}
+  .user-chip{padding:4px 7px;gap:5px;flex-shrink:0;max-width:42%}
   .user-chip > div > div:first-child{display:none}
-  .user-name{font-size:12.5px;max-width:68px}
-  .user-chip .btn{padding:5px 8px;font-size:11px;min-height:34px}
+  .user-name{font-size:12px;max-width:56px}
+  .user-chip .btn{padding:4px 7px;font-size:11px;min-height:30px}
 
-  .balance-box{padding:5px 9px;gap:7px;border-radius:11px}
-  .balance-box > div > div:first-child{font-size:9px}
-  .balance-amount{font-size:12.5px}
-  #promoBtn{padding:7px 10px;font-size:11px;min-height:36px}
+  .mult-pill{padding:3px 6px;font-size:10px}
+  .balance-box{
+    padding:4px 8px;gap:6px;border-radius:10px;
+    flex-shrink:0;min-width:0;max-width:48%;
+  }
+  .balance-box > div{min-width:0;overflow:hidden}
+  .balance-box > div > div:first-child{font-size:8px;letter-spacing:0.2px}
+  .balance-amount{
+    font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:110px;
+  }
+  #promoBtn{
+    padding:6px 8px;font-size:11px;min-height:32px;flex-shrink:0;
+  }
+
 
   .content{padding:16px 12px}
   .locked-banner{flex-direction:column;align-items:stretch;text-align:center;padding:14px;font-size:13px;gap:12px}
@@ -934,12 +1009,17 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .section{margin-bottom:28px}
   .section-title{font-size:17px}
   .game-grid{grid-template-columns:repeat(3,1fr);gap:10px}
-  .game-thumb{height:92px;font-size:36px}
+  .game-thumb{height:96px;font-size:34px}
+  .slot-card .game-thumb{height:110px}
+  .slot-card .slot-reels{bottom:6px;gap:3px}
+  .slot-card .slot-reel{width:18px;height:22px;font-size:10px}
   .game-info{padding:9px 10px}
   .game-name{font-size:11.5px}
   .game-provider{font-size:10px}
   .live-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .live-card .game-thumb{height:105px}
+  .live-card .game-thumb{height:118px}
+  .live-card .live-tag{font-size:9px;padding:2px 6px;top:8px;left:8px}
+
 
   .modal-overlay{padding:0;align-items:flex-end}
   .modal{
@@ -984,7 +1064,11 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 @media(max-width:360px){
   .game-grid{grid-template-columns:repeat(2,1fr)}
   .mobile-brand span:last-child{display:none}
+  .balance-amount{max-width:86px;font-size:11px}
+  #promoBtn{padding:5px 6px;font-size:10px}
+  .user-name{max-width:42px}
 }
+
 </style>
 </head>
 <body>
@@ -1901,25 +1985,42 @@ const shuffleGames = [
   { id: 'wheel', name: 'WHEEL', icon: '⭕' }
 ];
 const slots = [
-  { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬' },
-  { id: 'gates', name: 'GATES OF OLYMPUS', icon: '⚡' },
-  { id: 'sweet', name: 'SWEET BONANZA', icon: '🍭' },
-  { id: 'ghost', name: 'GHOST VISION', icon: '👻' }
+  { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'] },
+  { id: 'gates', name: 'GATES OF OLYMPUS', icon: '⚡', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#7c3aed,#1e1b4b)', reels: ['⚡','🏛️','👑'] },
+  { id: 'sweet', name: 'SWEET BONANZA', icon: '🍭', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#ec4899,#9d174d)', reels: ['🍭','🍇','🍉'] },
+  { id: 'ghost', name: 'GHOST VISION', icon: '👻', provider: 'Hacksaw', bg: 'linear-gradient(145deg,#312e81,#0f172a)', reels: ['👻','💀','🌙'] },
+  { id: 'book', name: 'BOOK OF DEAD', icon: '📜', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#b45309,#451a03)', reels: ['📜','🔮','👁️'] },
+  { id: 'starburst', name: 'STARBURST', icon: '💫', provider: 'NetEnt', bg: 'linear-gradient(145deg,#4f46e5,#1e1b4b)', reels: ['💫','💎','⭐'] },
+  { id: 'reactoonz', name: 'REACTOONZ', icon: '👾', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#059669,#064e3b)', reels: ['👾','🧪','💚'] },
+  { id: 'bigbass', name: 'BIG BASS BONANZA', icon: '🎣', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#0284c7,#0c4a6e)', reels: ['🎣','🐟','💰'] }
 ];
 const liveGames = [
-  { id: 'lobby', name: 'SHUFFLE LOBBY', icon: '🏛️', players: 124 },
-  { id: 'baccarat', name: 'BACCARAT', icon: '🎴', players: 89 },
-  { id: 'roulette', name: 'ROULETTE', icon: '🎡', players: 210 }
+  { id: 'lobby', name: 'SHUFFLE LOBBY', icon: '🏛️', players: 124, provider: 'Evolution', bg: 'linear-gradient(145deg,#1e3a8a,#0f172a)' },
+  { id: 'baccarat', name: 'BACCARAT LIVE', icon: '🎴', players: 89, provider: 'Evolution', bg: 'linear-gradient(145deg,#7f1d1d,#1c1917)' },
+  { id: 'roulette', name: 'ROULETTE LIVE', icon: '🎡', players: 210, provider: 'Evolution', bg: 'linear-gradient(145deg,#14532d,#052e16)' },
+  { id: 'blackjack_live', name: 'BLACKJACK LIVE', icon: '♠️', players: 156, provider: 'Evolution', bg: 'linear-gradient(145deg,#1e293b,#0f172a)' },
+  { id: 'crazytime', name: 'CRAZY TIME', icon: '🎡', players: 342, provider: 'Evolution', bg: 'linear-gradient(145deg,#9a3412,#431407)' },
+  { id: 'monopoly', name: 'MONOPOLY LIVE', icon: '🏠', players: 198, provider: 'Evolution', bg: 'linear-gradient(145deg,#166534,#052e16)' }
 ];
 
 function renderGames(list, cid, live = false) {
-  document.getElementById(cid).innerHTML = list.map((g, idx) => `
-    <div class="game-card ${live ? 'live-card' : ''}" style="--i:${idx + 1}" onclick="openGame('${g.id}','${g.name}','${g.icon}')">
-      <div class="game-thumb">${g.icon}${g.badge ? `<div class="game-badge">${g.badge}</div>` : ''}${live ? `<div class="live-dot">${g.players} graczy</div>` : ''}</div>
-      <div class="game-info"><div class="game-name">${g.name}</div><div class="game-provider">Shuffle</div></div>
-    </div>`).join('');
+  const isSlots = cid === 'slotsGrid';
+  document.getElementById(cid).innerHTML = list.map((g, idx) => {
+    const extraClass = live ? 'live-card' : (isSlots ? 'slot-card' : '');
+    const thumbStyle = g.bg ? `style="--slot-bg:${g.bg};--live-bg:${g.bg};background:${g.bg}"` : '';
+    const reels = (isSlots && g.reels) ? `<div class="slot-reels">${g.reels.map(r => `<div class="slot-reel">${r}</div>`).join('')}</div>` : '';
+    const liveTag = live ? `<div class="live-tag">LIVE</div>` : '';
+    const liveDot = live ? `<div class="live-dot">${g.players} graczy</div>` : '';
+    const badge = g.badge ? `<div class="game-badge">${g.badge}</div>` : '';
+    const provider = g.provider || 'Shuffle';
+    return `<div class="game-card ${extraClass}" style="--i:${idx + 1}" onclick="openGame('${g.id}','${g.name}','${g.icon}')">
+      <div class="game-thumb" ${thumbStyle}>${g.icon}${badge}${liveTag}${liveDot}${reels}</div>
+      <div class="game-info"><div class="game-name">${g.name}</div><div class="game-provider">${provider}</div></div>
+    </div>`;
+  }).join('');
   updateUI();
 }
+
 
 function openGame(id, name, icon) {
   if (!requireLogin('grać')) return;
@@ -3287,10 +3388,10 @@ function playLimbo() {
 
 /* PLINKO */
 function buildPlinko() {
-  const pegs = document.getElementById('plinkoPegs');
+  const pegsEl = document.getElementById('plinkoPegs');
   const bins = document.getElementById('plinkoBins');
-  if (!pegs || !bins) return;
-  pegs.innerHTML = '';
+  if (!pegsEl || !bins) return;
+  pegsEl.innerHTML = '';
   const risk = document.querySelector('#plinkoRisk .active')?.dataset.r || 'low';
   const multSets = {
     low:  [5, 2, 1.1, 0.6, 0.4, 0.6, 1.1, 2, 5],
@@ -3301,87 +3402,148 @@ function buildPlinko() {
   window._plinkoMults = mults;
   window._plinkoRows = 12;
   const rows = window._plinkoRows;
+  const pegList = [];
   for (let r = 0; r < rows; r++) {
     const count = r + 3;
     for (let i = 0; i < count; i++) {
       const peg = document.createElement('div');
       peg.className = 'peg';
-      const x = 50 + (i - (count - 1) / 2) * (82 / (rows + 1));
-      const y = 5 + r * (78 / rows);
+      const x = 50 + (i - (count - 1) / 2) * (78 / (rows + 1));
+      const y = 6 + r * (74 / rows);
       peg.style.left = x + '%';
       peg.style.top = y + '%';
-      pegs.appendChild(peg);
+      pegsEl.appendChild(peg);
+      pegList.push({ x: x, y: y });
     }
   }
+  window._plinkoPegs = pegList;
   bins.innerHTML = mults.map(function(m) {
     const hue = m >= 2 ? 'var(--green)' : m >= 1 ? 'var(--gold)' : 'var(--red)';
     return '<div class="plinko-bin" style="color:' + hue + '">' + m + 'x</div>';
   }).join('');
 }
 function playPlinko() {
+  if (window._plinkoBusy) return;
   const bet = takeBet();
   if (bet === null) return;
+  window._plinkoBusy = true;
+
   const board = document.getElementById('plinkoBoard');
+  if (!board) { window._plinkoBusy = false; return; }
   board.querySelectorAll('.plinko-ball,.plinko-trail').forEach(function(e){ e.remove(); });
   document.querySelectorAll('.plinko-bin.hit').forEach(function(b){ b.classList.remove('hit'); });
 
+  const pegs = window._plinkoPegs || [];
+  const mults = window._plinkoMults || [1];
   const ball = document.createElement('div');
   ball.className = 'plinko-ball';
   board.appendChild(ball);
-  let x = 50 + (Math.random() - 0.5) * 4;
-  let y = 2;
-  let vx = (Math.random() - 0.5) * 0.6;
-  const rows = window._plinkoRows || 12;
-  const stepY = 78 / rows;
-  let rowHit = 0;
-  const mults = window._plinkoMults || [1];
+
+  // physics state in % of board
+  let x = 50 + (Math.random() - 0.5) * 3;
+  let y = 1.5;
+  let vx = (Math.random() - 0.5) * 0.35;
+  let vy = 0.55;
+  const gravity = 0.055;
+  const damp = 0.82;
+  const pegR = 2.6;
+  const ballR = 2.1;
+  const hitCooldown = new Map();
   let lastTrail = 0;
+  let frames = 0;
+  const maxFrames = 420;
 
   function step() {
-    y += 1.35;
-    if (y > 5 + rowHit * stepY && rowHit < rows) {
-      vx += (Math.random() > 0.5 ? 1 : -1) * (1.4 + Math.random() * 1.8);
-      vx *= 0.85;
-      rowHit++;
-      if (performance.now() - lastTrail > 40) {
-        const tr = document.createElement('div');
-        tr.className = 'plinko-trail';
-        tr.style.left = x + '%';
-        tr.style.top = y + '%';
-        board.appendChild(tr);
-        setTimeout(function(){ tr.remove(); }, 280);
-        lastTrail = performance.now();
+    frames++;
+    vy += gravity;
+    x += vx;
+    y += vy;
+
+    // collide with pegs
+    for (let i = 0; i < pegs.length; i++) {
+      const p = pegs[i];
+      const dx = x - p.x;
+      const dy = y - p.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const minD = pegR + ballR;
+      if (dist < minD && dist > 0.001) {
+        const key = i;
+        const now = frames;
+        if ((hitCooldown.get(key) || 0) + 6 > now) continue;
+        hitCooldown.set(key, now);
+        // normal
+        const nx = dx / dist;
+        const ny = dy / dist;
+        // push out
+        x = p.x + nx * minD;
+        y = p.y + ny * minD;
+        // reflect velocity
+        const vDot = vx * nx + vy * ny;
+        if (vDot < 0) {
+          vx = (vx - 2 * vDot * nx) * damp;
+          vy = (vy - 2 * vDot * ny) * damp;
+        }
+        // small random kick so path isn't deterministic
+        vx += (Math.random() - 0.5) * 0.45;
       }
     }
-    x += vx * 0.42;
-    vx *= 0.985;
-    x = Math.max(7, Math.min(93, x));
+
+    // side walls
+    if (x < 6) { x = 6; vx = Math.abs(vx) * 0.7; }
+    if (x > 94) { x = 94; vx = -Math.abs(vx) * 0.7; }
+
+    // soft speed limit so it never teleports
+    const sp = Math.sqrt(vx * vx + vy * vy);
+    if (sp > 3.2) {
+      vx *= 3.2 / sp;
+      vy *= 3.2 / sp;
+    }
+
     ball.style.left = x + '%';
     ball.style.top = y + '%';
-    if (y < 90) {
+
+    if (performance.now() - lastTrail > 48) {
+      const tr = document.createElement('div');
+      tr.className = 'plinko-trail';
+      tr.style.left = x + '%';
+      tr.style.top = y + '%';
+      board.appendChild(tr);
+      setTimeout(function(){ tr.remove(); }, 260);
+      lastTrail = performance.now();
+    }
+
+    if (y < 91 && frames < maxFrames) {
       requestAnimationFrame(step);
     } else {
+      // land in bin
       const bin = Math.min(mults.length - 1, Math.max(0, Math.floor((x / 100) * mults.length)));
-      const mult = mults[bin];
-      const bins = document.querySelectorAll('.plinko-bin');
-      if (bins[bin]) bins[bin].classList.add('hit');
+      const mult = Number(mults[bin]) || 0;
+      const binsEl = document.querySelectorAll('.plinko-bin');
+      if (binsEl[bin]) binsEl[bin].classList.add('hit');
       setTimeout(function() {
         ball.remove();
-        document.getElementById('plinkoResult').textContent = mult + 'x';
-        if (mult >= 1) {
+        const resEl = document.getElementById('plinkoResult');
+        if (resEl) resEl.textContent = mult + 'x';
+        // SAFE PAYOUT: only add winnings, never subtract again
+        if (mult > 0) {
           const w = bet * mult;
           pay(w);
-          document.getElementById('plinkoResult').style.color = 'var(--green)';
-          toast('+' + w.toFixed(2) + ' zł', 'success');
+          if (resEl) resEl.style.color = mult >= 1 ? 'var(--green)' : 'var(--gold)';
+          toast((mult >= 1 ? '+' : '') + w.toFixed(2) + ' zł (' + mult + 'x)', mult >= 1 ? 'success' : '');
         } else {
-          document.getElementById('plinkoResult').style.color = 'var(--red)';
+          if (resEl) resEl.style.color = 'var(--red)';
+          // loss already deducted in takeBet — only sync, do not double-deduct
+          try { syncLoss(); } catch (e) {}
+          window._lastBet = null;
           toast('−' + bet.toFixed(2) + ' zł', 'error');
         }
-      }, 200);
+        window._plinkoBusy = false;
+      }, 180);
     }
   }
   requestAnimationFrame(step);
 }
+
 
 /* BLACKJACK */
 function startBJ() {
