@@ -31044,7 +31044,7 @@ function initGlobalConfigSync() {
 
 /* ===== NEXUS GLOBAL CHAT (real players via API / BroadcastChannel fallback) ===== */
 const CHAT_MAX = 80;
-const CHAT_POLL_MS = 2000;
+const CHAT_POLL_MS = 1500;
 let chatCollapsed = true;
 let chatUnread = 0;
 let chatTimer = null;
@@ -31095,39 +31095,14 @@ function appendChatLine(msg, opts) {
   const log = document.getElementById('chatLog');
   if (!log || !msg) return false;
   const id = msg.id != null ? Number(msg.id) : 0;
-  const isTemp = !!(opts && opts.temp) || (id > 0 && id > 1e12);
-  if (id && !isTemp) {
+  // only server ids count for dedupe (ignore Date.now temps)
+  if (id && id < 1e12) {
     if (chatSeenIds.has(id) || log.querySelector('[data-id="'+id+'"]')) return false;
     chatSeenIds.add(id);
     if (id > chatLastId) chatLastId = id;
-  }
-  // dedupe optimistic temp vs real server row (same user+text within ~20s)
-  if (!isTemp && id) {
-    const user = String(msg.user || msg.username || '').trim().toLowerCase();
-    const text = String(msg.text || msg.message || '').trim();
-    const temps = log.querySelectorAll('[data-temp="1"]');
-    for (let i = 0; i < temps.length; i++) {
-      const t = temps[i];
-      const tu = (t.getAttribute('data-user') || '').toLowerCase();
-      const tt = t.getAttribute('data-text') || '';
-      if (tu === user && tt === text) {
-        t.setAttribute('data-id', String(id));
-        t.removeAttribute('data-temp');
-        t.removeAttribute('data-user');
-        t.removeAttribute('data-text');
-        chatSeenIds.add(id);
-        if (id > chatLastId) chatLastId = id;
-        return false;
-      }
-    }
-  }
-  const el = document.createElement('div');
-  el.className = 'chat-line';
-  if (id) el.setAttribute('data-id', String(id));
-  if (isTemp) {
-    el.setAttribute('data-temp', '1');
-    el.setAttribute('data-user', String(msg.user || msg.username || ''));
-    el.setAttribute('data-text', String(msg.text || msg.message || '').slice(0, 200));
+  } else if (id >= 1e12) {
+    // temp client id — still show, but never into seen set as server id
+    if (log.querySelector('[data-id="'+id+'"]')) return false;
   }
   const user = String(msg.user || msg.username || 'gracz');
   const text = String(msg.text || msg.message || '').slice(0, 200);
@@ -31140,6 +31115,11 @@ function appendChatLine(msg, opts) {
   const me = (window.state && state.user && getUserKey(state.user) === getUserKey(user));
   const isAdmin = !!(msg.role === 'admin' || msg.admin);
   const cls = me ? 'me' : (isAdmin ? 'admin' : '');
+  const el = document.createElement('div');
+  el.className = 'chat-line';
+  if (id) el.setAttribute('data-id', String(id));
+  el.setAttribute('data-user', user);
+  el.setAttribute('data-text', text);
   el.innerHTML = '<span class="c-user '+cls+'">'+escapeHtmlChat(user)+'</span><span class="c-msg">'+escapeHtmlChat(text)+'</span><span class="c-time">'+time+'</span>';
   log.appendChild(el);
   while (log.children.length > CHAT_MAX) {
@@ -31151,7 +31131,7 @@ function appendChatLine(msg, opts) {
     log.removeChild(first);
   }
   if (!opts || !opts.silentScroll) log.scrollTop = log.scrollHeight;
-  if (chatCollapsed && !(opts && opts.mine) && !isTemp) {
+  if (chatCollapsed && !(opts && opts.mine)) {
     chatUnread++;
     const u = document.getElementById('chatUnread');
     if (u) { u.style.display = 'inline'; u.textContent = String(chatUnread); }
@@ -31179,7 +31159,7 @@ async function fetchChatMessages() {
       const o = document.getElementById('chatOnlineCount');
       if (o) o.textContent = String(data.online);
     }
-  } catch (e) { /* offline / no endpoint yet */ }
+  } catch (e) { /* offline */ }
 }
 async function sendChatMsg(ev) {
   if (ev) ev.preventDefault();
@@ -31190,19 +31170,6 @@ async function sendChatMsg(ev) {
   if (!text) return false;
   if (text.length > 200) { toast('Max 200 znaków', 'error'); return false; }
   input.value = '';
-  const nick = (state && (state.user || state.username)) || (document.getElementById('userName')||{}).textContent || 'gracz';
-  const payload = {
-    id: Date.now(),
-    user: String(nick).trim(),
-    text: text,
-    ts: new Date().toISOString(),
-    role: (typeof isCurrentAdmin === 'function' && isCurrentAdmin()) ? 'admin' : 'user'
-  };
-  // optimistic once
-  appendChatLine(payload, { mine: true, temp: true });
-  if (chatBC) {
-    try { chatBC.postMessage({ type: 'chat', msg: payload }); } catch (e) {}
-  }
   chatSending = true;
   try {
     let data = null;
@@ -31215,12 +31182,22 @@ async function sendChatMsg(ev) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text })
       });
-      if (res.ok) data = await res.json();
+      if (!res.ok) {
+        const errBody = await res.json().catch(function(){ return {}; });
+        throw new Error(errBody.error || 'send failed');
+      }
+      data = await res.json();
     }
-    // promote temp → real id (no second bubble)
-    if (data && data.message) appendChatLine(data.message, { mine: true, silentScroll: true });
-    // pull peers soon
-    setTimeout(fetchChatMessages, 300);
+    // TYLKO odpowiedź serwera = jeden bąbel. Poll/BC nie dokłada tego samego id.
+    if (data && data.message) {
+      appendChatLine(data.message, { mine: true });
+      if (chatBC) {
+        try { chatBC.postMessage({ type: 'chat', msg: data.message }); } catch (e) {}
+      }
+    } else {
+      // fallback: odśwież listę
+      await fetchChatMessages();
+    }
   } catch (e) {
     toast('Nie wysłano — spróbuj ponownie', 'error');
   } finally {
@@ -31234,14 +31211,28 @@ function initNexusChat() {
     chatBC.onmessage = (ev) => {
       const d = ev.data || {};
       if (d.type === 'chat' && d.msg) {
-        if (state.user && getUserKey(d.msg.user) === getUserKey(state.user)) return;
+        // BC tylko dla innych kart; własne id i tak złapie chatSeenIds
         appendChatLine(d.msg);
       }
     };
   }
+  function armChatPoll() {
+    if (chatTimer) clearInterval(chatTimer);
+    const ms = (document.visibilityState === 'visible') ? CHAT_POLL_MS : Math.max(CHAT_POLL_MS * 3, 6000);
+    chatTimer = setInterval(fetchChatMessages, ms);
+  }
   fetchChatMessages();
-  if (chatTimer) clearInterval(chatTimer);
-  chatTimer = setInterval(fetchChatMessages, CHAT_POLL_MS);
+  armChatPoll();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      fetchChatMessages();
+      armChatPoll();
+      syncChatAuthUI();
+    } else {
+      armChatPoll();
+    }
+  });
+  window.addEventListener('focus', function () { fetchChatMessages(); });
   try {
     const n = (window.cmdState && cmdState.balances) ? Object.keys(cmdState.balances).length : 0;
     const o = document.getElementById('chatOnlineCount');
