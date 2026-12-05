@@ -22998,6 +22998,7 @@ function cmdSetMult(preset) {
   document.getElementById('cmdMultVal').value = val;
   saveCmdState();
   updateUI();
+  if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
   const msg = `Mnożnik wygranych ustawiony na ${val}x`;
   addCmdLog(msg);
   toast(msg, 'success');
@@ -23007,6 +23008,7 @@ function cmdToggleLucky(on) {
   cmdState.luckyBoost = !!on;
   saveCmdState();
   updateUI();
+  if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
   addCmdLog(`Lucky Boost: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
   toast(`Lucky Boost ${on ? 'włączony' : 'wyłączony'}`, 'success');
 }
@@ -23015,6 +23017,7 @@ function cmdToggleMaint(on) {
   cmdState.maintenance = !!on;
   saveCmdState();
   updateUI();
+  if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
   addCmdLog(`Tryb konserwacji: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
   toast(`Tryb ${on ? 'włączony' : 'wyłączony'}`, 'success');
 }
@@ -30935,6 +30938,110 @@ function toast(msg, type = '') {
 })();
 
 
+
+/* ===== GLOBAL EVENT CONFIG (shared across all players) ===== */
+const GLOBAL_CFG_KEY = 'nexus_global_cfg_v1';
+let _cfgPoll = null;
+
+function applyGlobalConfig(cfg, fromServer) {
+  if (!cfg || typeof cfg !== 'object') return;
+  let changed = false;
+  if (cfg.winMultiplier != null && Number(cfg.winMultiplier) > 0) {
+    const v = Number(cfg.winMultiplier);
+    if (Number(cmdState.winMultiplier) !== v) { cmdState.winMultiplier = v; changed = true; }
+  }
+  if (cfg.luckyBoost != null) {
+    const v = !!cfg.luckyBoost;
+    if (!!cmdState.luckyBoost !== v) { cmdState.luckyBoost = v; changed = true; }
+  }
+  if (cfg.maintenance != null) {
+    const v = !!cfg.maintenance;
+    if (!!cmdState.maintenance !== v) { cmdState.maintenance = v; changed = true; }
+  }
+  if (cfg.eventTitle) cmdState.eventTitle = String(cfg.eventTitle);
+  if (changed || fromServer) {
+    try { localStorage.setItem(GLOBAL_CFG_KEY, JSON.stringify({
+      winMultiplier: cmdState.winMultiplier,
+      luckyBoost: !!cmdState.luckyBoost,
+      maintenance: !!cmdState.maintenance,
+      eventTitle: cmdState.eventTitle || null,
+      ts: Date.now()
+    })); } catch (e) {}
+    if (typeof saveCmdState === 'function') saveCmdState();
+    if (typeof updateUI === 'function') updateUI();
+  }
+}
+
+async function pushGlobalConfig() {
+  const body = {
+    winMultiplier: Number(cmdState.winMultiplier) || 1,
+    luckyBoost: !!cmdState.luckyBoost,
+    maintenance: !!cmdState.maintenance,
+    eventTitle: cmdState.eventTitle || null
+  };
+  // local shared cache (same browser profile / some hosts mirror localStorage — still)
+  try { localStorage.setItem(GLOBAL_CFG_KEY, JSON.stringify(Object.assign({}, body, { ts: Date.now() }))); } catch (e) {}
+  // Broadcast other tabs same origin
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      if (!window._cfgBC) window._cfgBC = new BroadcastChannel('nexus_cfg_v1');
+      window._cfgBC.postMessage({ type: 'cfg', cfg: body });
+    }
+  } catch (e) {}
+  // Server — so EVERY player sees it
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminSetConfig === 'function') {
+      await ShuffleAPI.adminSetConfig(body);
+      return;
+    }
+    if (window.ShuffleAPI && typeof ShuffleAPI.setConfig === 'function') {
+      await ShuffleAPI.setConfig(body);
+      return;
+    }
+    await fetch('/api/config', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } catch (e) { /* server optional */ }
+}
+
+async function pullGlobalConfig() {
+  // 1) API
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.getConfig === 'function') {
+      const cfg = await ShuffleAPI.getConfig();
+      if (cfg) { applyGlobalConfig(cfg, true); return; }
+    }
+    const res = await fetch('/api/config', { credentials: 'include', cache: 'no-store' });
+    if (res.ok) {
+      const cfg = await res.json();
+      applyGlobalConfig(cfg.config || cfg, true);
+      return;
+    }
+  } catch (e) {}
+  // 2) shared local cache (helps same device / mirrored storage)
+  try {
+    const raw = localStorage.getItem(GLOBAL_CFG_KEY);
+    if (raw) applyGlobalConfig(JSON.parse(raw), false);
+  } catch (e) {}
+}
+
+function initGlobalConfigSync() {
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      window._cfgBC = new BroadcastChannel('nexus_cfg_v1');
+      window._cfgBC.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'cfg') applyGlobalConfig(ev.data.cfg, true);
+      };
+    }
+  } catch (e) {}
+  pullGlobalConfig();
+  if (_cfgPoll) clearInterval(_cfgPoll);
+  _cfgPoll = setInterval(pullGlobalConfig, 5000);
+}
+
 /* ===== NEXUS GLOBAL CHAT (real players via API / BroadcastChannel fallback) ===== */
 const CHAT_MAX = 80;
 const CHAT_POLL_MS = 4000;
@@ -30957,8 +31064,23 @@ function toggleChatDock() {
     if (log) log.scrollTop = log.scrollHeight;
   }
 }
+function isChatLoggedIn() {
+  try {
+    if (window.state && state.user) return true;
+    if (window.state && state.username) return true;
+    const nameEl = document.getElementById('userName');
+    if (nameEl && nameEl.textContent && nameEl.textContent.trim() && nameEl.textContent.trim() !== '—') {
+      const chip = document.getElementById('userChip');
+      if (chip && chip.classList.contains('visible')) return true;
+    }
+    if (document.getElementById('guestAuth') && document.getElementById('guestAuth').style.display === 'none') {
+      if (window.state && (state.user || state.balance != null)) return true;
+    }
+  } catch (e) {}
+  return !!(window.state && state.user);
+}
 function syncChatAuthUI() {
-  const logged = !!(window.state && state.user);
+  const logged = isChatLoggedIn();
   const form = document.getElementById('chatForm');
   const guest = document.getElementById('chatGuest');
   if (form) form.style.display = logged ? 'flex' : 'none';
@@ -31026,18 +31148,19 @@ async function fetchChatMessages() {
 }
 async function sendChatMsg(ev) {
   if (ev) ev.preventDefault();
-  if (!state.user) { toast('Zaloguj się, żeby pisać', 'error'); return false; }
+  if (!isChatLoggedIn()) { toast('Zaloguj się, żeby pisać', 'error'); openLogin(); return false; }
   const input = document.getElementById('chatInput');
   const text = (input && input.value || '').trim();
   if (!text) return false;
   if (text.length > 200) { toast('Max 200 znaków', 'error'); return false; }
   input.value = '';
+  const nick = (state && (state.user || state.username)) || (document.getElementById('userName')||{}).textContent || 'gracz';
   const payload = {
     id: Date.now(),
-    user: state.user,
+    user: String(nick).trim(),
     text: text,
     ts: new Date().toISOString(),
-    role: isCurrentAdmin() ? 'admin' : 'user'
+    role: (typeof isCurrentAdmin === 'function' && isCurrentAdmin()) ? 'admin' : 'user'
   };
   // optimistic local
   appendChatLine(payload, { mine: true });
