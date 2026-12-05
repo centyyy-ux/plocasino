@@ -68,7 +68,6 @@ export async function GET() {
     return err('Błąd serwera', 500);
   }
 }
-
 /** Admin — ustawia mnożnik / lucky / maintenance */
 export async function POST(req) {
   try {
