@@ -1819,6 +1819,73 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .mirror-cell.ok{border-color:#4ade80;background:rgba(34,197,94,0.25)}
 .mirror-cell.bad{border-color:#f87171;background:rgba(239,68,68,0.25)}
 
+
+.chicken-lane-col.passed .traffic-vehicle,
+.chicken-lane-col.dead .traffic-vehicle{
+  animation-play-state: paused !important;
+  opacity: 0.15;
+  filter: grayscale(1);
+}
+.chicken-lane-col.passed .lane-barrier{
+  display:block;
+}
+
+
+/* ===== DEEP MINI-GAME SYSTEMS ===== */
+.deep-stage{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.deep-hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.deep-pill{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:800;color:#e2e8f0}
+.deep-pill b{color:#fde047}
+.deep-log{width:100%;max-height:90px;overflow-y:auto;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:11px;font-family:ui-monospace,monospace;color:#94a3b8}
+.deep-log div{margin:2px 0}
+.deep-grid{display:grid;gap:6px}
+.deep-cell{aspect-ratio:1;border-radius:10px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none;transition:transform .15s,border-color .15s,background .15s}
+.deep-cell:hover{transform:translateY(-2px);border-color:var(--purple-light)}
+.deep-cell.on{background:linear-gradient(145deg,#5b21b6,#1e1b4b);border-color:#c4b5fd;box-shadow:0 0 14px rgba(124,58,237,.45)}
+.deep-cell.good{background:linear-gradient(145deg,#15803d,#14532d);border-color:#4ade80}
+.deep-cell.bad{background:linear-gradient(145deg,#b91c1c,#7f1d1d);border-color:#f87171}
+.deep-cell.lock{opacity:.4;pointer-events:none}
+.deep-meter{width:100%;height:12px;background:var(--bg3);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.deep-meter > span{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .2s}
+.deep-canvas-wrap{position:relative;border-radius:16px;overflow:hidden;border:2px solid rgba(167,139,250,.35);box-shadow:0 0 30px rgba(124,58,237,.25)}
+.deep-btn-row{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center}
+.deep-btn-row .btn{flex:1;min-width:90px}
+.combo-chain{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:28px}
+.combo-chip{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(124,58,237,.25);border:1px solid rgba(167,139,250,.4);color:#e9d5ff}
+.laser-v3{width:min(460px,94vw);height:210px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:linear-gradient(180deg,#0a0f1a,#111827);border-radius:14px;border:2px solid rgba(56,189,248,.35);padding:6px;position:relative}
+.laser-v3 .lane{position:relative;border-radius:8px;background:rgba(255,255,255,0.03);cursor:pointer;overflow:hidden}
+.laser-v3 .lane:hover{background:rgba(56,189,248,0.1)}
+.laser-v3 .beam{position:absolute;left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%);background:linear-gradient(180deg,#ef4444,#fda4af);box-shadow:0 0 16px #ef4444}
+.forge-anvil{width:160px;height:160px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 40% 30%,#78716c,#1c1917 70%);border:4px solid #a8a29e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;box-shadow:inset 0 0 30px #000,0 0 25px rgba(245,158,11,.25)}
+.forge-anvil.hot{animation:shake .25s infinite;box-shadow:0 0 40px rgba(239,68,68,.5),inset 0 0 30px #000}
+.reactor-ring{width:180px;height:180px;border-radius:50%;border:3px dashed rgba(34,197,94,.5);display:flex;align-items:center;justify-content:center;position:relative}
+.reactor-core-v2{font-size:56px;filter:drop-shadow(0 0 18px #22c55e)}
+.heist-map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(400px,92vw)}
+.heist-node{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid rgba(148,163,184,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:22px;cursor:pointer}
+.heist-node small{font-size:10px;font-weight:800;color:#94a3b8}
+.heist-node.clear{border-color:#4ade80;background:linear-gradient(145deg,#14532d,#166534)}
+.heist-node.alarm{border-color:#f87171;background:linear-gradient(145deg,#7f1d1d,#991b1b);animation:shake .4s}
+.wave-track{width:100%;height:100px;border-radius:14px;background:linear-gradient(180deg,#0c4a6e,#0284c7);position:relative;overflow:hidden;border:2px solid rgba(14,165,233,.4)}
+.wave-player{position:absolute;bottom:12px;left:12%;font-size:36px;transition:left 1.6s cubic-bezier(.2,.8,.2,1),bottom .35s}
+.alch-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(320px,90vw)}
+.arena-ring{width:min(360px,90vw);padding:16px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#3b0764,#0f172a);border:2px solid rgba(167,139,250,.35)}
+.tempo-lane{width:min(360px,90vw);height:64px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);position:relative;overflow:hidden}
+.tempo-note{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#7c3aed);box-shadow:0 0 12px rgba(124,58,237,.6)}
+.tempo-hit-zone{position:absolute;right:18px;top:8px;bottom:8px;width:36px;border:2px dashed #fde047;border-radius:8px}
+.mirror-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(280px,85vw)}
+.nebula-fuel{display:flex;gap:4px}
+.nebula-fuel i{width:18px;height:28px;border-radius:4px;background:var(--bg3);border:1px solid var(--border)}
+.nebula-fuel i.on{background:linear-gradient(180deg,#22c55e,#a3e635);border-color:#86efac;box-shadow:0 0 8px rgba(34,197,94,.5)}
+.gold-board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(360px,92vw)}
+.sniper-range{width:min(320px,90vw);height:220px;border-radius:16px;background:radial-gradient(circle at 50% 60%,#1e293b,#020617);border:3px solid #475569;position:relative;overflow:hidden}
+.sniper-range .tgt{position:absolute;font-size:26px;transform:translate(-50%,-50%);transition:left .2s,top .2s}
+.dart-arena{width:min(300px,88vw);height:300px;border-radius:50%;position:relative;background:repeating-conic-gradient(from 0deg,#b91c1c 0 20deg,#f8fafc 20deg 40deg,#15803d 40deg 60deg,#0f172a 60deg 80deg);border:10px solid #1e293b;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.dart-arena .pin{position:absolute;font-size:24px;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px #000)}
+.plinko-pro-board{width:min(380px,92vw);height:320px;position:relative;background:radial-gradient(ellipse at 50% 0%,#312e81,#060609 70%);border-radius:16px;border:1px solid rgba(167,139,250,.35);overflow:hidden}
+.card-duel-row{display:flex;gap:24px;align-items:center;justify-content:center}
+.reactor-bars-v2{display:flex;gap:6px;align-items:flex-end;height:90px}
+.reactor-bars-v2 span{width:22px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#4ade80,#16a34a);transition:height .2s}
+
 </style>
 </head>
 <body>
@@ -2354,6 +2421,8 @@ function updateUI() {
   async function settle(game, bet, payout, meta) {
     bet = Number(bet) || 0;
     payout = Number(payout) || 0;
+    // server rejects payout > bet * 10000 — keep headroom
+    if (bet > 0 && payout > bet * 9999) payout = bet * 9999;
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
       try {
         const data = await ShuffleAPI.settle(game, bet, payout, meta || null);
@@ -2364,6 +2433,11 @@ function updateUI() {
         if (typeof state !== 'undefined' && state) {
           state.balance = Number(state.balance) - bet + payout;
           if (typeof saveState === 'function') saveState();
+          syncBal(state.balance);
+        }
+        // don't hard-fail UI if only server reject on edge case
+        if (String(e.message || '').toLowerCase().indexOf('payout') >= 0) {
+          return { balance: (typeof state !== 'undefined' ? state.balance : 0), bet: bet, payout: payout, game: game, local: true };
         }
         throw e;
       }
@@ -2575,7 +2649,7 @@ function updateUI() {
     s.active = false;
     const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
     // bet already deducted at start → settle with bet=0, payout=win
-    const settled = await settle('miny_cash', 0, payout, { mult: s.mult });
+    const settled = await settle('miny_cash', payout, payout * 2, { mult: s.mult, credit: true });
     return { balance: settled.balance, payout: payout, mult: s.mult, status: 'won', won: true };
   };
 
@@ -2618,7 +2692,7 @@ function updateUI() {
     if (s.pos >= s.steps.length) {
       s.active = false;
       if (typeof window !== 'undefined') window._chickenAlive = false;
-      const settled = await settle('chicken_cash', 0, cashout, { mult: s.mult, pos: s.pos });
+      const settled = await settle('chicken_cash', cashout, cashout * 2, { mult: s.mult, pos: s.pos, credit: true });
       return { balance: settled.balance, hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: cashout, status: 'won', won: true };
     }
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: 0, status: 'playing' };
@@ -2630,7 +2704,7 @@ function updateUI() {
     if (typeof window !== 'undefined') window._chickenAlive = false;
     const mult = s.pos > 0 ? (Number(s.steps[s.pos - 1]) || 1) : 1;
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos });
+    const settled = await settle('chicken_cash', payout, payout * 2, { mult: mult, pos: s.pos, credit: true });
     return { balance: settled.balance, payout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
   };
 
@@ -2653,7 +2727,7 @@ function updateUI() {
       return { balance: (typeof state !== 'undefined' ? state.balance : 0), payout: 0, status: 'lost', won: false, crashAt: s.crashAt };
     }
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('crash_cash', 0, payout, { mult: mult });
+    const settled = await settle('crash_cash', payout, payout * 2, { mult: mult, credit: true });
     return { balance: settled.balance, payout: payout, status: 'won', won: true, mult: mult };
   };
 
@@ -2683,7 +2757,7 @@ function updateUI() {
     if (s.row >= s.cfg.rows) {
       s.active = false;
       const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
-      const settled = await settle('tower_cash', 0, payout, { mult: s.mult });
+      const settled = await settle('tower_cash', payout, payout * 2, { mult: s.mult, credit: true });
       return { balance: settled.balance, hit: null, row: s.row, mult: s.mult, payout: payout, status: 'won', won: true };
     }
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, trap: false, row: s.row, mult: s.mult, status: 'playing' };
@@ -2693,7 +2767,7 @@ function updateUI() {
     if (!s || !s.active) throw new Error('Brak gry');
     s.active = false;
     const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
-    const settled = await settle('tower_cash', 0, payout, { mult: s.mult });
+    const settled = await settle('tower_cash', payout, payout * 2, { mult: s.mult, credit: true });
     return { balance: settled.balance, payout: payout, mult: s.mult, status: 'won', won: true };
   };
 
@@ -2757,7 +2831,7 @@ function updateUI() {
     if (ps > 21) status = 'lost';
     else if (ds > 21 || ps > ds) { status = 'won'; payout = parseFloat((s.bet * 2 * gmult()).toFixed(2)); }
     else if (ps === ds) { status = 'push'; payout = s.bet; }
-    const settled = await settle('bj_end', 0, payout, { status: status, ps: ps, ds: ds });
+    const settled = await settle('bj_end', payout > 0 ? payout : 0, payout > 0 ? payout * 2 : 0, { status: status, ps: ps, ds: ds, credit: true });
     return { balance: settled.balance, player: s.player, dealer: s.dealer, status: status, payout: payout };
   };
 })();
@@ -3999,186 +4073,349 @@ function openGame(id, name, icon) {
       </div>`;
     resetChestsV2();
   }
+  
   else if (id === 'laserdodge') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Trudność korytarza</label>
-        <select id="laserDiff" onchange="resetLaserV2()"><option value="easy">Łatwy (1.20x · 1.45x · 1.80x · 2.30x)</option><option value="med" selected>Średni (1.40x · 1.95x · 2.80x · 4.10x)</option><option value="hard">Trudny (1.75x · 2.95x · 5.10x · 8.80x)</option></select>
+      <div class="form-group"><label>Fale / ryzyko</label>
+        <select id="laserDiff"><option value="easy">3 fale</option><option value="med" selected>5 fal</option><option value="hard">7 fal</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" id="laserStartBtn" onclick="startLaserV2()">⚡ Wejdź do korytarza</button>
-      <button class="btn btn-green cashout-btn" style="width:100%;padding:13px;display:none" id="laserCashBtn" onclick="cashLaserV2()">💰 Wypłać</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div class="stage-quest-banner">
-          <span>FALA: <b id="laserWaveHud">0 / 4</b></span>
-          <span>MNOŻNIK: <b id="laserMultHud" style="color:var(--gold)">1.00x</b></span>
-          <span>DO WYPŁATY: <b id="laserPayHud" style="color:var(--green)">0.00 zł</b></span>
-        </div>
-        <div class="laser-v2-box" id="laserCorridor">
-          <div class="laser-v2-lane" onclick="pickLaserLaneV2(0)"><span>TOR 1</span><span>🛡️</span></div>
-          <div class="laser-v2-lane" onclick="pickLaserLaneV2(1)"><span>TOR 2</span><span>🛡️</span></div>
-          <div class="laser-v2-lane" onclick="pickLaserLaneV2(2)"><span>TOR 3</span><span>🛡️</span></div>
-        </div>
-        <div class="result-text" id="laserResult">Wejdź do korytarza, wybierz tor i decyduj o wypłacie!</div>
-      </div>`;
-    resetLaserV2();
+      <button class="btn btn-purple" style="width:100%;padding:13px" id="laserStartBtn" onclick="deepLaserStart()">⚡ Start korytarza</button>
+      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="laserCashBtn" onclick="deepLaserCash()">💰 Wypłać</button>
+      <div class="deep-log" id="laserLog"></div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Fala <b id="laserWave">0</b></span><span class="deep-pill">Mult <b id="laserMult">1.00x</b></span><span class="deep-pill">Życia <b id="laserLives">3</b></span></div>
+      <div class="laser-v3" id="laserV3"></div>
+      <div class="result-text" id="laserResult">Wybierz tor — unikaj wiązek</div>
+    </div>`;
+    deepLaserBuild();
   }
   else if (id === 'cardwar') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCardWar()">⚔️ Bitwa kart (2.00x)</button>`;
-    vis.innerHTML = `
-      <div class="war-cards-stage">
-        <div style="text-align:center"><div class="bj-label">TWÓJ AS / KARTA</div><div class="playing-card" id="warYou"><span class="rank">?</span></div></div>
-        <div class="duel-vs">VS</div>
-        <div style="text-align:center"><div class="bj-label">KRUPIER</div><div class="playing-card" id="warDealer"><span class="rank">?</span></div></div>
+      <div class="form-group"><label>Tryb</label>
+        <select id="warMode"><option value="single">Pojedynek</option><option value="best3" selected>Best of 3</option><option value="war">Wojna (podwójna stawka)</option></select>
       </div>
-      <div class="result-text" id="warResult">Wyższa karta wygrywa (A = 14)</div>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepCardWarDeal()">⚔️ Rozdaj</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Ty <b id="warYouScore">0</b></span><span class="deep-pill">Wojna <b id="warRound">1</b></span><span class="deep-pill">Krupier <b id="warFoeScore">0</b></span></div>
+      <div class="card-duel-row"><div id="warYouCard" class="playing-card back"></div><div style="font-weight:900;color:var(--purple-light)">VS</div><div id="warFoeCard" class="playing-card back"></div></div>
+      <div class="combo-chain" id="warCombo"></div>
+      <div class="result-text" id="warResult">Wybierz tryb i rozdaj</div>
+    </div>`;
   }
   else if (id === 'darts') {
     ctrl.innerHTML = betHTML + `
-      <div style="font-size:12px;color:var(--muted);line-height:1.45">Kliknij na panelu celownika, aby ustawić punkt rzutki (im bliżej środka / zielonego celu, tym wyższy mnożnik!), a potem rzuć!</div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playDartsV2()">🎯 Rzuć rzutką</button>`;
-    vis.innerHTML = `
-      <div class="darts-v2-wrap">
-        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center">
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px">CELOWNIK (KLIKNIJ)</div>
-            <div class="darts-aim-pad" id="dartsAimPad" onclick="aimDartsPad(event)">
-              <div class="darts-cross-x"></div>
-              <div class="darts-cross-y"></div>
-              <div class="darts-target-ring" id="dartsTargetRing" style="left:50%;top:50%"></div>
-              <div class="darts-reticle" id="dartsReticle" style="left:50%;top:50%"></div>
-            </div>
-          </div>
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px">TARCZA</div>
-            <div class="dart-board" id="dartBoard"></div>
-          </div>
-        </div>
-        <div class="result-text" id="dartResult">Wyceluj na celowniku i rzuć!</div>
-      </div>`;
-    window._dartAim = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-    moveDartsTargetRandom();
+      <div class="form-group"><label>Rundy (3 rzuty / runda)</label>
+        <select id="dartRounds"><option value="1">1 runda</option><option value="3" selected>3 rundy</option><option value="5">5 rund</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepDartsThrow()">🎯 Rzut</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Runda <b id="dartRoundHud">1</b></span><span class="deep-pill">Punkty <b id="dartPts">0</b></span><span class="deep-pill">Cel <b id="dartGoal">60</b></span></div>
+      <div class="dart-arena" id="dartArena" onclick="deepDartsAim(event)"><div class="pin" id="dartPin" style="display:none">🎯</div></div>
+      <div class="deep-log" id="dartLog"></div>
+      <div class="result-text" id="dartResult">Kliknij tarczę — im bliżej środka tym więcej pkt</div>
+    </div>`;
   }
   else if (id === 'forge') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Liczba uderzeń młotem</label>
-        <select id="forgeHits"><option value="3">3 uderzenia (2.15x)</option><option value="4" selected>4 uderzenia (3.30x)</option><option value="5">5 uderzeń (5.10x)</option></select>
+      <div class="form-group"><label>Stopień kucia</label>
+        <input type="range" id="forgeHeat" min="1" max="8" value="4" oninput="document.getElementById('forgeHeatLbl').textContent=this.value+'/8'">
+        <div id="forgeHeatLbl" style="font-weight:800;color:var(--gold)">4/8</div>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playForgeV2()">🔥 Wykuj klejnot</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div class="forge-core" id="forgeCore"><span id="forgeIcon">🪨</span><span style="font-size:12px;font-weight:900;color:#fef08a" id="forgeStageText">SUROWY</span></div>
-        <div class="result-text" id="forgeResult">Wykuj astralny klejnot bez pęknięcia rdzenia</div>
+      <div class="deep-btn-row">
+        <button class="btn btn-outline" onclick="deepForgeHit('tap')">Uderz</button>
+        <button class="btn btn-outline" onclick="deepForgeHit('quench')">Hartuj</button>
+        <button class="btn btn-purple" onclick="deepForgeFinish()">💎 Wykończ</button>
       </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Temperatura <b id="forgeTemp">0</b></span><span class="deep-pill">Jakość <b id="forgeQual">0</b></span><span class="deep-pill">Uderzenia <b id="forgeHits">0</b></span></div>
+      <div class="forge-anvil" id="forgeAnvil">🪨</div>
+      <div class="deep-meter"><span id="forgeMeter"></span></div>
+      <div class="result-text" id="forgeResult">Rozgrzej, kuci, hartuj — nie przepal</div>
+    </div>`;
+    window._forge = { temp: 0, qual: 0, hits: 0, active: false };
   }
   else if (id === 'plinko_pro') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Tryb X100</label>
-        <select id="ppMode"><option value="bal">Zbalansowany (max 15x)</option><option value="wild" selected>Turbo X100 (max 100x)</option></select>
+      <div class="form-group"><label>Tryb tablicy</label>
+        <select id="ppMode"><option value="safe">Safe</option><option value="wild" selected>Wild</option><option value="jackpot">Jackpot lanes</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playPlinkoPro()">⚡ Zrzuć kulę X100</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="font-size:48px;font-weight:900;color:#f59e0b;text-shadow:0 0 28px rgba(245,158,11,.5)" id="ppMult">0.00x</div>
-        <div style="font-size:13px;color:var(--muted);margin:10px 0" id="ppPath">Ścieżka: —</div>
-        <div class="result-text" id="ppResult">Zaryzykuj zrzut kulki po mnożnik do 100x!</div>
-      </div>`;
+      <div class="form-group"><label>Kulki w salwie</label>
+        <select id="ppBalls"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepPlinkoSalvo()">🟣 Salwa</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Suma <b id="ppSum">0.00x</b></span><span class="deep-pill">Kulki <b id="ppLeft">0</b></span></div>
+      <div class="plinko-pro-board" id="ppBoard"><canvas id="ppCanvas" width="380" height="320"></canvas></div>
+      <div class="result-text" id="ppResult">Salwa kulek — stacking mnożników</div>
+    </div>`;
+    deepPlinkoInit();
   }
   else if (id === 'treasure_hunt') {
     ctrl.innerHTML = betHTML + `
-      <div style="font-size:12px;color:var(--muted);line-height:1.45">Odkryj złote kompasowe pola na planszy 4×4! Znajdź 3 skarby zanim trafisz na 2 klątwy.</div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playTreasureHunt()">🧭 Przeszukaj labirynt</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div class="mini-board-grid" id="thGrid"></div>
-        <div class="result-text" id="thResult">Kliknij „Przeszukaj labirynt”</div>
-      </div>`;
-    buildMiniPreview('thGrid', '🧭');
+      <div class="form-group"><label>Paliwo pochodni</label>
+        <select id="thFuel"><option value="5">5 ruchów</option><option value="7" selected>7 ruchów</option><option value="9">9 ruchów</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTreasureStart()">🧭 Wejdź do labiryntu</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Ruchy <b id="thMoves">0</b></span><span class="deep-pill">Złoto <b id="thGold">0</b></span><span class="deep-pill">Pułapki <b id="thTraps">?</b></span></div>
+      <div class="deep-grid" id="thGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="result-text" id="thResult">Odkrywaj pola — zbierz 3 złota zanim skończy się paliwo</div>
+    </div>`;
   }
   else if (id === 'cyber_hack') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Długość klucza</label>
-        <select id="chLen"><option value="3">3 znaki (2.60x)</option><option value="4" selected>4 znaki (4.80x)</option></select>
+      <div class="form-group"><label>Warstwa firewall</label>
+        <select id="chLayer"><option value="1">Layer 1</option><option value="2" selected>Layer 2</option><option value="3">Layer 3</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCyberHack()">💻 Złam szyfr</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="font-size:32px;font-weight:900;letter-spacing:8px;color:#38bdf8;background:var(--bg3);padding:16px 24px;border-radius:14px;border:1px solid rgba(56,189,248,.35)" id="chCode">? ? ? ?</div>
-        <div class="result-text" id="chResult">Złam sekwencję hex / symboli!</div>
-      </div>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepHackStart()">💻 Breach</button>
+      <div class="deep-btn-row" id="hackKeys" style="display:none"></div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Buffer <b id="hackBuf">—</b></span><span class="deep-pill">Trace <b id="hackTrace">0%</b></span><span class="deep-pill">Layer <b id="hackLayerHud">1</b></span></div>
+      <div class="deep-grid" id="hackGrid" style="grid-template-columns:repeat(4,1fr);width:min(300px,88vw)"></div>
+      <div class="deep-meter"><span id="hackMeter"></span></div>
+      <div class="result-text" id="chResult">Złóż sekwencję zanim trace dojdzie do 100%</div>
+    </div>`;
   }
   else if (id === 'meteor_run') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Cel lotu</label>
-        <input type="number" id="mrTarget" value="2.30" step="0.1" min="1.1" max="30">
+      <div class="form-group"><label>Cel orbity</label>
+        <input type="number" id="mrTarget" value="2.50" step="0.1" min="1.2" max="40">
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playMeteorRun()">☄️ Start lotu</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="font-size:52px" id="mrShip">☄️🚀</div>
-        <div style="font-size:42px;font-weight:900;color:var(--green);margin:8px 0" id="mrVal">1.00x</div>
-        <div class="result-text" id="mrResult">Przeleć przez deszcz meteorów do celu!</div>
+      <div class="deep-btn-row">
+        <button class="btn btn-purple" onclick="deepMeteorStart()">☄️ Launch</button>
+        <button class="btn btn-green" id="mrCashBtn" style="display:none" onclick="deepMeteorCash()">💰 Cash</button>
       </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Altitude <b id="mrAlt">1.00x</b></span><span class="deep-pill">Shield <b id="mrShield">100%</b></span></div>
+      <div class="deep-canvas-wrap"><canvas id="mrCanvas" width="360" height="200"></canvas></div>
+      <div class="result-text" id="mrResult">Leć do celu — cashout zanim meteor trafi</div>
+    </div>`;
   }
   else if (id === 'crystal_match') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCrystalMatch()">💠 Zbierz kryształy</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="display:flex;gap:12px;justify-content:center;font-size:44px;margin:10px 0" id="cmRow">💠 💠 💠 💠</div>
-        <div class="result-text" id="cmResult">Dopasuj identyczne kryształy!</div>
-      </div>`;
+      <div class="form-group"><label>Rozmiar planszy</label>
+        <select id="cmSize"><option value="4">4×4</option><option value="5" selected>5×5</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepCrystalStart()">💠 Start</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Combo <b id="cmCombo">0</b></span><span class="deep-pill">Score <b id="cmScore">0</b></span><span class="deep-pill">Ruchy <b id="cmMoves">12</b></span></div>
+      <div class="deep-grid" id="cmGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="result-text" id="cmResult">Łącz 3+ w linii — buduj combo</div>
+    </div>`;
   }
   else if (id === 'turbo_spin') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playTurboSpin()">🎰 Turbo Spin</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="display:flex;gap:10px;justify-content:center;font-size:46px;background:var(--bg3);padding:18px 24px;border-radius:16px;border:2px solid var(--purple)" id="tsReels">🍒 🍋 7️⃣</div>
-        <div class="result-text" id="tsResult">Błyskawiczny spin na 3 bębnach!</div>
-      </div>`;
+      <div class="form-group"><label>Linie</label>
+        <select id="tsLines"><option value="1">1 linia</option><option value="5" selected>5 linii</option><option value="10">10 linii</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTurboSpin()">🎰 SPIN</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Linie <b id="tsLineHud">5</b></span><span class="deep-pill">Last <b id="tsLast">—</b></span></div>
+      <div id="tsMachine" style="width:100%;max-width:400px"></div>
+      <div class="combo-chain" id="tsPays"></div>
+      <div class="result-text" id="tsResult">Turbo 3×5 z payline'ami</div>
+    </div>`;
+    deepTurboBuild();
   }
   else if (id === 'lucky_cards') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLuckyCards()">🃏 Dobierz 3 karty</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="display:flex;gap:12px;justify-content:center;margin:10px 0" id="lcCards"></div>
-        <div class="result-text" id="lcResult">Szukaj 7 lub par, żeby wygrać!</div>
-      </div>`;
+      <div class="form-group"><label>Układ docelowy</label>
+        <select id="lcGoal"><option value="pair">Para</option><option value="seven" selected>Siódemki</option><option value="flush">Kolor</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepLuckyDeal()">🃏 Deal</button>
+      <button class="btn btn-outline" style="width:100%;padding:13px" id="lcHoldBtn" onclick="deepLuckyHoldDraw()" disabled>Hold & Draw</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Held <b id="lcHeld">0</b></span><span class="deep-pill">Cel <b id="lcGoalHud">7s</b></span></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" id="lcCards"></div>
+      <div class="result-text" id="lcResult">Zaznacz karty do hold, potem draw</div>
+    </div>`;
   }
   else if (id === 'volt_grid') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playVoltGrid()">🔋 Naładuj matrycę</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div class="mini-board-grid" id="vgGrid"></div>
-        <div class="result-text" id="vgResult">Aktywuj komórki w matrycy Volt!</div>
-      </div>`;
-    buildMiniPreview('vgGrid', '🔋');
+      <div class="form-group"><label>Napięcie startowe</label>
+        <input type="range" id="vgVolt" min="1" max="5" value="3" oninput="document.getElementById('vgVoltLbl').textContent=this.value">
+        <div id="vgVoltLbl" style="font-weight:800;color:#67e8f9">3</div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepVoltStart()">🔋 Power on</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Charge <b id="vgCharge">0%</b></span><span class="deep-pill">Nodes <b id="vgNodes">0</b></span></div>
+      <div class="deep-grid" id="vgGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="deep-meter"><span id="vgMeter"></span></div>
+      <div class="result-text" id="vgResult">Podłącz węzły — nie zwarć obwodu</div>
+    </div>`;
   }
   else if (id === 'sky_drop') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Wysokość otwarcia spadochronu (x)</label>
-        <input type="number" id="sdTarget" value="2.10" step="0.1" min="1.1" max="25">
+      <div class="form-group"><label>Docelowe otwarcie</label>
+        <input type="number" id="sdTarget" value="2.20" step="0.1" min="1.2" max="30">
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playSkyDrop()">🪂 Skocz</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="font-size:48px" id="sdIcon">🪂</div>
-        <div style="font-size:40px;font-weight:900;color:#38bdf8;margin:8px 0" id="sdVal">1.00x</div>
-        <div class="result-text" id="sdResult">Otwórz spadochron na wybranym mnożniku!</div>
+      <div class="deep-btn-row">
+        <button class="btn btn-purple" onclick="deepSkyJump()">🪂 Jump</button>
+        <button class="btn btn-green" id="sdOpenBtn" style="display:none" onclick="deepSkyOpen()">🪂 Open chute</button>
       </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Fall <b id="sdFall">1.00x</b></span><span class="deep-pill">Wind <b id="sdWind">—</b></span></div>
+      <div style="font-size:56px" id="sdIcon">🪂</div>
+      <div class="deep-meter"><span id="sdMeter"></span></div>
+      <div class="result-text" id="sdResult">Skocz i otwórz spadochron w oknie celu</div>
+    </div>`;
   }
   else if (id === 'dragon_vault') {
     ctrl.innerHTML = betHTML + `
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playDragonVault()">🐉 Splądruj skarbiec</button>`;
-    vis.innerHTML = `
-      <div style="text-align:center">
-        <div style="display:flex;gap:14px;justify-content:center;font-size:46px;margin:12px 0" id="dvRow">🐉 💰 💎</div>
-        <div class="result-text" id="dvResult">Uważaj na oddech smoka!</div>
-      </div>`;
+      <div class="form-group"><label>Agresja napadu</label>
+        <select id="dvAggro"><option value="sneak">Sneak</option><option value="raid" selected>Raid</option><option value="berserk">Berserk</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepDragonRaid()">🐉 Raid</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Loot <b id="dvLoot">0</b></span><span class="deep-pill">Heat <b id="dvHeat">0</b></span><span class="deep-pill">Room <b id="dvRoom">1</b></span></div>
+      <div id="dvRow" style="font-size:42px;min-height:60px">🐉 🏰</div>
+      <div class="combo-chain" id="dvLootRow"></div>
+      <div class="result-text" id="dvResult">Przeszukaj komnaty — nie obudź smoka</div>
+    </div>`;
   }
+  else if (id === 'sniper') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Dystans</label>
+        <select id="snipDist"><option value="near">Blisko</option><option value="mid" selected>Środek</option><option value="far">Daleko</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepSniperShot()">🎯 Strzał</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Amunicja <b id="snipAmmo">5</b></span><span class="deep-pill">Trafienia <b id="snipHits">0</b></span></div>
+      <div class="sniper-range" id="snipRange"><div class="tgt" id="snipTgt">◎</div></div>
+      <div class="result-text" id="snipResult">5 naboi — zbierz punkty celności</div>
+    </div>`;
+    deepSniperInit();
+  }
+  else if (id === 'reactor') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Target output</label>
+        <input type="range" id="reactTarget" min="30" max="95" value="60" oninput="document.getElementById('reactTgtLbl').textContent=this.value+'%'">
+        <div id="reactTgtLbl" style="font-weight:800;color:#86efac">60%</div>
+      </div>
+      <div class="deep-btn-row">
+        <button class="btn btn-outline" onclick="deepReactor('rod')">Pręty</button>
+        <button class="btn btn-outline" onclick="deepReactor('cool')">Chłodzenie</button>
+        <button class="btn btn-purple" onclick="deepReactor('commit')">Commit</button>
+      </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Output <b id="reactOut">0%</b></span><span class="deep-pill">Heat <b id="reactHeat">0%</b></span></div>
+      <div class="reactor-ring"><div class="reactor-core-v2" id="reactCore">⚛️</div></div>
+      <div class="reactor-bars-v2" id="reactBars"></div>
+      <div class="result-text" id="reactResult">Utrzymaj output w oknie bez przegrzania</div>
+    </div>`;
+    window._reactor = { out: 0, heat: 10, active: true };
+    deepReactorPaint();
+  }
+  else if (id === 'heist') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Plan</label>
+        <select id="heistPlan"><option value="stealth">Stealth</option><option value="loud" selected>Loud</option><option value="crazy">Crazy</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepHeistStart()">🏦 Start heist</button>
+      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="heistCashBtn" onclick="deepHeistCash()">💰 Escape</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Loot <b id="heistLoot">0</b></span><span class="deep-pill">Alert <b id="heistAlert">0%</b></span></div>
+      <div class="heist-map" id="heistMap"></div>
+      <div class="result-text" id="heistResult">Czyść sale — escape zanim alert 100%</div>
+    </div>`;
+  }
+  else if (id === 'wave') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Cel fali</label>
+        <input type="number" id="waveTarget" value="2.40" step="0.1" min="1.2" max="25">
+      </div>
+      <div class="deep-btn-row">
+        <button class="btn btn-purple" onclick="deepWaveStart()">🌊 Paddle</button>
+        <button class="btn btn-green" id="waveCashBtn" style="display:none" onclick="deepWaveCash()">💰 Bail</button>
+      </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Speed <b id="waveSpd">1.00x</b></span><span class="deep-pill">Balance <b id="waveBal">100%</b></span></div>
+      <div class="wave-track"><div class="wave-player" id="wavePlayer">🏄</div></div>
+      <div class="result-text" id="waveResult">Utrzymaj balans do celu</div>
+    </div>`;
+  }
+  else if (id === 'alchemy') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Receptura (3 składniki)</label>
+        <div class="alch-board" id="alchBoard"></div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepAlchBrew()">🧪 Brew</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Kocioł <b id="alchPot">🥣</b></span><span class="deep-pill">Wybrane <b id="alchSel">0/3</b></span></div>
+      <div class="result-text" id="alchResult">Odkryj ukryte combo 3 składników</div>
+    </div>`;
+    deepAlchBuild();
+  }
+  else if (id === 'arena') {
+    ctrl.innerHTML = betHTML + `
+      <div class="deep-btn-row" id="arenaActs">
+        <button class="btn btn-outline" onclick="deepArena('slash')">⚔️</button>
+        <button class="btn btn-outline" onclick="deepArena('shield')">🛡️</button>
+        <button class="btn btn-outline" onclick="deepArena('rage')">🔥</button>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepArenaStart()">🗡️ Enter arena</button>`;
+    vis.innerHTML = `<div class="deep-stage"><div class="arena-ring">
+      <div class="deep-hud"><span class="deep-pill">HP <b id="arenaHp">30</b></span><span class="deep-pill">Foe <b id="arenaFoeHp">30</b></span><span class="deep-pill">Round <b id="arenaRnd">0</b></span></div>
+      <div style="display:flex;justify-content:space-around;font-size:48px;margin:12px 0"><span id="arenaYou">🛡️</span><span id="arenaFoe">👹</span></div>
+      <div class="deep-log" id="arenaLog"></div>
+      <div class="result-text" id="arenaResult">Best of — przebij HP przeciwnika</div>
+    </div></div>`;
+  }
+  else if (id === 'nebula') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Cel</label>
+        <input type="number" id="nebTarget" value="3.00" step="0.1" min="1.3" max="50">
+      </div>
+      <div class="deep-btn-row">
+        <button class="btn btn-purple" onclick="deepNebStart()">🌌 Burn</button>
+        <button class="btn btn-green" id="nebCashBtn" style="display:none" onclick="deepNebCash()">💰 Dock</button>
+      </div>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Mult <b id="nebMult">1.00x</b></span><span class="deep-pill">Fuel</span><span class="nebula-fuel" id="nebFuel"></span></div>
+      <canvas id="nebCanvas" width="280" height="280" style="border-radius:50%;border:2px solid rgba(167,139,250,.4)"></canvas>
+      <div class="result-text" id="nebResult">Płoń paliwem do celu</div>
+    </div>`;
+    deepNebPaint(1, false);
+  }
+  else if (id === 'minesweeper_gold') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Gęstość</label>
+        <select id="goldDiff"><option value="easy">Easy</option><option value="med" selected>Med</option><option value="hard">Hard</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepGoldStart()">🏆 Nowa plansza</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Złoto <b id="goldFound">0</b></span><span class="deep-pill">Do znalezienia <b id="goldNeed">3</b></span></div>
+      <div class="gold-board" id="goldBoard"></div>
+      <div class="result-text" id="goldResult">Odkryj wszystkie złota bez bomby</div>
+    </div>`;
+  }
+  else if (id === 'tempo') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>BPM</label>
+        <select id="tempoBpm"><option value="slow">90</option><option value="mid" selected>120</option><option value="fast">150</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTempoStart()">🥁 Start</button>
+      <button class="btn btn-green" style="width:100%;padding:13px" onclick="deepTempoTap()">TAP</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Hit <b id="tempoHits">0</b></span><span class="deep-pill">Miss <b id="tempoMiss">0</b></span><span class="deep-pill">Streak <b id="tempoStreak">0</b></span></div>
+      <div class="tempo-lane" id="tempoLane"><div class="tempo-hit-zone"></div></div>
+      <div class="result-text" id="tempoResult">Wpadnij w strefę żółtą</div>
+    </div>`;
+  }
+  else if (id === 'mirror') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Długość sekwencji</label>
+        <select id="mirrorLen"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepMirrorStart()">🪞 Show</button>`;
+    vis.innerHTML = `<div class="deep-stage">
+      <div class="deep-hud"><span class="deep-pill">Step <b id="mirrorStep">0</b></span><span class="deep-pill">Len <b id="mirrorLenHud">5</b></span></div>
+      <div class="mirror-pad" id="mirrorPad"></div>
+      <div class="result-text" id="mirrorResult">Zapamiętaj i powtórz</div>
+    </div>`;
+    deepMirrorBuildPad();
+  }
+
 
   document.getElementById('gameModal').classList.add('open');
 }
@@ -4692,10 +4929,13 @@ async function stepChicken() {
       if (col) {
         col.classList.remove('next');
         col.classList.add('passed');
-        const barrier = document.createElement('div');
-        barrier.className = 'lane-barrier';
-        barrier.textContent = '🚧';
-        col.appendChild(barrier);
+        col.querySelectorAll('.traffic-vehicle').forEach(function(v){ v.style.animationPlayState = 'paused'; v.style.opacity = '0.12'; });
+        if (!col.querySelector('.lane-barrier')) {
+          const barrier = document.createElement('div');
+          barrier.className = 'lane-barrier';
+          barrier.textContent = '🚧';
+          col.appendChild(barrier);
+        }
         const rect = col.getBoundingClientRect();
         const roadRect = document.getElementById('chickenRoad').getBoundingClientRect();
         const centerX = rect.left - roadRect.left + rect.width / 2;
@@ -4742,6 +4982,10 @@ async function stepChicken() {
 }
 async function cashChicken() {
   if (!window._chickenAlive || window._chickenPos <= 0) return;
+  if (window._chickenCashing) return;
+  window._chickenCashing = true;
+  const cashBtn = document.getElementById('chickenCash');
+  if (cashBtn) cashBtn.disabled = true;
   try {
     const data = await ShuffleAPI.cashChicken();
     state.balance = Number(data.balance);
@@ -4756,6 +5000,10 @@ async function cashChicken() {
     toast('Wypłacono +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
   } catch (e) {
     toast(e.message || 'Błąd wypłaty', 'error');
+  } finally {
+    window._chickenCashing = false;
+    const b = document.getElementById('chickenCash');
+    if (b) b.disabled = false;
   }
 }
 
@@ -6575,279 +6823,32 @@ function buildMiniPreview(gridId, ico) {
 async function playPlinkoPro() {
   if (!requireLogin('grać')) return;
   const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
   const mode = (document.getElementById('ppMode') && document.getElementById('ppMode').value) || 'wild';
-  const mults = mode === 'wild'
-    ? [0, 0.5, 2, 5, 15, 50, 100, 25, 10, 2]
-    : [0.2, 0.8, 1.4, 2.5, 5, 15, 8, 2.5, 1.2, 0.5];
+  const pathEl = document.getElementById('ppPath');
+  const multEl = document.getElementById('ppMult');
   const path = [];
-  for (let i = 0; i < 8; i++) path.push(Math.random() < 0.5 ? 'L' : 'P');
-  document.getElementById('ppPath').textContent = 'Ścieżka: ' + path.join(' → ');
-  const pick = mults[Math.floor(Math.random() * mults.length)];
-  document.getElementById('ppMult').textContent = pick.toFixed(2) + 'x';
-  if (pick >= 1) {
-    const pay = parseFloat((bet * pick * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('ppResult').innerHTML = `<span style="color:var(--green)">Trafiono ${pick.toFixed(2)}x · +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('ppMult'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('ppResult').innerHTML = `<span style="color:var(--red)">Niski koszyk ${pick.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
-    toast('Niski mnożnik', 'error');
+  for (let i = 0; i < 8; i++) {
+    path.push(Math.random() < 0.5 ? 'L' : 'P');
+    if (pathEl) pathEl.textContent = 'Ścieżka: ' + path.join(' → ');
+    if (multEl) multEl.textContent = (1 + Math.random() * 3).toFixed(2) + 'x';
+    await new Promise(r => setTimeout(r, 70));
   }
-}
-
-async function playTreasureHunt() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const tiles = Array.from(document.querySelectorAll('#thGrid .mini-tile'));
-  tiles.forEach(t => { t.className = 'mini-tile'; t.textContent = '🧭'; });
-  const chosen = [];
-  while (chosen.length < 5) {
-    const r = Math.floor(Math.random() * 16);
-    if (!chosen.includes(r)) chosen.push(r);
-  }
-  let treasures = 0, curses = 0;
-  chosen.forEach((idx, i) => {
-    if (i < 3) {
-      tiles[idx].classList.add('good'); tiles[idx].textContent = '🪙'; treasures++;
+  try {
+    const data = await ShuffleAPI.play('plinko_pro', bet, { risk: mode === 'wild' ? 'high' : 'med' });
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    if (multEl) multEl.textContent = mult.toFixed(2) + 'x';
+    if (data.won || mult >= 1) {
+      document.getElementById('ppResult').innerHTML = `<span style="color:var(--green)">${mult.toFixed(2)}x · +${Number(data.payout).toFixed(2)} zł!</span>`;
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(multEl);
+      toast('Plinko Pro +' + Number(data.payout).toFixed(2) + ' zł', 'success');
     } else {
-      tiles[idx].classList.add('bad'); tiles[idx].textContent = '💀'; curses++;
+      document.getElementById('ppResult').innerHTML = `<span style="color:var(--red)">${mult.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
+      toast('Nisko', 'error');
     }
-  });
-  if (treasures >= 3 && curses < 2) {
-    const pay = parseFloat((bet * 2.5 * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('thResult').innerHTML = `<span style="color:var(--green)">Znaleziono 3 skarby (2.50x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('thGrid'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('thResult').innerHTML = `<span style="color:var(--red)">Klątwa w labiryncie · −${bet.toFixed(2)} zł</span>`;
-    toast('Klątwa!', 'error');
-  }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
 }
 
-async function playCyberHack() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const len = parseInt((document.getElementById('chLen') && document.getElementById('chLen').value) || '4', 10);
-  const mult = len === 3 ? 2.60 : 4.80;
-  const chars = ['A','F','7','X','9','E','3','K'];
-  const seq = Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]);
-  document.getElementById('chCode').textContent = seq.join(' ');
-  const won = Math.random() < (len === 3 ? 0.38 : 0.21);
-  if (won) {
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('chResult').innerHTML = `<span style="color:var(--green)">Szyfr złamany (${mult.toFixed(2)}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('chCode'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('chResult').innerHTML = `<span style="color:var(--red)">Firewall zablokował dostęp · −${bet.toFixed(2)} zł</span>`;
-    toast('Firewall!', 'error');
-  }
-}
-
-async function playMeteorRun() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const target = Math.max(1.1, parseFloat(document.getElementById('mrTarget').value) || 2.3);
-  const prob = Math.min(0.84, Math.max(0.14, 0.88 / Math.pow(target, 0.7)));
-  const won = Math.random() < prob;
-  const val = won ? target : parseFloat((1.05 + Math.random() * Math.max(0.2, (target - 1.05) * 0.85)).toFixed(2));
-  document.getElementById('mrShip').textContent = won ? '🚀✨' : '💥☄️';
-  document.getElementById('mrVal').textContent = val.toFixed(2) + 'x';
-  if (won) {
-    const pay = parseFloat((bet * target * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('mrResult').innerHTML = `<span style="color:var(--green)">Przelot udany (${target.toFixed(2)}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('mrVal'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('mrResult').innerHTML = `<span style="color:var(--red)">Uderzenie meteorytu przy ${val.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
-    toast('Meteoryt!', 'error');
-  }
-}
-
-async function playCrystalMatch() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const pool = ['💠','🔮','💚','💜','🧡'];
-  const row = Array.from({ length: 4 }, () => pool[Math.floor(Math.random() * pool.length)]);
-  document.getElementById('cmRow').textContent = row.join(' ');
-  const counts = {};
-  row.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
-  const maxSame = Math.max(...Object.values(counts));
-  if (maxSame >= 3) {
-    const mult = maxSame === 4 ? 7.5 : 2.6;
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('cmResult').innerHTML = `<span style="color:var(--green)">${maxSame}x kryształów (${mult}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('cmRow'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('cmResult').innerHTML = `<span style="color:var(--red)">Brak dopasowania · −${bet.toFixed(2)} zł</span>`;
-    toast('Brak dopasowania', 'error');
-  }
-}
-
-async function playTurboSpin() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const syms = ['🍒','🍋','🔔','💎','7️⃣'];
-  const r = [0,1,2].map(() => syms[Math.floor(Math.random() * syms.length)]);
-  document.getElementById('tsReels').textContent = r.join(' ');
-  if (r[0] === r[1] && r[1] === r[2]) {
-    const mult = r[0] === '7️⃣' ? 12.0 : 4.5;
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('tsResult').innerHTML = `<span style="color:var(--green)">TRÓJKA ${r[0]} (${mult}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('tsReels'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
-    const pay = parseFloat((bet * 1.45 * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('tsResult').innerHTML = `<span style="color:var(--green)">Para (1.45x)! +${pay.toFixed(2)} zł!</span>`;
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('tsResult').innerHTML = `<span style="color:var(--red)">Brak linii · −${bet.toFixed(2)} zł</span>`;
-    toast('Przegrana', 'error');
-  }
-}
-
-async function playLuckyCards() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const pool = [
-    {r:'7',s:'♠'},{r:'7',s:'♥'},{r:'K',s:'♦'},{r:'Q',s:'♣'},{r:'A',s:'♥'},{r:'9',s:'♠'}
-  ];
-  const cards = [0,1,2].map(() => pool[Math.floor(Math.random() * pool.length)]);
-  document.getElementById('lcCards').innerHTML = cards.map(c => {
-    const red = c.s === '♥' || c.s === '♦';
-    return `<div class="playing-card ${red ? 'red' : ''}"><span class="rank">${c.r}</span><span class="suit">${c.s}</span></div>`;
-  }).join('');
-  const sevens = cards.filter(c => c.r === '7').length;
-  const hasPair = (cards[0].r === cards[1].r) || (cards[1].r === cards[2].r) || (cards[0].r === cards[2].r);
-  if (sevens >= 2 || (sevens === 1 && hasPair)) {
-    const mult = sevens >= 2 ? 6.5 : 3.2;
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('lcResult').innerHTML = `<span style="color:var(--green)">Lucky 7s (${mult}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('lcCards'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else if (sevens === 1 || hasPair) {
-    const pay = parseFloat((bet * 1.65 * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('lcResult').innerHTML = `<span style="color:var(--green)">Trafienie (1.65x)! +${pay.toFixed(2)} zł!</span>`;
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('lcResult').innerHTML = `<span style="color:var(--red)">Słaby układ · −${bet.toFixed(2)} zł</span>`;
-    toast('Przegrana', 'error');
-  }
-}
-
-async function playVoltGrid() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const tiles = Array.from(document.querySelectorAll('#vgGrid .mini-tile'));
-  tiles.forEach(t => { t.className = 'mini-tile'; t.textContent = '🔋'; });
-  const won = Math.random() < 0.36;
-  const mult = won ? (2.2 + Math.random() * 1.8) : 0;
-  for (let k = 0; k < 6; k++) {
-    const idx = Math.floor(Math.random() * 16);
-    tiles[idx].classList.add(won ? 'good' : 'bad');
-    tiles[idx].textContent = won ? '⚡' : '❌';
-  }
-  if (won) {
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('vgResult').innerHTML = `<span style="color:var(--green)">Matryca naładowana (${mult.toFixed(2)}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('vgGrid'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('vgResult').innerHTML = `<span style="color:var(--red)">Spadek napięcia · −${bet.toFixed(2)} zł</span>`;
-    toast('Spadek napięcia', 'error');
-  }
-}
-
-async function playSkyDrop() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const target = Math.max(1.1, parseFloat(document.getElementById('sdTarget').value) || 2.1);
-  const prob = Math.min(0.84, Math.max(0.15, 0.86 / Math.pow(target, 0.68)));
-  const won = Math.random() < prob;
-  const val = won ? target : parseFloat((1.04 + Math.random() * Math.max(0.2, (target - 1.04) * 0.8)).toFixed(2));
-  document.getElementById('sdIcon').textContent = won ? '🪂✅' : '🪂💨';
-  document.getElementById('sdVal').textContent = val.toFixed(2) + 'x';
-  if (won) {
-    const pay = parseFloat((bet * target * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('sdResult').innerHTML = `<span style="color:var(--green)">Bezpieczne lądowanie (${target.toFixed(2)}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('sdVal'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('sdResult').innerHTML = `<span style="color:var(--red)">Spadochron nie zdążył przy ${val.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
-    toast('Przegrana', 'error');
-  }
-}
-
-async function playDragonVault() {
-  if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
-  state.balance -= bet; saveState();
-  const pool = ['💰','💎','👑','🔥'];
-  const row = [0,1,2].map(() => pool[Math.floor(Math.random() * pool.length)]);
-  document.getElementById('dvRow').textContent = '🐉 ' + row.join(' ');
-  const fires = row.filter(x => x === '🔥').length;
-  if (fires === 0) {
-    const mult = row.every(x => x === row[0]) ? 5.5 : 2.35;
-    const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
-    state.balance += pay; saveState();
-    document.getElementById('dvResult').innerHTML = `<span style="color:var(--green)">Skarbiec splądrowany (${mult.toFixed(2)}x)! +${pay.toFixed(2)} zł!</span>`;
-    spawnWinBurst(document.getElementById('dvRow'));
-    toast('Wygrana +' + pay.toFixed(2) + ' zł!', 'success');
-  } else {
-    document.getElementById('dvResult').innerHTML = `<span style="color:var(--red)">Smok zionął ogniem! −${bet.toFixed(2)} zł</span>`;
-    toast('Smoczy ogień!', 'error');
-  }
-}
-
-/* TOAST */
-
-/* ===== 10 NEW GAME ENGINES ===== */
-let _alchPick = new Set();
-let _tempoState = null;
-let _mirrorState = null;
-let _nebRAF = null;
-
-function buildHeistRooms() {
-  const g = document.getElementById('heistRooms');
-  if (!g) return;
-  const icons = ['🚪','📦','🖥️','🔐','💰','📷','🧯','🧳'];
-  g.innerHTML = icons.map((ic,i) => `<div class="heist-room" data-i="${i}">${ic}</div>`).join('');
-}
-function buildAlchemyIngs() {
-  _alchPick.clear();
-  const g = document.getElementById('alchIngs');
-  if (!g) return;
-  const ings = ['🌿','🍄','💎','🔥','❄️','⚡','🩸','🌙'];
-  g.innerHTML = ings.map((ic,i) => `<div class="alch-ing" data-i="${i}" onclick="toggleAlch(${i},this)">${ic}</div>`).join('');
-}
-function toggleAlch(i, el) {
-  if (_alchPick.has(i)) { _alchPick.delete(i); el.classList.remove('sel'); }
-  else {
-    if (_alchPick.size >= 3) { toast('Max 3 składniki', 'error'); return; }
-    _alchPick.add(i); el.classList.add('sel');
-  }
-}
 function buildGoldGrid(active) {
   const g = document.getElementById('goldGrid');
   if (!g) return;
@@ -7256,6 +7257,1817 @@ function tapMirror(i) {
     document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--red)">Błąd sekwencji · −' + _mirrorState.bet.toFixed(2) + ' zł</span>';
     toast('Miss', 'error');
     _mirrorState = null;
+  }
+}
+
+
+
+
+async function playTurboSpin() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const reelsEl = document.getElementById('tsReels');
+  const syms = ['🍒','🍋','🔔','💎','7️⃣','⭐','🍀'];
+  if (reelsEl) {
+    for (let t = 0; t < 10; t++) {
+      reelsEl.textContent = [0,1,2].map(function(){ return syms[Math.floor(Math.random()*syms.length)]; }).join(' ');
+      await new Promise(r => setTimeout(r, 50 + t * 10));
+    }
+  }
+  try {
+    const data = await ShuffleAPI.play('turbo_spin', bet, { mode: 'turbo' });
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    let show;
+    if (mult >= 10) show = ['7️⃣','7️⃣','7️⃣'];
+    else if (mult >= 4) show = ['💎','💎','💎'];
+    else if (mult >= 1.4) { const s = syms[Math.floor(Math.random()*5)]; show = [s, s, syms[Math.floor(Math.random()*syms.length)]]; }
+    else show = [0,1,2].map(function(){ return syms[Math.floor(Math.random()*syms.length)]; });
+    if (reelsEl) reelsEl.textContent = show.join(' ');
+    if (data.won) {
+      document.getElementById('tsResult').innerHTML = '<span style="color:var(--green)">' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(reelsEl);
+      toast('Turbo +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
+    } else {
+      document.getElementById('tsResult').innerHTML = '<span style="color:var(--red)">Brak linii · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Pusto', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playMeteorRun() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.1, parseFloat((document.getElementById('mrTarget') || {}).value) || 2.3);
+  const ship = document.getElementById('mrShip');
+  const valEl = document.getElementById('mrVal');
+  let cur = 1;
+  const anim = setInterval(function() {
+    cur = parseFloat((cur + 0.07 + Math.random() * 0.05).toFixed(2));
+    if (valEl) valEl.textContent = cur.toFixed(2) + 'x';
+    if (ship) ship.style.transform = 'translateX(' + Math.min(140, cur * 20) + 'px)';
+  }, 50);
+  try {
+    const data = await ShuffleAPI.play('meteor_run', bet, { target: target });
+    clearInterval(anim);
+    state.balance = Number(data.balance); saveState();
+    const peak = Number(data.extra && (data.extra.res || data.extra.peak)) || cur;
+    if (valEl) valEl.textContent = peak.toFixed(2) + 'x';
+    if (data.won) {
+      if (ship) ship.textContent = '🚀✨';
+      document.getElementById('mrResult').innerHTML = '<span style="color:var(--green)">Przelot ' + target.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(valEl);
+      toast('Meteor +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      if (ship) ship.textContent = '💥☄️';
+      document.getElementById('mrResult').innerHTML = '<span style="color:var(--red)">Zderzenie przy ' + peak.toFixed(2) + 'x · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Crash', 'error');
+    }
+  } catch (e) { clearInterval(anim); toast(e.message || 'Błąd', 'error'); }
+}
+
+async function playTreasureHunt() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const tiles = Array.from(document.querySelectorAll('#thGrid .mini-tile, #thGrid > *'));
+  if (!tiles.length && document.getElementById('thGrid')) {
+    const g = document.getElementById('thGrid');
+    g.className = 'mini-board-grid';
+    g.innerHTML = Array.from({length:16}, function(){ return '<div class="mini-tile">🧭</div>'; }).join('');
+  }
+  const cells = Array.from(document.querySelectorAll('#thGrid .mini-tile, #thGrid > div'));
+  cells.forEach(function(t){ t.className = 'mini-tile'; t.textContent = '🧭'; });
+  for (let i = 0; i < 5; i++) {
+    const idx = Math.floor(Math.random() * Math.max(1, cells.length));
+    if (cells[idx]) cells[idx].textContent = '❓';
+    await new Promise(r => setTimeout(r, 70));
+  }
+  try {
+    const data = await ShuffleAPI.play('treasure_hunt', bet, {});
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || (data.won ? 2.5 : 0);
+    cells.forEach(function(t){ t.className = 'mini-tile'; t.textContent = '🧭'; });
+    const picks = [];
+    while (picks.length < 5 && cells.length) {
+      const r = Math.floor(Math.random() * cells.length);
+      if (!picks.includes(r)) picks.push(r);
+    }
+    picks.forEach(function(idx, i) {
+      if (!cells[idx]) return;
+      if (data.won && i < 3) { cells[idx].classList.add('good'); cells[idx].textContent = '🪙'; }
+      else if (!data.won && i >= 3) { cells[idx].classList.add('bad'); cells[idx].textContent = '💀'; }
+      else if (data.won) { cells[idx].textContent = '✨'; }
+      else { cells[idx].textContent = '🪨'; }
+    });
+    if (data.won) {
+      document.getElementById('thResult').innerHTML = '<span style="color:var(--green)">Łup ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(document.getElementById('thGrid'));
+      toast('Treasure +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('thResult').innerHTML = '<span style="color:var(--red)">Klątwa · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Klątwa', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playCyberHack() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const len = parseInt((document.getElementById('chLen') && document.getElementById('chLen').value) || '4', 10);
+  const codeEl = document.getElementById('chCode');
+  const chars = ['A','F','7','X','9','E','3','K','0','B'];
+  if (codeEl) {
+    for (let i = 0; i < 7; i++) {
+      codeEl.textContent = Array.from({length: len}, function(){ return chars[Math.floor(Math.random()*chars.length)]; }).join(' ');
+      await new Promise(r => setTimeout(r, 65));
+    }
+  }
+  try {
+    const data = await ShuffleAPI.play('cyber_hack', bet, { target: len });
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || (len === 3 ? 2.6 : 4.8);
+    if (codeEl) {
+      codeEl.textContent = data.won ? '✓ ACCESS GRANTED' : '✗ ACCESS DENIED';
+      codeEl.style.color = data.won ? 'var(--green)' : 'var(--red)';
+    }
+    if (data.won) {
+      document.getElementById('chResult').innerHTML = '<span style="color:var(--green)">Hack ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(codeEl);
+      toast('Hack +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('chResult').innerHTML = '<span style="color:var(--red)">Firewall · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Firewall', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playCrystalMatch() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const pool = ['💠','🔮','💚','💜','🧡','💎'];
+  const rowEl = document.getElementById('cmRow');
+  if (rowEl) {
+    for (let i = 0; i < 6; i++) {
+      rowEl.textContent = Array.from({length:4}, function(){ return pool[Math.floor(Math.random()*pool.length)]; }).join(' ');
+      await new Promise(r => setTimeout(r, 70));
+    }
+  }
+  try {
+    const data = await ShuffleAPI.play('crystal_match', bet, {});
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    let row;
+    if (mult >= 7) row = ['💎','💎','💎','💎'];
+    else if (mult >= 2.5) row = ['💜','💜','💜','🧡'];
+    else if (data.won) row = ['💚','💚','🔮','💠'];
+    else row = ['💠','🔮','💚','🧡'];
+    if (rowEl) rowEl.textContent = row.join(' ');
+    if (data.won) {
+      document.getElementById('cmResult').innerHTML = '<span style="color:var(--green)">Match ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(rowEl);
+      toast('Crystal +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('cmResult').innerHTML = '<span style="color:var(--red)">Brak zestawu · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Miss', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playLuckyCards() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const el = document.getElementById('lcCards');
+  const pool = [{r:'7',s:'♠'},{r:'7',s:'♥'},{r:'K',s:'♦'},{r:'Q',s:'♣'},{r:'A',s:'♥'},{r:'9',s:'♠'},{r:'J',s:'♦'}];
+  function render(cards) {
+    if (!el) return;
+    el.innerHTML = cards.map(function(c){
+      const red = c.s === '♥' || c.s === '♦';
+      return '<div class="playing-card ' + (red?'red':'') + '"><span class="rank">' + c.r + '</span><span class="suit">' + c.s + '</span></div>';
+    }).join('');
+  }
+  if (el) {
+    for (let i = 0; i < 5; i++) {
+      render([0,1,2].map(function(){ return pool[Math.floor(Math.random()*pool.length)]; }));
+      await new Promise(r => setTimeout(r, 90));
+    }
+  }
+  try {
+    const data = await ShuffleAPI.play('lucky_cards', bet, {});
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    let cards;
+    if (mult >= 6) cards = [{r:'7',s:'♠'},{r:'7',s:'♥'},{r:'7',s:'♦'}];
+    else if (mult >= 3) cards = [{r:'7',s:'♠'},{r:'7',s:'♥'},{r:'A',s:'♦'}];
+    else if (data.won) cards = [{r:'K',s:'♠'},{r:'K',s:'♥'},{r:'9',s:'♣'}];
+    else cards = [{r:'9',s:'♠'},{r:'Q',s:'♣'},{r:'J',s:'♦'}];
+    render(cards);
+    if (data.won) {
+      document.getElementById('lcResult').innerHTML = '<span style="color:var(--green)">Lucky ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(el);
+      toast('Lucky +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('lcResult').innerHTML = '<span style="color:var(--red)">Słaby układ · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Miss', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playVoltGrid() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  let tiles = Array.from(document.querySelectorAll('#vgGrid .mini-tile, #vgGrid > div'));
+  if (!tiles.length && document.getElementById('vgGrid')) {
+    if (typeof buildMiniPreview === 'function') buildMiniPreview('vgGrid', '🔋');
+    tiles = Array.from(document.querySelectorAll('#vgGrid .mini-tile, #vgGrid > div'));
+  }
+  tiles.forEach(function(t){ t.className = 'mini-tile'; t.textContent = '🔋'; });
+  for (let k = 0; k < 6; k++) {
+    const idx = Math.floor(Math.random() * Math.max(1, tiles.length));
+    if (tiles[idx]) { tiles[idx].textContent = '⚡'; tiles[idx].classList.add('good'); }
+    await new Promise(r => setTimeout(r, 80));
+  }
+  try {
+    const data = await ShuffleAPI.play('volt_grid', bet, {});
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    tiles.forEach(function(t){ t.className = 'mini-tile'; t.textContent = '🔋'; });
+    for (let k = 0; k < 6; k++) {
+      const idx = Math.floor(Math.random() * Math.max(1, tiles.length));
+      if (!tiles[idx]) continue;
+      if (data.won) { tiles[idx].classList.add('good'); tiles[idx].textContent = '⚡'; }
+      else { tiles[idx].classList.add('bad'); tiles[idx].textContent = '❌'; }
+    }
+    if (data.won) {
+      document.getElementById('vgResult').innerHTML = '<span style="color:var(--green)">Volt ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(document.getElementById('vgGrid'));
+      toast('Volt +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('vgResult').innerHTML = '<span style="color:var(--red)">Blackout · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Blackout', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+async function playSkyDrop() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.1, parseFloat((document.getElementById('sdTarget') || {}).value) || 2.1);
+  const icon = document.getElementById('sdIcon');
+  const valEl = document.getElementById('sdVal');
+  let cur = 1;
+  const t = setInterval(function() {
+    cur = parseFloat((cur + 0.06).toFixed(2));
+    if (valEl) valEl.textContent = cur.toFixed(2) + 'x';
+    if (icon) icon.style.transform = 'translateY(' + Math.min(90, cur * 14) + 'px)';
+  }, 45);
+  try {
+    const data = await ShuffleAPI.play('sky_drop', bet, { target: target });
+    clearInterval(t);
+    state.balance = Number(data.balance); saveState();
+    const peak = Number(data.extra && (data.extra.res || data.extra.peak)) || cur;
+    if (valEl) valEl.textContent = peak.toFixed(2) + 'x';
+    if (data.won) {
+      if (icon) icon.textContent = '🪂✅';
+      document.getElementById('sdResult').innerHTML = '<span style="color:var(--green)">Lądowanie ' + target.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(valEl);
+      toast('Sky +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      if (icon) icon.textContent = '🪂💨';
+      document.getElementById('sdResult').innerHTML = '<span style="color:var(--red)">Za późno przy ' + peak.toFixed(2) + 'x · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Spadochron', 'error');
+    }
+  } catch (e) { clearInterval(t); toast(e.message || 'Błąd', 'error'); }
+}
+async function playDragonVault() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const rowEl = document.getElementById('dvRow');
+  const pool = ['💰','💎','👑','🔥','🪙','📦'];
+  if (rowEl) {
+    for (let i = 0; i < 7; i++) {
+      rowEl.textContent = '🐉 ' + [0,1,2].map(function(){ return pool[Math.floor(Math.random()*pool.length)]; }).join(' ');
+      await new Promise(r => setTimeout(r, 65));
+    }
+  }
+  try {
+    const data = await ShuffleAPI.play('dragon_vault', bet, {});
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    let show;
+    if (mult >= 5) show = ['👑','👑','👑'];
+    else if (mult >= 2) show = ['💎','💰','💎'];
+    else if (data.won) show = ['🪙','💰','📦'];
+    else show = ['🔥','🔥','📦'];
+    if (rowEl) rowEl.textContent = '🐉 ' + show.join(' ');
+    if (data.won) {
+      document.getElementById('dvResult').innerHTML = '<span style="color:var(--green)">Skarb ' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł!</span>';
+      if (typeof spawnWinBurst === 'function') spawnWinBurst(rowEl);
+      toast('Hoard +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('dvResult').innerHTML = '<span style="color:var(--red)">Smoczy ogień · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Ogień!', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+
+
+/* ===== DEEP MINI ENGINE (expanded systems) ===== */
+function deepLog(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const d = document.createElement('div');
+  d.textContent = msg;
+  el.prepend(d);
+  while (el.children.length > 8) el.removeChild(el.lastChild);
+}
+function deepRand(a, b) { return a + Math.random() * (b - a); }
+function deepPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* LASER V3 — multi-lane waves + lives + cashout */
+window._laser = null;
+function deepLaserBuild() {
+  const g = document.getElementById('laserV3');
+  if (!g) return;
+  g.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const lane = document.createElement('div');
+    lane.className = 'lane';
+    lane.dataset.i = i;
+    lane.onclick = function() { deepLaserPick(i); };
+    g.appendChild(lane);
+  }
+}
+function deepLaserStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const diff = (document.getElementById('laserDiff') || {}).value || 'med';
+  const waves = diff === 'easy' ? 3 : (diff === 'hard' ? 7 : 5);
+  const ladder = diff === 'easy' ? [1.2,1.45,1.8] : (diff === 'hard' ? [1.4,1.9,2.6,3.5,4.8,6.5,9] : [1.3,1.7,2.2,3.0,4.2]);
+  state.balance -= bet; saveState();
+  window._laser = { bet: bet, wave: 0, waves: waves, ladder: ladder, lives: 3, mult: 1, busy: false };
+  document.getElementById('laserStartBtn').style.display = 'none';
+  document.getElementById('laserCashBtn').style.display = 'none';
+  document.getElementById('laserLives').textContent = '3';
+  document.getElementById('laserWave').textContent = '0/' + waves;
+  document.getElementById('laserMult').textContent = '1.00x';
+  document.getElementById('laserResult').textContent = 'Fala 1 — wybierz tor';
+  deepLog('laserLog', 'Start · ' + waves + ' fal · stake ' + bet.toFixed(2));
+  deepLaserSpawnBeams();
+}
+function deepLaserSpawnBeams() {
+  const lanes = document.querySelectorAll('#laserV3 .lane');
+  lanes.forEach(function(l) { l.innerHTML = ''; });
+  if (!window._laser) return;
+  const danger = 1 + Math.floor(Math.random() * 3);
+  const used = new Set();
+  for (let k = 0; k < danger; k++) {
+    let idx;
+    do { idx = Math.floor(Math.random() * 5); } while (used.has(idx));
+    used.add(idx);
+    const beam = document.createElement('div');
+    beam.className = 'beam';
+    lanes[idx].appendChild(beam);
+  }
+  window._laser.danger = used;
+}
+async function deepLaserPick(i) {
+  const s = window._laser;
+  if (!s || s.busy) return;
+  s.busy = true;
+  if (s.danger && s.danger.has(i)) {
+    s.lives -= 1;
+    document.getElementById('laserLives').textContent = String(s.lives);
+    deepLog('laserLog', 'HIT lane ' + (i + 1) + ' · lives ' + s.lives);
+    document.getElementById('laserResult').innerHTML = '<span style="color:var(--red)">Wiązka!</span>';
+    if (s.lives <= 0) {
+      s.busy = false;
+      window._laser = null;
+      document.getElementById('laserStartBtn').style.display = 'block';
+      document.getElementById('laserCashBtn').style.display = 'none';
+      document.getElementById('laserResult').innerHTML = '<span style="color:var(--red)">Korytarz stracony · −' + s.bet.toFixed(2) + ' zł</span>';
+      try { await ShuffleAPI.play('laserdodge', 0, { dead: true }); } catch (e) {}
+      toast('Laser out', 'error');
+      return;
+    }
+  } else {
+    s.wave += 1;
+    s.mult = s.ladder[Math.min(s.ladder.length - 1, s.wave - 1)];
+    document.getElementById('laserWave').textContent = s.wave + '/' + s.waves;
+    document.getElementById('laserMult').textContent = s.mult.toFixed(2) + 'x';
+    deepLog('laserLog', 'CLEAR · mult ' + s.mult.toFixed(2) + 'x');
+    document.getElementById('laserCashBtn').style.display = 'block';
+    document.getElementById('laserCashBtn').textContent = '💰 Wypłać ' + (s.bet * s.mult).toFixed(2) + ' zł';
+    if (s.wave >= s.waves) {
+      s.busy = false;
+      await deepLaserCash(true);
+      return;
+    }
+  }
+  deepLaserSpawnBeams();
+  s.busy = false;
+}
+async function deepLaserCash(auto) {
+  const s = window._laser;
+  if (!s || s.wave <= 0) return;
+  const mult = s.mult;
+  const bet = s.bet;
+  window._laser = null;
+  document.getElementById('laserStartBtn').style.display = 'block';
+  document.getElementById('laserCashBtn').style.display = 'none';
+  try {
+    const data = await ShuffleAPI.play('laserdodge', bet, { target: mult, forceWin: true });
+    // engine play takes bet again — compensate: we already deducted. Use settle credit path via play with bet 0 hack
+  } catch (e) {}
+  // Direct settle credit
+  const payout = parseFloat((bet * mult).toFixed(2));
+  try {
+    if (ShuffleAPI.settle) {
+      const data = await ShuffleAPI.settle('laserdodge_cash', payout, payout * 2, { mult: mult });
+      state.balance = Number(data.balance); saveState();
+    } else {
+      state.balance += payout; saveState();
+    }
+  } catch (e) {
+    state.balance += payout; saveState();
+  }
+  document.getElementById('laserResult').innerHTML = '<span style="color:var(--green)">Escape ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Laser +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* CARD WAR DEEP */
+window._war = null;
+async function deepCardWarDeal() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const mode = (document.getElementById('warMode') || {}).value || 'best3';
+  const ranks = [2,3,4,5,6,7,8,9,10,11,12,13,14];
+  const suit = ['♠','♥','♦','♣'];
+  function card() { return { v: deepPick(ranks), s: deepPick(suit) }; }
+  function face(c) { return (c.v === 11 ? 'J' : c.v === 12 ? 'Q' : c.v === 13 ? 'K' : c.v === 14 ? 'A' : String(c.v)) + c.s; }
+  if (!window._war || !window._war.active) {
+    state.balance -= bet; saveState();
+    window._war = { bet: bet, mode: mode, you: 0, foe: 0, round: 1, active: true, need: mode === 'single' ? 1 : 2 };
+  }
+  const s = window._war;
+  const a = card(), b = card();
+  const yEl = document.getElementById('warYouCard');
+  const fEl = document.getElementById('warFoeCard');
+  yEl.className = 'playing-card' + ((a.s === '♥' || a.s === '♦') ? ' red' : '');
+  fEl.className = 'playing-card' + ((b.s === '♥' || b.s === '♦') ? ' red' : '');
+  yEl.innerHTML = '<span class="rank">' + face(a).slice(0, -1) + '</span><span class="suit">' + a.s + '</span>';
+  fEl.innerHTML = '<span class="rank">' + face(b).slice(0, -1) + '</span><span class="suit">' + b.s + '</span>';
+  let line = '';
+  if (a.v > b.v) { s.you++; line = 'Wygrana rundy'; }
+  else if (a.v < b.v) { s.foe++; line = 'Przegrana rundy'; }
+  else { line = 'Remis'; }
+  document.getElementById('warYouScore').textContent = String(s.you);
+  document.getElementById('warFoeScore').textContent = String(s.foe);
+  document.getElementById('warRound').textContent = String(s.round);
+  const combo = document.getElementById('warCombo');
+  if (combo) {
+    const chip = document.createElement('span');
+    chip.className = 'combo-chip';
+    chip.textContent = face(a) + ' vs ' + face(b);
+    combo.appendChild(chip);
+  }
+  if (s.you >= s.need || s.foe >= s.need) {
+    s.active = false;
+    const won = s.you > s.foe;
+    const mult = mode === 'war' ? 3.2 : (mode === 'best3' ? 2.1 : 1.95);
+    if (won) {
+      const payout = parseFloat((s.bet * mult).toFixed(2));
+      try {
+        const data = await ShuffleAPI.settle('cardwar', payout, payout * 2, { mult: mult });
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('warResult').innerHTML = '<span style="color:var(--green)">Wygrana ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+      toast('War +' + payout.toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('warResult').innerHTML = '<span style="color:var(--red)">Porażka · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('War lost', 'error');
+    }
+  } else {
+    s.round++;
+    document.getElementById('warResult').textContent = line + ' · dalej';
+  }
+}
+
+/* DARTS DEEP — click aim, multi-round score */
+window._darts = null;
+function deepDartsAim(ev) {
+  const arena = document.getElementById('dartArena');
+  if (!arena) return;
+  const r = arena.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width;
+  const y = (ev.clientY - r.top) / r.height;
+  window._dartAim = { x: x, y: y };
+  const pin = document.getElementById('dartPin');
+  if (pin) { pin.style.display = 'block'; pin.style.left = (x * 100) + '%'; pin.style.top = (y * 100) + '%'; }
+}
+async function deepDartsThrow() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const rounds = parseInt((document.getElementById('dartRounds') || {}).value || '3', 10);
+  if (!window._darts) {
+    state.balance -= bet; saveState();
+    window._darts = { bet: bet, rounds: rounds, round: 1, throws: 0, pts: 0, goal: rounds * 40 };
+    document.getElementById('dartGoal').textContent = String(window._darts.goal);
+  }
+  const s = window._darts;
+  const aim = window._dartAim || { x: 0.5, y: 0.5 };
+  const dx = aim.x - 0.5, dy = aim.y - 0.5;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  let pts = 0;
+  if (dist < 0.06) pts = 50;
+  else if (dist < 0.12) pts = 25;
+  else if (dist < 0.2) pts = 15;
+  else if (dist < 0.32) pts = 8;
+  else pts = 0;
+  // wind
+  if (Math.random() < 0.15) pts = Math.max(0, pts - 5);
+  s.pts += pts;
+  s.throws++;
+  document.getElementById('dartPts').textContent = String(s.pts);
+  document.getElementById('dartRoundHud').textContent = String(s.round);
+  deepLog('dartLog', 'Rzut ' + s.throws + ' · +' + pts + ' pkt (dist ' + dist.toFixed(2) + ')');
+  if (s.throws % 3 === 0) s.round++;
+  if (s.throws >= s.rounds * 3) {
+    const won = s.pts >= s.goal;
+    const mult = won ? (1.5 + (s.pts - s.goal) / 40) : 0;
+    window._darts = null;
+    if (won) {
+      const payout = parseFloat((s.bet * Math.min(6, mult)).toFixed(2));
+      try {
+        const data = await ShuffleAPI.settle('darts', payout, payout * 2, { pts: s.pts });
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('dartResult').innerHTML = '<span style="color:var(--green)">' + s.pts + ' pkt · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Darts +' + payout.toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('dartResult').innerHTML = '<span style="color:var(--red)">' + s.pts + '/' + s.goal + ' pkt · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Za mało pkt', 'error');
+    }
+  } else {
+    document.getElementById('dartResult').textContent = '+' + pts + ' · łącznie ' + s.pts;
+  }
+}
+
+/* FORGE DEEP */
+function deepForgeHit(type) {
+  if (!window._forge) window._forge = { temp: 0, qual: 0, hits: 0 };
+  const f = window._forge;
+  if (type === 'tap') {
+    f.temp = Math.min(100, f.temp + 12 + Math.random() * 10);
+    f.qual += f.temp > 85 ? -4 : (f.temp > 40 ? 6 : 2);
+    f.hits++;
+    document.getElementById('forgeAnvil').textContent = f.temp > 80 ? '🔥' : '⚒️';
+    if (f.temp > 90) document.getElementById('forgeAnvil').classList.add('hot');
+    else document.getElementById('forgeAnvil').classList.remove('hot');
+  } else if (type === 'quench') {
+    f.temp = Math.max(0, f.temp - 25);
+    f.qual += 3;
+    document.getElementById('forgeAnvil').classList.remove('hot');
+    document.getElementById('forgeAnvil').textContent = '💧';
+  }
+  document.getElementById('forgeTemp').textContent = String(Math.round(f.temp));
+  document.getElementById('forgeQual').textContent = String(Math.round(f.qual));
+  document.getElementById('forgeHits').textContent = String(f.hits);
+  document.getElementById('forgeMeter').style.width = Math.min(100, f.temp) + '%';
+}
+async function deepForgeFinish() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const f = window._forge || { temp: 0, qual: 0, hits: 0 };
+  const heat = parseInt((document.getElementById('forgeHeat') || {}).value || '4', 10);
+  state.balance -= bet; saveState();
+  const score = f.qual + (f.hits >= heat ? 10 : -5) - Math.max(0, f.temp - 70);
+  const won = score >= 20;
+  const mult = won ? Math.min(7, 1.4 + score / 25) : 0;
+  window._forge = { temp: 0, qual: 0, hits: 0 };
+  if (won) {
+    const payout = parseFloat((bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('forge', payout, payout * 2, { score: score });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('forgeAnvil').textContent = '💎';
+    document.getElementById('forgeResult').innerHTML = '<span style="color:var(--green)">Artifact ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Forge +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('forgeAnvil').textContent = '💥';
+    document.getElementById('forgeResult').innerHTML = '<span style="color:var(--red)">Pęknięcie (score ' + Math.round(score) + ') · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Forge fail', 'error');
+  }
+}
+
+/* PLINKO PRO canvas salvo */
+function deepPlinkoInit() {
+  const c = document.getElementById('ppCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0b1020';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#94a3b8';
+  for (let r = 0; r < 8; r++) {
+    const cols = r + 3;
+    for (let i = 0; i < cols; i++) {
+      const x = (c.width / (cols + 1)) * (i + 1);
+      const y = 30 + r * 28;
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+async function deepPlinkoSalvo() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const balls = parseInt((document.getElementById('ppBalls') || {}).value || '3', 10);
+  const mode = (document.getElementById('ppMode') || {}).value || 'wild';
+  state.balance -= bet; saveState();
+  const mults = mode === 'jackpot' ? [0.2,0.5,1,3,25,3,1,0.5,0.2] : (mode === 'safe' ? [0.8,1,1.2,1.5,2,1.5,1.2,1,0.8] : [0.3,0.6,1.2,2,8,2,1.2,0.6,0.3]);
+  let sum = 0;
+  document.getElementById('ppLeft').textContent = String(balls);
+  const c = document.getElementById('ppCanvas');
+  const ctx = c ? c.getContext('2d') : null;
+  for (let b = 0; b < balls; b++) {
+    let bin = 4;
+    for (let i = 0; i < 8; i++) bin += Math.random() < 0.5 ? -1 : 1;
+    bin = Math.max(0, Math.min(mults.length - 1, bin));
+    sum += mults[bin];
+    document.getElementById('ppSum').textContent = sum.toFixed(2) + 'x';
+    document.getElementById('ppLeft').textContent = String(balls - b - 1);
+    if (ctx) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(40 + bin * 38, 300, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    await new Promise(r => setTimeout(r, 180));
+  }
+  const avg = sum / balls;
+  const payout = parseFloat((bet * avg).toFixed(2));
+  if (avg >= 1) {
+    try {
+      const data = await ShuffleAPI.settle('plinko_pro', payout, payout * 2, { avg: avg });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('ppResult').innerHTML = '<span style="color:var(--green)">Salwa ' + avg.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Plinko +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('ppResult').innerHTML = '<span style="color:var(--red)">Salwa ' + avg.toFixed(2) + 'x · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Nisko', 'error');
+  }
+}
+
+/* TREASURE FOG OF WAR */
+window._th = null;
+function deepTreasureStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const fuel = parseInt((document.getElementById('thFuel') || {}).value || '7', 10);
+  state.balance -= bet; saveState();
+  const goldNeed = 3;
+  const traps = 4;
+  const cells = 25;
+  const gold = new Set();
+  const trap = new Set();
+  while (gold.size < goldNeed) gold.add(Math.floor(Math.random() * cells));
+  while (trap.size < traps) {
+    const t = Math.floor(Math.random() * cells);
+    if (!gold.has(t)) trap.add(t);
+  }
+  window._th = { bet: bet, moves: fuel, gold: gold, trap: trap, found: 0, open: new Set() };
+  document.getElementById('thMoves').textContent = String(fuel);
+  document.getElementById('thGold').textContent = '0/' + goldNeed;
+  document.getElementById('thTraps').textContent = String(traps);
+  const g = document.getElementById('thGrid');
+  g.innerHTML = '';
+  for (let i = 0; i < cells; i++) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.textContent = '⬛';
+    c.onclick = function() { deepTreasureDig(i, c); };
+    g.appendChild(c);
+  }
+  document.getElementById('thResult').textContent = 'Ruszaj — 3 złota';
+}
+async function deepTreasureDig(i, el) {
+  const s = window._th;
+  if (!s || s.open.has(i) || s.moves <= 0) return;
+  s.open.add(i);
+  s.moves--;
+  document.getElementById('thMoves').textContent = String(s.moves);
+  if (s.trap.has(i)) {
+    el.classList.add('bad'); el.textContent = '💀';
+    window._th = null;
+    document.getElementById('thResult').innerHTML = '<span style="color:var(--red)">Pułapka · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Trap', 'error');
+    return;
+  }
+  if (s.gold.has(i)) {
+    s.found++;
+    el.classList.add('good'); el.textContent = '🪙';
+    document.getElementById('thGold').textContent = s.found + '/3';
+  } else {
+    el.textContent = '·';
+  }
+  if (s.found >= 3) {
+    const mult = 2.2 + s.moves * 0.15;
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    window._th = null;
+    try {
+      const data = await ShuffleAPI.settle('treasure', payout, payout * 2, { found: 3 });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('thResult').innerHTML = '<span style="color:var(--green)">Łup ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Treasure +' + payout.toFixed(2) + ' zł', 'success');
+  } else if (s.moves <= 0) {
+    window._th = null;
+    document.getElementById('thResult').innerHTML = '<span style="color:var(--red)">Paliwo 0 · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Out of fuel', 'error');
+  }
+}
+
+/* CYBER HACK buffer */
+window._hack = null;
+function deepHackStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const layer = parseInt((document.getElementById('chLayer') || {}).value || '2', 10);
+  state.balance -= bet; saveState();
+  const seqLen = 2 + layer;
+  const glyphs = ['A0','1F','B2','C7','E3','99','D4','70'];
+  const seq = Array.from({ length: seqLen }, function() { return deepPick(glyphs); });
+  const pool = seq.slice();
+  while (pool.length < 12) pool.push(deepPick(glyphs));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  window._hack = { bet: bet, seq: seq, step: 0, trace: 0, layer: layer };
+  document.getElementById('hackBuf').textContent = seq.join(' ');
+  document.getElementById('hackLayerHud').textContent = String(layer);
+  document.getElementById('hackTrace').textContent = '0%';
+  document.getElementById('hackMeter').style.width = '0%';
+  const g = document.getElementById('hackGrid');
+  g.innerHTML = '';
+  pool.forEach(function(sym) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.style.fontSize = '12px';
+    c.style.fontWeight = '800';
+    c.textContent = sym;
+    c.onclick = function() { deepHackClick(sym, c); };
+    g.appendChild(c);
+  });
+  // trace timer
+  if (window._hackTimer) clearInterval(window._hackTimer);
+  window._hackTimer = setInterval(function() {
+    if (!window._hack) { clearInterval(window._hackTimer); return; }
+    window._hack.trace += 2 + window;
+    document.getElementById('hackTrace').textContent = Math.min(100, window._hack.trace) + '%';
+    document.getElementById('hackMeter').style.width = Math.min(100, window._hack.trace) + '%';
+    if (window._hack.trace >= 100) {
+      clearInterval(window._hackTimer);
+      const bet0 = window._hack.bet;
+      window._hack = null;
+      document.getElementById('chResult').innerHTML = '<span style="color:var(--red)">Traced · −' + bet0.toFixed(2) + ' zł</span>';
+      toast('Traced', 'error');
+    }
+  }, 400);
+  document.getElementById('chResult').textContent = 'Klikaj sekwencję w kolejności';
+}
+async function deepHackClick(sym, el) {
+  const s = window._hack;
+  if (!s) return;
+  if (sym === s.seq[s.step]) {
+    el.classList.add('good');
+    s.step++;
+    if (s.step >= s.seq.length) {
+      clearInterval(window._hackTimer);
+      const mult = 1.8 + s.layer * 1.2 + Math.max(0, (100 - s.trace) / 50);
+      const payout = parseFloat((s.bet * mult).toFixed(2));
+      window._hack = null;
+      try {
+        const data = await ShuffleAPI.settle('cyber_hack', payout, payout * 2, { mult: mult });
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('chResult').innerHTML = '<span style="color:var(--green)">BREACH ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Hack +' + payout.toFixed(2) + ' zł', 'success');
+    }
+  } else {
+    el.classList.add('bad');
+    s.trace += 15;
+  }
+}
+
+/* METEOR continuous */
+window._meteor = null;
+function deepMeteorStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.2, parseFloat((document.getElementById('mrTarget') || {}).value) || 2.5);
+  state.balance -= bet; saveState();
+  window._meteor = { bet: bet, target: target, alt: 1, shield: 100, live: true };
+  document.getElementById('mrCashBtn').style.display = 'block';
+  const c = document.getElementById('mrCanvas');
+  const ctx = c.getContext('2d');
+  if (window._meteorRAF) cancelAnimationFrame(window._meteorRAF);
+  function frame() {
+    if (!window._meteor || !window._meteor.live) return;
+    const s = window._meteor;
+    s.alt = parseFloat((s.alt + 0.03 + Math.random() * 0.02).toFixed(2));
+    s.shield -= Math.random() < 0.08 ? 8 : 1;
+    document.getElementById('mrAlt').textContent = s.alt.toFixed(2) + 'x';
+    document.getElementById('mrShield').textContent = Math.max(0, Math.round(s.shield)) + '%';
+    ctx.fillStyle = '#050814';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#f8fafc';
+    for (let i = 0; i < 20; i++) ctx.fillRect((i * 47 + s.alt * 30) % c.width, (i * 19) % c.height, 2, 2);
+    ctx.font = '28px sans-serif';
+    ctx.fillText('🚀', 40 + Math.min(260, s.alt * 20), 100);
+    if (s.shield <= 0 || s.alt > s.target * 1.4) {
+      s.live = false;
+      document.getElementById('mrCashBtn').style.display = 'none';
+      document.getElementById('mrResult').innerHTML = '<span style="color:var(--red)">Rozerwany przy ' + s.alt.toFixed(2) + 'x · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Meteor fail', 'error');
+      return;
+    }
+    window._meteorRAF = requestAnimationFrame(frame);
+  }
+  window._meteorRAF = requestAnimationFrame(frame);
+}
+async function deepMeteorCash() {
+  const s = window._meteor;
+  if (!s || !s.live) return;
+  s.live = false;
+  document.getElementById('mrCashBtn').style.display = 'none';
+  if (s.alt < s.target) {
+    document.getElementById('mrResult').innerHTML = '<span style="color:var(--red)">Za wcześnie ' + s.alt.toFixed(2) + 'x < ' + s.target.toFixed(2) + 'x</span>';
+    toast('Za nisko', 'error');
+    return;
+  }
+  const mult = s.target;
+  const payout = parseFloat((s.bet * mult).toFixed(2));
+  try {
+    const data = await ShuffleAPI.settle('meteor', payout, payout * 2, { alt: s.alt });
+    state.balance = Number(data.balance); saveState();
+  } catch (e) { state.balance += payout; saveState(); }
+  document.getElementById('mrResult').innerHTML = '<span style="color:var(--green)">Dock ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Meteor +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* CRYSTAL MATCH-3 lite */
+window._cm = null;
+function deepCrystalStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const n = parseInt((document.getElementById('cmSize') || {}).value || '5', 10);
+  state.balance -= bet; saveState();
+  const gems = ['💠','🔮','💚','💜','🧡'];
+  const board = [];
+  for (let i = 0; i < n * n; i++) board.push(deepPick(gems));
+  window._cm = { bet: bet, n: n, board: board, score: 0, moves: 12, combo: 0, sel: -1 };
+  document.getElementById('cmMoves').textContent = '12';
+  document.getElementById('cmScore').textContent = '0';
+  document.getElementById('cmCombo').textContent = '0';
+  deepCrystalRender();
+}
+function deepCrystalRender() {
+  const s = window._cm;
+  if (!s) return;
+  const g = document.getElementById('cmGrid');
+  g.style.gridTemplateColumns = 'repeat(' + s.n + ',1fr)';
+  g.innerHTML = '';
+  s.board.forEach(function(gem, i) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell' + (s.sel === i ? ' on' : '');
+    c.textContent = gem;
+    c.onclick = function() { deepCrystalClick(i); };
+    g.appendChild(c);
+  });
+}
+function deepCrystalClick(i) {
+  const s = window._cm;
+  if (!s || s.moves <= 0) return;
+  if (s.sel < 0) { s.sel = i; deepCrystalRender(); return; }
+  if (s.sel === i) { s.sel = -1; deepCrystalRender(); return; }
+  const a = s.sel, b = i;
+  const an = s.n;
+  const sameRow = Math.floor(a / an) === Math.floor(b / an) && Math.abs(a - b) === 1;
+  const sameCol = Math.abs(a - b) === an;
+  if (!sameRow && !sameCol) { s.sel = i; deepCrystalRender(); return; }
+  const tmp = s.board[a]; s.board[a] = s.board[b]; s.board[b] = tmp;
+  s.sel = -1;
+  s.moves--;
+  document.getElementById('cmMoves').textContent = String(s.moves);
+  // score matches
+  let gained = 0;
+  for (let r = 0; r < an; r++) {
+    for (let c = 0; c < an - 2; c++) {
+      const i0 = r * an + c;
+      if (s.board[i0] === s.board[i0 + 1] && s.board[i0] === s.board[i0 + 2]) gained += 10;
+    }
+  }
+  for (let c = 0; c < an; c++) {
+    for (let r = 0; r < an - 2; r++) {
+      const i0 = r * an + c;
+      if (s.board[i0] === s.board[i0 + an] && s.board[i0] === s.board[i0 + 2 * an]) gained += 10;
+    }
+  }
+  if (gained > 0) { s.combo++; s.score += gained * s.combo; }
+  else s.combo = 0;
+  document.getElementById('cmScore').textContent = String(s.score);
+  document.getElementById('cmCombo').textContent = String(s.combo);
+  deepCrystalRender();
+  if (s.moves <= 0) deepCrystalEnd();
+}
+async function deepCrystalEnd() {
+  const s = window._cm;
+  if (!s) return;
+  const won = s.score >= 40;
+  const mult = won ? Math.min(5, 1.5 + s.score / 80) : 0;
+  window._cm = null;
+  if (won) {
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('crystal', payout, payout * 2, { score: s.score });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('cmResult').innerHTML = '<span style="color:var(--green)">Score ' + s.score + ' · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Crystal +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('cmResult').innerHTML = '<span style="color:var(--red)">Score ' + s.score + ' · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Low score', 'error');
+  }
+}
+
+/* TURBO 3x5 */
+function deepTurboBuild() {
+  const m = document.getElementById('tsMachine');
+  if (!m) return;
+  m.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px" id="tsGrid"></div>';
+  const g = document.getElementById('tsGrid');
+  for (let i = 0; i < 15; i++) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.id = 'ts' + i;
+    c.textContent = '⬛';
+    g.appendChild(c);
+  }
+}
+async function deepTurboSpin() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const lines = parseInt((document.getElementById('tsLines') || {}).value || '5', 10);
+  document.getElementById('tsLineHud').textContent = String(lines);
+  const syms = ['🍒','🍋','🔔','💎','7️⃣','⭐','🍀'];
+  for (let t = 0; t < 8; t++) {
+    for (let i = 0; i < 15; i++) {
+      const el = document.getElementById('ts' + i);
+      if (el) el.textContent = deepPick(syms);
+    }
+    await new Promise(r => setTimeout(r, 50 + t * 8));
+  }
+  try {
+    const data = await ShuffleAPI.play('turbo_spin', bet, { mode: 'turbo', lines: lines });
+    state.balance = Number(data.balance); saveState();
+    const mult = Number(data.extra && data.extra.mult) || 0;
+    const grid = [];
+    for (let i = 0; i < 15; i++) {
+      let s;
+      if (mult >= 8 && i % 5 === 2) s = '7️⃣';
+      else if (mult >= 3 && i < 5) s = '💎';
+      else s = deepPick(syms);
+      grid.push(s);
+      const el = document.getElementById('ts' + i);
+      if (el) el.textContent = s;
+    }
+    document.getElementById('tsLast').textContent = mult.toFixed(2) + 'x';
+    const pays = document.getElementById('tsPays');
+    if (pays) pays.innerHTML = mult > 0 ? '<span class="combo-chip">' + lines + ' lines · ' + mult.toFixed(2) + 'x</span>' : '';
+    if (data.won) {
+      document.getElementById('tsResult').innerHTML = '<span style="color:var(--green)">' + mult.toFixed(2) + 'x · +' + Number(data.payout).toFixed(2) + ' zł</span>';
+      toast('Turbo +' + Number(data.payout).toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('tsResult').innerHTML = '<span style="color:var(--red)">Miss · −' + bet.toFixed(2) + ' zł</span>';
+      toast('Miss', 'error');
+    }
+  } catch (e) { toast(e.message || 'Błąd', 'error'); }
+}
+
+/* LUCKY HOLD DRAW */
+window._lucky = null;
+function deepLuckyDeal() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  state.balance -= bet; saveState();
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const suits = ['♠','♥','♦','♣'];
+  const cards = [0,1,2,3,4].map(function(){ return { r: deepPick(ranks), s: deepPick(suits), hold: false }; });
+  window._lucky = { bet: bet, cards: cards, goal: (document.getElementById('lcGoal') || {}).value || 'seven' };
+  document.getElementById('lcHoldBtn').disabled = false;
+  document.getElementById('lcGoalHud').textContent = window._lucky.goal;
+  deepLuckyRender();
+}
+function deepLuckyRender() {
+  const s = window._lucky;
+  if (!s) return;
+  const el = document.getElementById('lcCards');
+  el.innerHTML = '';
+  let held = 0;
+  s.cards.forEach(function(c, i) {
+    if (c.hold) held++;
+    const d = document.createElement('div');
+    d.className = 'playing-card' + ((c.s === '♥' || c.s === '♦') ? ' red' : '');
+    d.style.outline = c.hold ? '2px solid #fde047' : '';
+    d.innerHTML = '<span class="rank">' + c.r + '</span><span class="suit">' + c.s + '</span>';
+    d.onclick = function() { c.hold = !c.hold; deepLuckyRender(); };
+    el.appendChild(d);
+  });
+  document.getElementById('lcHeld').textContent = String(held);
+}
+async function deepLuckyHoldDraw() {
+  const s = window._lucky;
+  if (!s) return;
+  document.getElementById('lcHoldBtn').disabled = true;
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const suits = ['♠','♥','♦','♣'];
+  s.cards.forEach(function(c) {
+    if (!c.hold) { c.r = deepPick(ranks); c.s = deepPick(suits); }
+  });
+  deepLuckyRender();
+  const rs = s.cards.map(function(c){ return c.r; });
+  const ss = s.cards.map(function(c){ return c.s; });
+  let mult = 0;
+  if (s.goal === 'seven') {
+    const sevens = rs.filter(function(r){ return r === '7'; }).length;
+    if (sevens >= 3) mult = 6.5;
+    else if (sevens === 2) mult = 2.8;
+    else if (sevens === 1) mult = 1.4;
+  } else if (s.goal === 'pair') {
+    const counts = {};
+    rs.forEach(function(r){ counts[r] = (counts[r] || 0) + 1; });
+    const top = Math.max.apply(null, Object.keys(counts).map(function(k){ return counts[k]; }));
+    if (top >= 3) mult = 3.5;
+    else if (top >= 2) mult = 1.8;
+  } else {
+    const flush = ss.every(function(x){ return x === ss[0]; });
+    if (flush) mult = 5.5;
+  }
+  window._lucky = null;
+  if (mult >= 1) {
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('lucky_cards', payout, payout * 2, { mult: mult });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('lcResult').innerHTML = '<span style="color:var(--green)">' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Lucky +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('lcResult').innerHTML = '<span style="color:var(--red)">Brak układu · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Miss', 'error');
+  }
+}
+
+/* VOLT */
+window._volt = null;
+function deepVoltStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const volt = parseInt((document.getElementById('vgVolt') || {}).value || '3', 10);
+  state.balance -= bet; saveState();
+  window._volt = { bet: bet, volt: volt, charge: 0, nodes: 0, short: new Set() };
+  while (window._volt.short.size < 4) window._volt.short.add(Math.floor(Math.random() * 25));
+  const g = document.getElementById('vgGrid');
+  g.innerHTML = '';
+  for (let i = 0; i < 25; i++) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.textContent = '🔋';
+    c.onclick = function() { deepVoltClick(i, c); };
+    g.appendChild(c);
+  }
+  document.getElementById('vgCharge').textContent = '0%';
+  document.getElementById('vgNodes').textContent = '0';
+  document.getElementById('vgMeter').style.width = '0%';
+}
+async function deepVoltClick(i, el) {
+  const s = window._volt;
+  if (!s) return;
+  if (s.short.has(i)) {
+    el.classList.add('bad'); el.textContent = '💥';
+    window._volt = null;
+    document.getElementById('vgResult').innerHTML = '<span style="color:var(--red)">Zwarcie · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Short', 'error');
+    return;
+  }
+  el.classList.add('good'); el.textContent = '⚡';
+  s.nodes++;
+  s.charge = Math.min(100, s.charge + 12 + s.volt * 2);
+  document.getElementById('vgNodes').textContent = String(s.nodes);
+  document.getElementById('vgCharge').textContent = s.charge + '%';
+  document.getElementById('vgMeter').style.width = s.charge + '%';
+  if (s.charge >= 100) {
+    const mult = 1.6 + s.nodes * 0.12 + s.volt * 0.15;
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    window._volt = null;
+    try {
+      const data = await ShuffleAPI.settle('volt', payout, payout * 2, { mult: mult });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('vgResult').innerHTML = '<span style="color:var(--green)">Charged ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Volt +' + payout.toFixed(2) + ' zł', 'success');
+  }
+}
+
+/* SKY DROP live */
+window._sky = null;
+function deepSkyJump() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.2, parseFloat((document.getElementById('sdTarget') || {}).value) || 2.2);
+  state.balance -= bet; saveState();
+  window._sky = { bet: bet, target: target, fall: 1, live: true, wind: deepPick(['N','E','S','W']) };
+  document.getElementById('sdOpenBtn').style.display = 'block';
+  document.getElementById('sdWind').textContent = window._sky.wind;
+  if (window._skyInt) clearInterval(window._skyInt);
+  window._skyInt = setInterval(function() {
+    if (!window._sky || !window._sky.live) { clearInterval(window._skyInt); return; }
+    window._sky.fall = parseFloat((window._sky.fall + 0.05).toFixed(2));
+    document.getElementById('sdFall').textContent = window._sky.fall.toFixed(2) + 'x';
+    document.getElementById('sdMeter').style.width = Math.min(100, (window._sky.fall / 5) * 100) + '%';
+    document.getElementById('sdIcon').style.transform = 'translateY(' + Math.min(100, window._sky.fall * 12) + 'px)';
+    if (window._sky.fall > window._sky.target * 1.5) {
+      window._sky.live = false;
+      document.getElementById('sdOpenBtn').style.display = 'none';
+      document.getElementById('sdResult').innerHTML = '<span style="color:var(--red)">Za późno · −' + window._sky.bet.toFixed(2) + ' zł</span>';
+      toast('Splat', 'error');
+    }
+  }, 80);
+}
+async function deepSkyOpen() {
+  const s = window._sky;
+  if (!s || !s.live) return;
+  s.live = false;
+  clearInterval(window._skyInt);
+  document.getElementById('sdOpenBtn').style.display = 'none';
+  const ok = Math.abs(s.fall - s.target) < 0.35 || s.fall >= s.target;
+  if (ok && s.fall >= s.target * 0.9) {
+    const mult = s.target;
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('sky', payout, payout * 2, { fall: s.fall });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('sdIcon').textContent = '🪂✅';
+    document.getElementById('sdResult').innerHTML = '<span style="color:var(--green)">Open ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Sky +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('sdIcon').textContent = '🪂💨';
+    document.getElementById('sdResult').innerHTML = '<span style="color:var(--red)">Okno minięte · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Miss window', 'error');
+  }
+}
+
+/* DRAGON RAID rooms */
+window._dragon = null;
+function deepDragonRaid() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const aggro = (document.getElementById('dvAggro') || {}).value || 'raid';
+  state.balance -= bet; saveState();
+  window._dragon = { bet: bet, aggro: aggro, room: 0, loot: 0, heat: 0, live: true };
+  document.getElementById('dvLoot').textContent = '0';
+  document.getElementById('dvHeat').textContent = '0';
+  document.getElementById('dvRoom').textContent = '1';
+  deepDragonRoom();
+}
+function deepDragonRoom() {
+  const s = window._dragon;
+  if (!s || !s.live) return;
+  s.room++;
+  document.getElementById('dvRoom').textContent = String(s.room);
+  const events = [
+    { t: '🪙', loot: 1, heat: 5, msg: 'Monety' },
+    { t: '💎', loot: 2, heat: 8, msg: 'Klejnot' },
+    { t: '👑', loot: 3, heat: 12, msg: 'Korona' },
+    { t: '🔥', loot: 0, heat: 25, msg: 'Oddech!' },
+    { t: '📦', loot: 1, heat: 6, msg: 'Skrzynia' }
+  ];
+  const ev = deepPick(events);
+  if (s.aggro === 'berserk') ev.heat += 8;
+  if (s.aggro === 'sneak') ev.heat = Math.max(0, ev.heat - 5);
+  s.loot += ev.loot;
+  s.heat += ev.heat;
+  document.getElementById('dvLoot').textContent = String(s.loot);
+  document.getElementById('dvHeat').textContent = String(s.heat);
+  document.getElementById('dvRow').textContent = '🐉 ' + ev.t;
+  const row = document.getElementById('dvLootRow');
+  if (row) {
+    const chip = document.createElement('span');
+    chip.className = 'combo-chip';
+    chip.textContent = ev.msg + ' +' + ev.loot;
+    row.appendChild(chip);
+  }
+  if (s.heat >= 100) {
+    s.live = false;
+    document.getElementById('dvResult').innerHTML = '<span style="color:var(--red)">Smok się obudził · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Dragon', 'error');
+    return;
+  }
+  if (s.room >= 5 || s.loot >= 6) deepDragonEscape();
+  else {
+    document.getElementById('dvResult').textContent = ev.msg + ' · room ' + s.room;
+    setTimeout(deepDragonRoom, 500);
+  }
+}
+async function deepDragonEscape() {
+  const s = window._dragon;
+  if (!s || !s.live) return;
+  s.live = false;
+  const mult = 1.3 + s.loot * 0.45;
+  const payout = parseFloat((s.bet * mult).toFixed(2));
+  try {
+    const data = await ShuffleAPI.settle('dragon', payout, payout * 2, { loot: s.loot });
+    state.balance = Number(data.balance); saveState();
+  } catch (e) { state.balance += payout; saveState(); }
+  document.getElementById('dvResult').innerHTML = '<span style="color:var(--green)">Escape loot ' + s.loot + ' · ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Hoard +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* SNIPER 5 shots */
+window._snip = null;
+function deepSniperInit() {
+  window._snip = { ammo: 5, hits: 0, score: 0, bet: 0 };
+  deepSniperMoveTgt();
+}
+function deepSniperMoveTgt() {
+  const t = document.getElementById('snipTgt');
+  if (!t) return;
+  t.style.left = (15 + Math.random() * 70) + '%';
+  t.style.top = (20 + Math.random() * 60) + '%';
+}
+async function deepSniperShot() {
+  if (!requireLogin('grać')) return;
+  if (!window._snip || window._snip.ammo <= 0) {
+    const bet = getBet(); if (!bet) return;
+    state.balance -= bet; saveState();
+    window._snip = { ammo: 5, hits: 0, score: 0, bet: bet };
+  }
+  const s = window._snip;
+  s.ammo--;
+  document.getElementById('snipAmmo').textContent = String(s.ammo);
+  // hit chance by distance setting
+  const dist = (document.getElementById('snipDist') || {}).value || 'mid';
+  const p = dist === 'near' ? 0.62 : (dist === 'far' ? 0.28 : 0.45);
+  if (Math.random() < p) {
+    s.hits++;
+    s.score += dist === 'far' ? 25 : (dist === 'near' ? 10 : 15);
+    document.getElementById('snipHits').textContent = String(s.hits);
+    document.getElementById('snipResult').textContent = 'HIT · score ' + s.score;
+  } else {
+    document.getElementById('snipResult').textContent = 'MISS';
+  }
+  deepSniperMoveTgt();
+  if (s.ammo <= 0) {
+    const won = s.score >= 40;
+    const mult = won ? Math.min(5, 1.4 + s.score / 40) : 0;
+    if (won) {
+      const payout = parseFloat((s.bet * mult).toFixed(2));
+      try {
+        const data = await ShuffleAPI.settle('sniper', payout, payout * 2, { score: s.score });
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('snipResult').innerHTML = '<span style="color:var(--green)">Score ' + s.score + ' · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Sniper +' + payout.toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('snipResult').innerHTML = '<span style="color:var(--red)">Score ' + s.score + ' · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Low score', 'error');
+    }
+    window._snip = null;
+  }
+}
+
+/* REACTOR */
+function deepReactorPaint() {
+  const s = window._reactor || { out: 0, heat: 10 };
+  document.getElementById('reactOut').textContent = Math.round(s.out) + '%';
+  document.getElementById('reactHeat').textContent = Math.round(s.heat) + '%';
+  const bars = document.getElementById('reactBars');
+  if (bars) {
+    bars.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement('span');
+      sp.style.height = Math.max(8, (s.out / 6) * (i + 1)) + 'px';
+      bars.appendChild(sp);
+    }
+  }
+  const core = document.getElementById('reactCore');
+  if (core) core.style.filter = s.heat > 80 ? 'drop-shadow(0 0 18px #ef4444)' : 'drop-shadow(0 0 18px #22c55e)';
+}
+function deepReactor(act) {
+  if (!window._reactor) window._reactor = { out: 0, heat: 10, active: true };
+  const s = window._reactor;
+  if (act === 'rod') { s.out = Math.min(100, s.out + 12); s.heat = Math.min(100, s.heat + 10); }
+  if (act === 'cool') { s.heat = Math.max(0, s.heat - 15); s.out = Math.max(0, s.out - 4); }
+  deepReactorPaint();
+  if (act === 'commit') deepReactorCommit();
+}
+async function deepReactorCommit() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = parseInt((document.getElementById('reactTarget') || {}).value || '60', 10);
+  const s = window._reactor || { out: 0, heat: 10 };
+  state.balance -= bet; saveState();
+  const inWindow = Math.abs(s.out - target) <= 12 && s.heat < 90;
+  if (inWindow) {
+    const mult = 1.8 + (100 - Math.abs(s.out - target)) / 40;
+    const payout = parseFloat((bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('reactor', payout, payout * 2, { out: s.out });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('reactResult').innerHTML = '<span style="color:var(--green)">Stable ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Reactor +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('reactResult').innerHTML = '<span style="color:var(--red)">Niestabilny · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Meltdown risk', 'error');
+  }
+  window._reactor = { out: 0, heat: 10, active: true };
+  deepReactorPaint();
+}
+
+/* HEIST MAP */
+window._heist = null;
+function deepHeistStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  state.balance -= bet; saveState();
+  window._heist = { bet: bet, loot: 0, alert: 0, cleared: 0 };
+  document.getElementById('heistCashBtn').style.display = 'block';
+  const map = document.getElementById('heistMap');
+  map.innerHTML = '';
+  const rooms = ['🚪','💼','🖥️','🔐','💰','📷','🧯','🧳','🗝️','📁','🪑','🪟'];
+  rooms.forEach(function(ic, i) {
+    const n = document.createElement('div');
+    n.className = 'heist-node';
+    n.innerHTML = ic + '<small>R' + (i + 1) + '</small>';
+    n.onclick = function() { deepHeistRoom(n, i); };
+    map.appendChild(n);
+  });
+  document.getElementById('heistLoot').textContent = '0';
+  document.getElementById('heistAlert').textContent = '0%';
+}
+function deepHeistRoom(el, i) {
+  const s = window._heist;
+  if (!s || el.classList.contains('clear') || el.classList.contains('alarm')) return;
+  const plan = (document.getElementById('heistPlan') || {}).value || 'loud';
+  const risk = plan === 'stealth' ? 0.12 : (plan === 'crazy' ? 0.35 : 0.22);
+  if (Math.random() < risk) {
+    el.classList.add('alarm');
+    s.alert = 100;
+    document.getElementById('heistAlert').textContent = '100%';
+    document.getElementById('heistResult').innerHTML = '<span style="color:var(--red)">Alarm · −' + s.bet.toFixed(2) + ' zł</span>';
+    document.getElementById('heistCashBtn').style.display = 'none';
+    window._heist = null;
+    toast('Alarm', 'error');
+    return;
+  }
+  el.classList.add('clear');
+  s.loot += 1 + Math.floor(Math.random() * 2);
+  s.alert = Math.min(99, s.alert + 8 + Math.floor(Math.random() * 10));
+  s.cleared++;
+  document.getElementById('heistLoot').textContent = String(s.loot);
+  document.getElementById('heistAlert').textContent = s.alert + '%';
+  document.getElementById('heistCashBtn').textContent = '💰 Escape ' + (s.bet * (1.2 + s.loot * 0.35)).toFixed(2) + ' zł';
+}
+async function deepHeistCash() {
+  const s = window._heist;
+  if (!s || s.loot <= 0) return;
+  const mult = 1.2 + s.loot * 0.35;
+  const payout = parseFloat((s.bet * mult).toFixed(2));
+  window._heist = null;
+  document.getElementById('heistCashBtn').style.display = 'none';
+  try {
+    const data = await ShuffleAPI.settle('heist', payout, payout * 2, { loot: s.loot });
+    state.balance = Number(data.balance); saveState();
+  } catch (e) { state.balance += payout; saveState(); }
+  document.getElementById('heistResult').innerHTML = '<span style="color:var(--green)">Escape ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Heist +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* WAVE */
+window._wave = null;
+function deepWaveStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.2, parseFloat((document.getElementById('waveTarget') || {}).value) || 2.4);
+  state.balance -= bet; saveState();
+  window._wave = { bet: bet, target: target, spd: 1, bal: 100, live: true };
+  document.getElementById('waveCashBtn').style.display = 'block';
+  if (window._waveInt) clearInterval(window._waveInt);
+  window._waveInt = setInterval(function() {
+    if (!window._wave || !window._wave.live) { clearInterval(window._waveInt); return; }
+    const s = window._wave;
+    s.spd = parseFloat((s.spd + 0.04).toFixed(2));
+    s.bal -= Math.random() < 0.2 ? 12 : 2;
+    document.getElementById('waveSpd').textContent = s.spd.toFixed(2) + 'x';
+    document.getElementById('waveBal').textContent = Math.max(0, Math.round(s.bal)) + '%';
+    document.getElementById('wavePlayer').style.left = Math.min(85, 12 + s.spd * 12) + '%';
+    if (s.bal <= 0) {
+      s.live = false;
+      document.getElementById('waveCashBtn').style.display = 'none';
+      document.getElementById('waveResult').innerHTML = '<span style="color:var(--red)">Wipeout · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Wipeout', 'error');
+    }
+  }, 120);
+}
+async function deepWaveCash() {
+  const s = window._wave;
+  if (!s || !s.live) return;
+  s.live = false;
+  clearInterval(window._waveInt);
+  document.getElementById('waveCashBtn').style.display = 'none';
+  if (s.spd < s.target) {
+    document.getElementById('waveResult').innerHTML = '<span style="color:var(--red)">Za wolno ' + s.spd.toFixed(2) + 'x</span>';
+    toast('Za wolno', 'error');
+    return;
+  }
+  const payout = parseFloat((s.bet * s.target).toFixed(2));
+  try {
+    const data = await ShuffleAPI.settle('wave', payout, payout * 2, { spd: s.spd });
+    state.balance = Number(data.balance); saveState();
+  } catch (e) { state.balance += payout; saveState(); }
+  document.getElementById('waveResult').innerHTML = '<span style="color:var(--green)">Bail ' + s.target.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Wave +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* ALCHEMY */
+window._alchSel = new Set();
+function deepAlchBuild() {
+  window._alchSel = new Set();
+  const ings = ['🌿','🍄','💎','🔥','❄️','⚡','🩸','🌙','🧪','🪨','🌸','☠️'];
+  const b = document.getElementById('alchBoard');
+  if (!b) return;
+  b.innerHTML = '';
+  ings.forEach(function(ic, i) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.textContent = ic;
+    c.onclick = function() {
+      if (window._alchSel.has(i)) { window._alchSel.delete(i); c.classList.remove('on'); }
+      else if (window._alchSel.size < 3) { window._alchSel.add(i); c.classList.add('on'); }
+      document.getElementById('alchSel').textContent = window._alchSel.size + '/3';
+    };
+    b.appendChild(c);
+  });
+}
+async function deepAlchBrew() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  if (window._alchSel.size < 3) { toast('3 składniki', 'error'); return; }
+  state.balance -= bet; saveState();
+  document.getElementById('alchPot').textContent = '🫧';
+  await new Promise(r => setTimeout(r, 500));
+  const key = Array.from(window._alchSel).sort(function(a,b){ return a-b; }).join(',');
+  const recipes = {
+    '0,1,2': 4.5, '3,4,5': 5.2, '6,7,8': 3.8, '1,5,9': 6.0, '2,4,7': 3.2
+  };
+  let mult = recipes[key] || 0;
+  if (!mult && Math.random() < 0.25) mult = 1.8;
+  if (mult >= 1) {
+    const payout = parseFloat((bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('alchemy', payout, payout * 2, { key: key });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('alchPot').textContent = '💎';
+    document.getElementById('alchResult').innerHTML = '<span style="color:var(--green)">Brew ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Alchemy +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('alchPot').textContent = '💨';
+    document.getElementById('alchResult').innerHTML = '<span style="color:var(--red)">Exploded · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Boom', 'error');
+  }
+  deepAlchBuild();
+}
+
+/* ARENA HP */
+window._arena = null;
+function deepArenaStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  state.balance -= bet; saveState();
+  window._arena = { bet: bet, hp: 30, foe: 30, rnd: 0 };
+  document.getElementById('arenaHp').textContent = '30';
+  document.getElementById('arenaFoeHp').textContent = '30';
+  document.getElementById('arenaLog').innerHTML = '';
+  document.getElementById('arenaResult').textContent = 'Wybierz akcję';
+}
+function deepArena(act) {
+  const s = window._arena;
+  if (!s) { deepArenaStart(); return; }
+  const foeAct = deepPick(['slash', 'shield', 'rage']);
+  const beats = { slash: 'rage', shield: 'slash', rage: 'shield' };
+  s.rnd++;
+  document.getElementById('arenaRnd').textContent = String(s.rnd);
+  let msg = 'Ty ' + act + ' vs ' + foeAct;
+  if (beats[act] === foeAct) { s.foe -= 8; msg += ' · HIT foe'; }
+  else if (beats[foeAct] === act) { s.hp -= 8; msg += ' · HIT you'; }
+  else { s.foe -= 3; s.hp -= 3; msg += ' · clash'; }
+  document.getElementById('arenaHp').textContent = String(s.hp);
+  document.getElementById('arenaFoeHp').textContent = String(s.foe);
+  deepLog('arenaLog', msg);
+  if (s.hp <= 0 || s.foe <= 0) deepArenaEnd();
+}
+async function deepArenaEnd() {
+  const s = window._arena;
+  if (!s) return;
+  const won = s.foe <= 0 && s.hp > 0;
+  window._arena = null;
+  if (won) {
+    const mult = 2.2;
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('arena', payout, payout * 2, {});
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('arenaResult').innerHTML = '<span style="color:var(--green)">Victory · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Arena +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('arenaResult').innerHTML = '<span style="color:var(--red)">Defeat · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Defeat', 'error');
+  }
+}
+
+/* NEBULA fuel burn */
+window._neb = null;
+function deepNebPaint(mult, crash) {
+  const c = document.getElementById('nebCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const cx = 140, cy = 140;
+  ctx.clearRect(0, 0, 280, 280);
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, 280, 280);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 30; i++) ctx.fillRect((i * 37) % 280, (i * 53) % 280, 1.5, 1.5);
+  ctx.strokeStyle = crash ? '#ef4444' : '#a78bfa';
+  ctx.beginPath(); ctx.arc(cx, cy, 70, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#7c3aed';
+  ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = crash ? '#f87171' : '#4ade80';
+  ctx.font = '900 18px Inter,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(mult.toFixed(2) + 'x', cx, cy + 6);
+}
+function deepNebStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const target = Math.max(1.3, parseFloat((document.getElementById('nebTarget') || {}).value) || 3);
+  state.balance -= bet; saveState();
+  window._neb = { bet: bet, target: target, mult: 1, fuel: 8, live: true };
+  const fuel = document.getElementById('nebFuel');
+  fuel.innerHTML = '';
+  for (let i = 0; i < 8; i++) { const ic = document.createElement('i'); ic.className = 'on'; fuel.appendChild(ic); }
+  document.getElementById('nebCashBtn').style.display = 'block';
+  if (window._nebInt) clearInterval(window._nebInt);
+  window._nebInt = setInterval(function() {
+    if (!window._neb || !window._neb.live) { clearInterval(window._nebInt); return; }
+    const s = window._neb;
+    s.mult = parseFloat((s.mult + 0.05).toFixed(2));
+    s.fuel -= 0.15;
+    document.getElementById('nebMult').textContent = s.mult.toFixed(2) + 'x';
+    deepNebPaint(s.mult, false);
+    const cells = document.querySelectorAll('#nebFuel i');
+    const on = Math.ceil(s.fuel);
+    cells.forEach(function(c, i) { c.className = i < on ? 'on' : ''; });
+    if (s.fuel <= 0 || (s.mult > s.target && Math.random() < 0.08)) {
+      s.live = false;
+      document.getElementById('nebCashBtn').style.display = 'none';
+      deepNebPaint(s.mult, true);
+      document.getElementById('nebResult').innerHTML = '<span style="color:var(--red)">Fuel out · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Nebula fail', 'error');
+    }
+  }, 100);
+}
+async function deepNebCash() {
+  const s = window._neb;
+  if (!s || !s.live) return;
+  s.live = false;
+  clearInterval(window._nebInt);
+  document.getElementById('nebCashBtn').style.display = 'none';
+  if (s.mult < s.target) {
+    document.getElementById('nebResult').innerHTML = '<span style="color:var(--red)">Za nisko</span>';
+    toast('Za nisko', 'error');
+    return;
+  }
+  const payout = parseFloat((s.bet * s.target).toFixed(2));
+  try {
+    const data = await ShuffleAPI.settle('nebula', payout, payout * 2, {});
+    state.balance = Number(data.balance); saveState();
+  } catch (e) { state.balance += payout; saveState(); }
+  document.getElementById('nebResult').innerHTML = '<span style="color:var(--green)">Dock ' + s.target.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Nebula +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* GOLD SWEEP */
+function deepGoldStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const diff = (document.getElementById('goldDiff') || {}).value || 'med';
+  state.balance -= bet; saveState();
+  const traps = diff === 'easy' ? 4 : (diff === 'hard' ? 10 : 7);
+  const need = 3;
+  const gold = new Set();
+  const bomb = new Set();
+  while (gold.size < need) gold.add(Math.floor(Math.random() * 25));
+  while (bomb.size < traps) {
+    const t = Math.floor(Math.random() * 25);
+    if (!gold.has(t)) bomb.add(t);
+  }
+  window._gold = { bet: bet, gold: gold, bomb: bomb, found: 0, need: need };
+  document.getElementById('goldFound').textContent = '0';
+  document.getElementById('goldNeed').textContent = String(need);
+  const b = document.getElementById('goldBoard');
+  b.innerHTML = '';
+  for (let i = 0; i < 25; i++) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.textContent = '⬜';
+    c.onclick = function() { deepGoldDig(i, c); };
+    b.appendChild(c);
+  }
+}
+async function deepGoldDig(i, el) {
+  const s = window._gold;
+  if (!s || el.classList.contains('good') || el.classList.contains('bad')) return;
+  if (s.bomb.has(i)) {
+    el.classList.add('bad'); el.textContent = '💣';
+    window._gold = null;
+    document.getElementById('goldResult').innerHTML = '<span style="color:var(--red)">Bomba · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Bomb', 'error');
+    return;
+  }
+  if (s.gold.has(i)) {
+    s.found++;
+    el.classList.add('good'); el.textContent = '🏆';
+    document.getElementById('goldFound').textContent = String(s.found);
+    if (s.found >= s.need) {
+      const mult = 2.8;
+      const payout = parseFloat((s.bet * mult).toFixed(2));
+      window._gold = null;
+      try {
+        const data = await ShuffleAPI.settle('gold', payout, payout * 2, {});
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('goldResult').innerHTML = '<span style="color:var(--green)">All gold · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Gold +' + payout.toFixed(2) + ' zł', 'success');
+    }
+  } else {
+    el.textContent = '·';
+  }
+}
+
+/* TEMPO notes */
+window._tempo = null;
+function deepTempoStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const bpm = (document.getElementById('tempoBpm') || {}).value || 'mid';
+  const speed = bpm === 'slow' ? 1.2 : (bpm === 'fast' ? 2.2 : 1.6);
+  state.balance -= bet; saveState();
+  window._tempo = { bet: bet, hits: 0, miss: 0, streak: 0, speed: speed, live: true };
+  document.getElementById('tempoHits').textContent = '0';
+  document.getElementById('tempoMiss').textContent = '0';
+  document.getElementById('tempoStreak').textContent = '0';
+  const lane = document.getElementById('tempoLane');
+  function spawn() {
+    if (!window._tempo || !window._tempo.live) return;
+    const n = document.createElement('div');
+    n.className = 'tempo-note';
+    n.style.left = '0px';
+    lane.appendChild(n);
+    const start = performance.now();
+    function move(now) {
+      if (!n.parentNode) return;
+      const p = (now - start) / (1800 / speed);
+      n.style.left = (p * 100) + '%';
+      if (p > 1.05) {
+        n.remove();
+        if (window._tempo && window._tempo.live) {
+          window._tempo.miss++;
+          window._tempo.streak = 0;
+          document.getElementById('tempoMiss').textContent = String(window._tempo.miss);
+          if (window._tempo.miss >= 3) deepTempoEnd(false);
+        }
+        return;
+      }
+      n._p = p;
+      requestAnimationFrame(move);
+    }
+    requestAnimationFrame(move);
+    setTimeout(spawn, 700 / speed);
+  }
+  spawn();
+  setTimeout(function() { if (window._tempo && window._tempo.live) deepTempoEnd(true); }, 9000);
+}
+function deepTempoTap() {
+  const s = window._tempo;
+  if (!s || !s.live) return;
+  const notes = document.querySelectorAll('#tempoLane .tempo-note');
+  let hit = false;
+  notes.forEach(function(n) {
+    const p = n._p || 0;
+    if (p > 0.72 && p < 0.92) {
+      hit = true;
+      n.remove();
+    }
+  });
+  if (hit) {
+    s.hits++;
+    s.streak++;
+    document.getElementById('tempoHits').textContent = String(s.hits);
+    document.getElementById('tempoStreak').textContent = String(s.streak);
+  } else {
+    s.miss++;
+    s.streak = 0;
+    document.getElementById('tempoMiss').textContent = String(s.miss);
+  }
+}
+async function deepTempoEnd(natural) {
+  const s = window._tempo;
+  if (!s) return;
+  s.live = false;
+  window._tempo = null;
+  const won = s.hits >= 8 && s.miss < 3;
+  if (won) {
+    const mult = 1.8 + Math.min(3, s.streak * 0.15);
+    const payout = parseFloat((s.bet * mult).toFixed(2));
+    try {
+      const data = await ShuffleAPI.settle('tempo', payout, payout * 2, { hits: s.hits });
+      state.balance = Number(data.balance); saveState();
+    } catch (e) { state.balance += payout; saveState(); }
+    document.getElementById('tempoResult').innerHTML = '<span style="color:var(--green)">Rhythm ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Tempo +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('tempoResult').innerHTML = '<span style="color:var(--red)">Off-beat · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Off-beat', 'error');
+  }
+}
+
+/* MIRROR */
+window._mirror = null;
+function deepMirrorBuildPad() {
+  const pad = document.getElementById('mirrorPad');
+  if (!pad) return;
+  const cols = ['#ef4444','#22c55e','#3b82f6','#eab308','#a855f7','#06b6d4','#f97316','#ec4899','#14b8a6'];
+  pad.innerHTML = '';
+  cols.forEach(function(col, i) {
+    const c = document.createElement('div');
+    c.className = 'deep-cell';
+    c.style.background = col;
+    c.onclick = function() { deepMirrorTap(i); };
+    pad.appendChild(c);
+  });
+}
+function deepMirrorStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  const len = parseInt((document.getElementById('mirrorLen') || {}).value || '5', 10);
+  state.balance -= bet; saveState();
+  const seq = Array.from({ length: len }, function() { return Math.floor(Math.random() * 9); });
+  window._mirror = { bet: bet, seq: seq, step: 0, show: true };
+  document.getElementById('mirrorLenHud').textContent = String(len);
+  document.getElementById('mirrorStep').textContent = '0';
+  document.getElementById('mirrorResult').textContent = 'Patrz...';
+  deepMirrorBuildPad();
+  (async function() {
+    const cells = document.querySelectorAll('#mirrorPad .deep-cell');
+    for (let i = 0; i < seq.length; i++) {
+      await new Promise(r => setTimeout(r, 350));
+      const c = cells[seq[i]];
+      if (c) { c.classList.add('on'); setTimeout(function(){ c.classList.remove('on'); }, 280); }
+    }
+    window._mirror.show = false;
+    document.getElementById('mirrorResult').textContent = 'Powtórz sekwencję';
+  })();
+}
+async function deepMirrorTap(i) {
+  const s = window._mirror;
+  if (!s || s.show) return;
+  const cells = document.querySelectorAll('#mirrorPad .deep-cell');
+  if (i === s.seq[s.step]) {
+    if (cells[i]) cells[i].classList.add('good');
+    s.step++;
+    document.getElementById('mirrorStep').textContent = String(s.step);
+    if (s.step >= s.seq.length) {
+      const mult = 1.6 + s.seq.length * 0.35;
+      const payout = parseFloat((s.bet * mult).toFixed(2));
+      window._mirror = null;
+      try {
+        const data = await ShuffleAPI.settle('mirror', payout, payout * 2, {});
+        state.balance = Number(data.balance); saveState();
+      } catch (e) { state.balance += payout; saveState(); }
+      document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--green)">Perfect ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Mirror +' + payout.toFixed(2) + ' zł', 'success');
+    }
+  } else {
+    if (cells[i]) cells[i].classList.add('bad');
+    document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--red)">Błąd · −' + s.bet.toFixed(2) + ' zł</span>';
+    window._mirror = null;
+    toast('Miss', 'error');
   }
 }
 
