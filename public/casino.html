@@ -21914,6 +21914,18 @@ function registerAccount(acc) {
   const balance = acc.balance != null ? Number(acc.balance) : (cmdState.balances[key] != null ? Number(cmdState.balances[key]) : 0);
   const idx = knownAccounts.findIndex(x => getUserKey(x.username) === key);
   const entry = { username, role, balance };
+  if (acc.id) entry.id = acc.id;
+  if (acc.banned != null) {
+    entry.banned = !!acc.banned;
+    entry.ban_reason = acc.ban_reason || null;
+    if (acc.banned) {
+      cmdState.bans[key] = { nick: username, banned: true, reason: acc.ban_reason || 'ban' };
+    } else if (cmdState.bans[key]) {
+      delete cmdState.bans[key];
+    }
+  }
+  cmdState.roles[key] = role;
+  cmdState.balances[key] = balance;
   if (idx >= 0) knownAccounts[idx] = Object.assign({}, knownAccounts[idx], entry);
   else knownAccounts.push(entry);
   saveCmdState();
@@ -22683,35 +22695,51 @@ function cmdQuickDrop(amt) {
   const cur = k === getUserKey(state.user) ? state.balance : Number(cmdState.balances[k] || 0);
   applyAccountBalanceChange(target, cur + amt, `Drop +${amt.toFixed(2)} zł → ${target}`);
 }
-function cmdBanAction(ban) {
+async function cmdBanAction(ban) {
   if (!requireAdmin()) return;
   const nick = getSelectedCmdAccount('cmdBanUserSelect');
   if (!nick) return toast('Wybierz konto', 'error');
   const key = getUserKey(nick);
   const reason = (document.getElementById('cmdBanReason').value || '').trim() || 'brak powodu';
-  if (ban) {
-    cmdState.bans[key] = { nick, banned: true, reason };
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminBan === 'function') {
+      await ShuffleAPI.adminBan(nick, !!ban, ban ? reason : null);
+    }
+    if (ban) {
+      cmdState.bans[key] = { nick, banned: true, reason };
+      const msg = `Zbanowano ${nick} (${reason})`;
+      addCmdLog(msg);
+      toast(msg, 'success');
+    } else {
+      delete cmdState.bans[key];
+      const msg = `Odbanowano ${nick}`;
+      addCmdLog(msg);
+      toast(msg, 'success');
+    }
     saveCmdState();
-    const msg = `Zbanowano ${nick} (${reason})`;
-    addCmdLog(msg);
-    toast(msg, 'success');
-  } else {
-    delete cmdState.bans[key];
-    saveCmdState();
-    const msg = `Odbanowano ${nick}`;
-    addCmdLog(msg);
-    toast(msg, 'success');
+    renderCmdBanList();
+    refreshKnownAccounts(false);
+  } catch (e) {
+    toast(e.message || 'Błąd ban/unban', 'error');
   }
-  renderCmdBanList();
 }
-function cmdRemoveBan(key) {
+async function cmdRemoveBan(key) {
   if (!requireAdmin()) return;
   const item = cmdState.bans[key];
-  delete cmdState.bans[key];
-  saveCmdState();
-  addCmdLog(`Odbanowano ${item ? item.nick : key}`);
-  renderCmdBanList();
-  toast('Odbanowano', 'success');
+  const nick = item ? item.nick : key;
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminBan === 'function') {
+      await ShuffleAPI.adminBan(nick, false, null);
+    }
+    delete cmdState.bans[key];
+    saveCmdState();
+    addCmdLog(`Odbanowano ${nick}`);
+    renderCmdBanList();
+    refreshKnownAccounts(false);
+    toast('Odbanowano', 'success');
+  } catch (e) {
+    toast(e.message || 'Błąd unban', 'error');
+  }
 }
 function renderCmdBanList() {
   const box = document.getElementById('cmdBanList');
@@ -22725,24 +22753,32 @@ function renderCmdBanList() {
     `<div class="cmd-list-item"><span><b>${v.nick}</b> <span style="color:var(--muted)">(${v.reason})</span></span><button class="btn btn-green" style="padding:5px 10px;font-size:11px" onclick="cmdRemoveBan('${k}')">Unban</button></div>`
   ).join('');
 }
-function cmdSetRole() {
+async function cmdSetRole() {
   if (!requireAdmin()) return;
   const nick = getSelectedCmdAccount('cmdRoleUserSelect');
   const role = (document.getElementById('cmdRoleSelect').value || 'user').toLowerCase();
   if (!nick) return toast('Wybierz konto', 'error');
+  if (role !== 'user' && role !== 'admin') return toast('Ranga: user lub admin', 'error');
   const key = getUserKey(nick);
-  cmdState.roles[key] = role;
-  registerAccount({ username: nick, role });
-  if (key === getUserKey(state.user)) {
-    state.role = role;
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
+      await ShuffleAPI.adminSetRole(nick, role);
+    }
+    cmdState.roles[key] = role;
+    registerAccount({ username: nick, role });
+    if (key === getUserKey(state.user)) {
+      state.role = role;
+    }
+    saveCmdState();
+    updateUI();
+    populateAccountSelects(key);
+    renderCmdRoleList();
+    const msg = `Ranga ${role} dla ${nick}`;
+    addCmdLog(msg);
+    toast(msg, 'success');
+  } catch (e) {
+    toast(e.message || 'Błąd zmiany rangi', 'error');
   }
-  saveCmdState();
-  updateUI();
-  populateAccountSelects(key);
-  renderCmdRoleList();
-  const msg = `Ranga ${role} dla ${nick}`;
-  addCmdLog(msg);
-  toast(msg, 'success');
 }
 function renderCmdRoleList() {
   const box = document.getElementById('cmdRoleList');
@@ -22782,28 +22818,48 @@ function cmdToggleMaint(on) {
   addCmdLog(`Tryb konserwacji: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
   toast(`Tryb ${on ? 'włączony' : 'wyłączony'}`, 'success');
 }
-function cmdCreatePromo() {
+async function cmdCreatePromo() {
   if (!requireAdmin()) return;
   const code = (document.getElementById('cmdNewCodeName').value || '').trim().toUpperCase();
   const amt = Number(document.getElementById('cmdNewCodeAmt').value);
   if (!code || code.length < 2) return toast('Podaj kod', 'error');
   if (!amt || isNaN(amt) || amt <= 0) return toast('Podaj kwotę', 'error');
-  cmdState.customCodes[code] = amt;
-  PROMO_CODES[code] = amt;
-  saveCmdState();
-  document.getElementById('cmdNewCodeName').value = '';
-  const msg = `Utworzono kod ${code} (+${amt} zł)`;
-  addCmdLog(msg);
-  toast(msg, 'success');
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminCreatePromo === 'function') {
+      await ShuffleAPI.adminCreatePromo(code, amt);
+    }
+    cmdState.customCodes[code] = amt;
+    PROMO_CODES[code] = amt;
+    saveCmdState();
+    document.getElementById('cmdNewCodeName').value = '';
+    const msg = `Utworzono kod ${code} (+${amt} zł)`;
+    addCmdLog(msg);
+    toast(msg, 'success');
+  } catch (e) {
+    toast(e.message || 'Błąd tworzenia kodu', 'error');
+  }
 }
-function renderCmdLogs() {
+async function renderCmdLogs() {
   const box = document.getElementById('cmdLogBox');
   if (!box) return;
-  if (!cmdState.logs.length) {
+  let serverLines = [];
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.adminLogs === 'function') {
+      const logs = await ShuffleAPI.adminLogs();
+      serverLines = (logs || []).map(l => {
+        const t = l.created_at ? new Date(l.created_at).toLocaleString('pl-PL') : '';
+        const meta = l.meta ? (typeof l.meta === 'string' ? l.meta : JSON.stringify(l.meta)) : '';
+        return `[${t}] ${l.action} · ${l.admin || '?'} → ${l.target || '—'} ${meta}`;
+      });
+    }
+  } catch (e) {}
+  const local = cmdState.logs || [];
+  const all = serverLines.concat(local);
+  if (!all.length) {
     box.innerHTML = '<div style="color:var(--muted)">Brak logów CMD</div>';
     return;
   }
-  box.innerHTML = cmdState.logs.map(l => `<div>${l}</div>`).join('');
+  box.innerHTML = all.slice(0, 80).map(l => `<div>${l}</div>`).join('');
 }
 
 const PROMO_CODES = {
