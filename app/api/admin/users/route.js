@@ -1,7 +1,7 @@
 // app/api/admin/users/route.js
-const { query } = require('../.../.../lib/db');
-const { getSession } = require('../.../.../lib/auth');
-const { json, err } = require('../.../.../lib/api');
+const { query } = require('../../../../lib/db');
+const { getSession } = require('../../../../lib/auth');
+const { json, err } = require('../../../../lib/api');
 
 export async function GET() {
   try {
