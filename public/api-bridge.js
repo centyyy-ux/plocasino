@@ -5,24 +5,6 @@
 (function () {
   const API = '';
 
-  async function tryFetchJson(paths, options) {
-    let lastErr = null;
-    for (const p of paths) {
-      try {
-        const res = await fetch(API + p, Object.assign({ credentials: 'include' }, options));
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) return data;
-        if (res.status !== 404) {
-          lastErr = new Error(data.error || `HTTP ${res.status}`);
-        }
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-    if (lastErr) throw lastErr;
-    throw new Error('Brak działającego endpointu API');
-  }
-
   window.ShuffleAPI = {
     async register(username, password, email) {
       const res = await fetch(API + '/api/auth/register', {
@@ -73,7 +55,6 @@
       if (!res.ok) throw new Error(data.error || 'Błąd listy kodów');
       return data.codes;
     },
-    /** bet = stawka, payout = ile wraca na konto (0 przegrana) */
     async settle(game, bet, payout, meta) {
       const res = await fetch(API + '/api/bet', {
         method: 'POST',
@@ -86,23 +67,21 @@
       return data;
     },
     async listUsers() {
-      const data = await tryFetchJson(['/api/admin/users', '/api/users']);
-      if (Array.isArray(data)) return data;
+      const res = await fetch(API + '/api/admin/users', { credentials: 'include' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd listy kont');
       return data.users || [];
     },
     async adminSetBalance(username, balance, reason) {
-      return tryFetchJson(['/api/admin/balance', '/api/users/balance'], {
+      const res = await fetch(API + '/api/admin/balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ username, balance, reason }),
       });
-    },
-    async adminSetUser(payload) {
-      return tryFetchJson(['/api/admin/user', '/api/users/role'], {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Błąd zmiany salda');
+      return data;
     },
   };
 })();
