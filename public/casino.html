@@ -307,12 +307,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 .banner h3{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:-0.3px;text-shadow:0 2px 12px rgba(0,0,0,0.35)}
 .banner p{font-size:13px;opacity:.92;margin-top:6px;font-weight:500}
-.banner-1{background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 100%);box-shadow:0 12px 32px rgba(124,58,237,0.3)}
-.banner-1:hover{box-shadow:0 20px 44px rgba(124,58,237,0.52)}
-.banner-2{background:linear-gradient(135deg,#ec4899 0%,#9d174d 100%);box-shadow:0 12px 32px rgba(219,39,119,0.28)}
-.banner-2:hover{box-shadow:0 20px 44px rgba(219,39,119,0.5)}
-.banner-3{background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);box-shadow:0 12px 32px rgba(14,165,233,0.28)}
-.banner-3:hover{box-shadow:0 20px 44px rgba(14,165,233,0.5)}
+.banner-1{background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 55%,#1e1b4b 100%);box-shadow:0 12px 32px rgba(124,58,237,0.35)}
+.banner-1:hover{box-shadow:0 22px 48px rgba(124,58,237,0.55);transform:translateY(-8px) scale(1.02)}
+.banner-2{background:linear-gradient(135deg,#ec4899 0%,#9d174d 55%,#4a044e 100%);box-shadow:0 12px 32px rgba(219,39,119,0.32)}
+.banner-2:hover{box-shadow:0 22px 48px rgba(219,39,119,0.55);transform:translateY(-8px) scale(1.02)}
+.banner-3{background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 55%,#0c4a6e 100%);box-shadow:0 12px 32px rgba(14,165,233,0.32)}
+.banner-3:hover{box-shadow:0 22px 48px rgba(14,165,233,0.55);transform:translateY(-8px) scale(1.02)}
+
 
 /* GAME GRIDS & CARDS */
 .section{margin-bottom:40px}
@@ -1045,8 +1046,52 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .mono-die.rolling{animation:roll .55s ease}
 .mono-board-strip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:320px}
 
+/* Invented live UIs */
+.duel-arena{display:flex;align-items:center;justify-content:center;gap:20px;width:100%;flex-wrap:wrap}
+.duel-side{text-align:center}
+.duel-label{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.duel-card{
+  width:88px;height:120px;border-radius:12px;background:linear-gradient(145deg,#fff,#e2e8f0);
+  color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;
+  box-shadow:0 12px 28px rgba(0,0,0,.45);
+}
+.duel-card.flip{animation:cardDeal .45s cubic-bezier(.22,1,.36,1)}
+.duel-vs{font-size:18px;font-weight:900;color:var(--purple-light);letter-spacing:2px}
+.lightning-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(280px,85vw)}
+.lg-cell{
+  aspect-ratio:1;background:var(--bg3);border:2px solid var(--border);border-radius:10px;cursor:pointer;
+  transition:all .2s;
+}
+.lg-cell:hover{border-color:var(--purple-light);transform:scale(1.05)}
+.lg-cell.picked{background:rgba(124,58,237,.35);border-color:#a78bfa;box-shadow:0 0 14px var(--purple-glow)}
+.lg-cell.hit{background:linear-gradient(145deg,#eab308,#b45309);border-color:#fde047;box-shadow:0 0 20px rgba(250,204,21,.6);animation:gemPop .35s}
+.lg-cell.miss{opacity:.35}
+.fortune-orb{
+  width:140px;height:140px;border-radius:50%;margin:12px auto;
+  background:radial-gradient(circle at 35% 30%,#e9d5ff,#7c3aed 50%,#3b0764);
+  box-shadow:0 0 50px rgba(124,58,237,.55),inset 0 0 30px rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;
+}
+.fortune-orb.spinning{animation:orbFloat 0.4s ease-in-out infinite alternate}
+.dice-war-row{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.dw-side{text-align:center}
+.dw-label{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:8px;letter-spacing:1px}
+.pulse-mult{
+  font-size:clamp(48px,12vw,72px);font-weight:900;color:var(--green);text-align:center;
+  text-shadow:0 0 40px rgba(34,197,94,.5);font-variant-numeric:tabular-nums;letter-spacing:-1px;
+}
+.pulse-bar{width:min(280px,80vw);height:10px;background:var(--bg3);border-radius:999px;margin:12px auto;overflow:hidden;border:1px solid var(--border)}
+.pulse-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:999px;transition:width .08s linear}
+.storm-canvas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:300px;min-height:100px}
+.storm-drop{
+  width:28px;height:28px;border-radius:8px;opacity:0;
+  animation:stormIn .5s ease forwards;
+}
+@keyframes stormIn{from{opacity:0;transform:scale(.3) translateY(-12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
 /* BLACKJACK */
 .bj-stage{display:flex;flex-direction:column;align-items:center;gap:22px}
+
 .bj-hand{display:flex;gap:10px;min-height:108px;justify-content:center;flex-wrap:wrap}
 .bj-label{font-size:12px;color:var(--muted);letter-spacing:1.5px;font-weight:800;margin-bottom:8px;text-align:center}
 
@@ -2117,23 +2162,26 @@ const shuffleGames = [
   { id: 'wheel', name: 'WHEEL', icon: '⭕' }
 ];
 const slots = [
-  { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'] },
-  { id: 'gates', name: 'GATES OF OLYMPUS', icon: '⚡', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#7c3aed,#1e1b4b)', reels: ['⚡','🏛️','👑'] },
-  { id: 'sweet', name: 'SWEET BONANZA', icon: '🍭', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#ec4899,#9d174d)', reels: ['🍭','🍇','🍉'] },
-  { id: 'ghost', name: 'GHOST VISION', icon: '👻', provider: 'Hacksaw', bg: 'linear-gradient(145deg,#312e81,#0f172a)', reels: ['👻','💀','🌙'] },
-  { id: 'book', name: 'BOOK OF DEAD', icon: '📜', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#b45309,#451a03)', reels: ['📜','🔮','👁️'] },
-  { id: 'starburst', name: 'STARBURST', icon: '💫', provider: 'NetEnt', bg: 'linear-gradient(145deg,#4f46e5,#1e1b4b)', reels: ['💫','💎','⭐'] },
-  { id: 'reactoonz', name: 'REACTOONZ', icon: '👾', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#059669,#064e3b)', reels: ['👾','🧪','💚'] },
-  { id: 'bigbass', name: 'BIG BASS BONANZA', icon: '🎣', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#0284c7,#0c4a6e)', reels: ['🎣','🐟','💰'] }
+  { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'], mode: 'classic', badge: 'HIGH' },
+  { id: 'gates', name: 'GATES OF OLYMPUS', icon: '⚡', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#7c3aed,#1e1b4b)', reels: ['⚡','🏛️','👑'], mode: 'tumble', badge: '5000x' },
+  { id: 'sweet', name: 'SWEET BONANZA', icon: '🍭', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#ec4899,#9d174d)', reels: ['🍭','🍇','🍉'], mode: 'tumble' },
+  { id: 'ghost', name: 'GHOST VISION', icon: '👻', provider: 'Hacksaw', bg: 'linear-gradient(145deg,#312e81,#0f172a)', reels: ['👻','💀','🌙'], mode: 'hold', badge: 'NEW' },
+  { id: 'book', name: 'BOOK OF DEAD', icon: '📜', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#b45309,#451a03)', reels: ['📜','🔮','👁️'], mode: 'expand' },
+  { id: 'starburst', name: 'STARBURST', icon: '💫', provider: 'NetEnt', bg: 'linear-gradient(145deg,#4f46e5,#1e1b4b)', reels: ['💫','💎','⭐'], mode: 'classic' },
+  { id: 'reactoonz', name: 'REACTOONZ', icon: '👾', provider: 'Play\'n GO', bg: 'linear-gradient(145deg,#059669,#064e3b)', reels: ['👾','🧪','💚'], mode: 'cluster', badge: 'WILD' },
+  { id: 'bigbass', name: 'BIG BASS BONANZA', icon: '🎣', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#0284c7,#0c4a6e)', reels: ['🎣','🐟','💰'], mode: 'hold' },
+  { id: 'neonraid', name: 'NEON RAID', icon: '🔫', provider: 'Shuffle', bg: 'linear-gradient(145deg,#06b6d4,#0e7490)', reels: ['🔫','💎','🌃'], mode: 'megaways', badge: '117649' },
+  { id: 'voidrun', name: 'VOID RUNNER', icon: '🛸', provider: 'Shuffle', bg: 'linear-gradient(145deg,#7c3aed,#4c1d95)', reels: ['🛸','🌌','💫'], mode: 'cascade', badge: 'NEW' }
 ];
 const liveGames = [
-  { id: 'lobby', name: 'SHUFFLE LOBBY', icon: '🏛️', players: 124, provider: 'Evolution', bg: 'linear-gradient(145deg,#1e3a8a,#0f172a)' },
-  { id: 'baccarat', name: 'BACCARAT LIVE', icon: '🎴', players: 89, provider: 'Evolution', bg: 'linear-gradient(145deg,#7f1d1d,#1c1917)' },
-  { id: 'roulette', name: 'ROULETTE LIVE', icon: '🎡', players: 210, provider: 'Evolution', bg: 'linear-gradient(145deg,#14532d,#052e16)' },
-  { id: 'blackjack_live', name: 'BLACKJACK LIVE', icon: '♠️', players: 156, provider: 'Evolution', bg: 'linear-gradient(145deg,#1e293b,#0f172a)' },
-  { id: 'crazytime', name: 'CRAZY TIME', icon: '🎡', players: 342, provider: 'Evolution', bg: 'linear-gradient(145deg,#9a3412,#431407)' },
-  { id: 'monopoly', name: 'MONOPOLY LIVE', icon: '🏠', players: 198, provider: 'Evolution', bg: 'linear-gradient(145deg,#166534,#052e16)' }
+  { id: 'dragon_duel', name: 'DRAGON DUEL', icon: '🐉', players: 186, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#7f1d1d,#1c1917)', badge: 'HOT' },
+  { id: 'lightning_grid', name: 'LIGHTNING GRID', icon: '⚡', players: 241, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#1e3a8a,#312e81)' },
+  { id: 'fortune_orb', name: 'FORTUNE ORB', icon: '🔮', players: 98, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#581c87,#1e1b4b)' },
+  { id: 'dice_war', name: 'DICE WAR', icon: '🎲', players: 154, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#14532d,#052e16)' },
+  { id: 'pulse_crash', name: 'PULSE CRASH', icon: '📡', players: 312, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#9a3412,#431407)', badge: 'LIVE' },
+  { id: 'color_storm', name: 'COLOR STORM', icon: '🌈', players: 177, provider: 'Shuffle Live', bg: 'linear-gradient(145deg,#be185d,#831843)' }
 ];
+
 
 function renderGames(list, cid, live = false) {
   const isSlots = cid === 'slotsGrid';
@@ -2511,61 +2559,98 @@ function openGame(id, name, icon) {
         <div class="result-text" id="blitzResult">—</div>
       </div>`;
   }
-  else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass'].includes(id)) {
-    // REAL SLOT MACHINE
+  else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].includes(id)) {
+    // REAL SLOT MACHINE — each mode plays different
     const slotThemes = {
-      sugar:     { symbols: ['🍬','💎','7️⃣','🍒','⭐','🔔','🍀'], name: 'SUGAR MEGACRUSH', accent: '#db2777' },
-      gates:     { symbols: ['⚡','🏛️','👑','🦅','💎','🌙','🔥'], name: 'GATES OF OLYMPUS', accent: '#7c3aed' },
-      sweet:     { symbols: ['🍭','🍇','🍉','🍓','🍌','💎','7️⃣'], name: 'SWEET BONANZA', accent: '#ec4899' },
-      ghost:     { symbols: ['👻','💀','🌙','🦇','🔮','💜','7️⃣'], name: 'GHOST VISION', accent: '#6366f1' },
-      book:      { symbols: ['📜','🔮','👁️','🐍','💎','⚱️','7️⃣'], name: 'BOOK OF DEAD', accent: '#b45309' },
-      starburst: { symbols: ['💫','💎','⭐','💜','🔷','7️⃣','🌟'], name: 'STARBURST', accent: '#4f46e5' },
-      reactoonz: { symbols: ['👾','🧪','💚','🧬','⚛️','🟣','7️⃣'], name: 'REACTOONZ', accent: '#059669' },
-      bigbass:   { symbols: ['🎣','🐟','💰','🐠','🪝','💎','7️⃣'], name: 'BIG BASS', accent: '#0284c7' }
+      sugar:     { symbols: ['🍬','💎','7️⃣','🍒','⭐','🔔','🍀'], name: 'SUGAR MEGACRUSH', accent: '#db2777', mode: 'classic', reels: 5 },
+      gates:     { symbols: ['⚡','🏛️','👑','🦅','💎','🌙','🔥'], name: 'GATES OF OLYMPUS', accent: '#7c3aed', mode: 'tumble', reels: 6 },
+      sweet:     { symbols: ['🍭','🍇','🍉','🍓','🍌','💎','7️⃣'], name: 'SWEET BONANZA', accent: '#ec4899', mode: 'tumble', reels: 6 },
+      ghost:     { symbols: ['👻','💀','🌙','🦇','🔮','💜','7️⃣'], name: 'GHOST VISION', accent: '#6366f1', mode: 'hold', reels: 5 },
+      book:      { symbols: ['📜','🔮','👁️','🐍','💎','⚱️','7️⃣'], name: 'BOOK OF DEAD', accent: '#b45309', mode: 'expand', reels: 5 },
+      starburst: { symbols: ['💫','💎','⭐','💜','🔷','7️⃣','🌟'], name: 'STARBURST', accent: '#4f46e5', mode: 'classic', reels: 5 },
+      reactoonz: { symbols: ['👾','🧪','💚','🧬','⚛️','🟣','7️⃣'], name: 'REACTOONZ', accent: '#059669', mode: 'cluster', reels: 7 },
+      bigbass:   { symbols: ['🎣','🐟','💰','🐠','🪝','💎','7️⃣'], name: 'BIG BASS', accent: '#0284c7', mode: 'hold', reels: 5 },
+      neonraid:  { symbols: ['🔫','💎','🌃','💜','🔷','⚡','7️⃣'], name: 'NEON RAID', accent: '#06b6d4', mode: 'megaways', reels: 6 },
+      voidrun:   { symbols: ['🛸','🌌','💫','🔮','💜','⭐','7️⃣'], name: 'VOID RUNNER', accent: '#a855f7', mode: 'cascade', reels: 5 }
     };
     const theme = slotThemes[id] || slotThemes.sugar;
     window._slotTheme = theme;
+    const reelCount = theme.reels || 5;
+    const modeLabel = {
+      classic: 'Klasyczne linie',
+      tumble: 'Tumble / kaskada',
+      hold: 'Hold & Win',
+      expand: 'Expanding symbols',
+      cluster: 'Cluster pays',
+      megaways: 'Megaways',
+      cascade: 'Cascade'
+    }[theme.mode] || 'Spin';
+    let cols = '';
+    for (let i = 0; i < reelCount; i++) {
+      cols += '<div class="slot-col" data-col="'+i+'"><div class="slot-strip" id="strip'+i+'"></div></div>';
+    }
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Linie</label>
-        <select id="slotLines"><option value="5">5 linii</option><option value="10" selected>10 linii</option><option value="20">20 linii</option></select>
-      </div>
+      <div style="font-size:12px;color:var(--purple-light);font-weight:700;margin-bottom:6px">${modeLabel}</div>
       <button class="btn btn-purple" style="width:100%;padding:14px;font-size:15px" id="slotSpinBtn" onclick="spinSlot()">🎰 SPIN</button>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center" id="slotPayInfo">3× ten sam symbol na linii = wygrana</div>`;
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center" id="slotPayInfo">Tryb: ${theme.mode} · ${reelCount} bębnów</div>`;
     vis.innerHTML = `
       <div class="slot-machine" id="slotMachine">
         <div class="slot-frame" style="--slot-accent:${theme.accent}">
           <div class="slot-title">${theme.name}</div>
-          <div class="slot-reels-row" id="slotReels">
-            <div class="slot-col" data-col="0"><div class="slot-strip" id="strip0"></div></div>
-            <div class="slot-col" data-col="1"><div class="slot-strip" id="strip1"></div></div>
-            <div class="slot-col" data-col="2"><div class="slot-strip" id="strip2"></div></div>
-            <div class="slot-col" data-col="3"><div class="slot-strip" id="strip3"></div></div>
-            <div class="slot-col" data-col="4"><div class="slot-strip" id="strip4"></div></div>
-          </div>
+          <div class="slot-reels-row" id="slotReels">${cols}</div>
           <div class="slot-payline"></div>
         </div>
         <div class="result-text" id="slotResult">—</div>
       </div>`;
     initSlotReels();
   }
-  else if (id === 'lobby') {
+
+  else if (id === 'dragon_duel') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Kolor</label>
-        <div class="risk-btns" id="livePick">
-          <button class="btn btn-outline active" data-p="red" style="border-color:#ef4444">Czerwone 1:1</button>
-          <button class="btn btn-outline" data-p="black">Czarne 1:1</button>
-          <button class="btn btn-outline" data-p="green" style="border-color:#22c55e">Zielone 14:1</button>
-        </div>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLiveLobby()">Losuj kulkę</button>`;
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" style="flex:1;border-color:#ef4444" onclick="playDragonDuel('dragon')">🐉 Smok 1:1</button>
+        <button class="btn btn-outline" style="flex:1" onclick="playDragonDuel('tiger')">🐯 Tygrys 1:1</button>
+        <button class="btn btn-outline" style="flex:1;border-color:#f59e0b" onclick="playDragonDuel('tie')">Remis 11:1</button>
+      </div>`;
     vis.innerHTML = `
       <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">🏛️</div><div class="live-name">Shuffle Lobby</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="lobby-wheel" id="lobbyWheel">
-          <div class="lobby-ball" id="lobbyBall"></div>
-          <div class="lobby-center">SPIN</div>
+        <div class="live-dealer"><div class="live-avatar">🐉</div><div class="live-name">Dragon Duel</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="duel-arena">
+          <div class="duel-side" id="duelDragon"><div class="duel-label">SMOK</div><div class="duel-card" id="dragonCard">?</div></div>
+          <div class="duel-vs">VS</div>
+          <div class="duel-side" id="duelTiger"><div class="duel-label">TYGRYS</div><div class="duel-card" id="tigerCard">?</div></div>
         </div>
-        <div class="result-text" id="liveResult">Wybierz kolor</div>
+        <div class="result-text" id="liveResult">Wybierz stronę</div>
+      </div>`;
+  }
+  else if (id === 'lightning_grid') {
+    ctrl.innerHTML = betHTML + `
+      <p style="font-size:12px;color:var(--muted)">Kliknij 1–3 pola. Piorun trafia 3 losowe — im więcej trafień, tym wyżej.</p>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLightningGrid()">Przywołaj piorun</button>
+      <button class="btn btn-outline" style="width:100%;padding:10px" onclick="clearLightningPick()">Wyczyść</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">⚡</div><div class="live-name">Lightning Grid</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="lightning-grid" id="lightningGrid"></div>
+        <div class="result-text" id="liveResult">Wybierz pola</div>
+      </div>`;
+    buildLightningGrid();
+  }
+  else if (id === 'fortune_orb') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Przepowiednia</label>
+        <div class="risk-btns" id="livePick">
+          <button class="btn btn-outline active" data-p="low">Niska (1.5x)</button>
+          <button class="btn btn-outline" data-p="mid">Średnia (3x)</button>
+          <button class="btn btn-outline" data-p="high">Wysoka (8x)</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playFortuneOrb()">Otwórz kulę</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">🔮</div><div class="live-name">Fortune Orb</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="fortune-orb" id="fortuneOrb"><span id="orbInner">?</span></div>
+        <div class="result-text" id="liveResult">Wybierz przepowiednię</div>
       </div>`;
     document.querySelectorAll('#livePick button').forEach(function(b) {
       b.onclick = function() {
@@ -2574,39 +2659,25 @@ function openGame(id, name, icon) {
       };
     });
   }
-  else if (id === 'baccarat') {
+  else if (id === 'dice_war') {
     ctrl.innerHTML = betHTML + `
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('player')">Gracz 1:1</button>
-        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('tie')">Remis 8:1</button>
-        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('banker')">Bankier 0.95</button>
-      </div>`;
-    vis.innerHTML = `
-      <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">🎴</div><div class="live-name">Baccarat Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="bac-table">
-          <div class="bac-side"><h3>GRACZ</h3><div class="bac-cards" id="livePCards"></div></div>
-          <div class="bac-side"><h3>BANKIER</h3><div class="bac-cards" id="liveBCards"></div></div>
-        </div>
-        <div class="result-text" id="liveResult">Postaw na stronę</div>
-      </div>`;
-  }
-  else if (id === 'roulette') {
-    ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Zakład</label>
+      <div class="form-group"><label>Twój rzut vs Dealer</label>
         <div class="risk-btns" id="livePick">
-          <button class="btn btn-outline active" data-p="red">Czerwone</button>
-          <button class="btn btn-outline" data-p="black">Czarne</button>
-          <button class="btn btn-outline" data-p="odd">Nieparzyste</button>
-          <button class="btn btn-outline" data-p="even">Parzyste</button>
+          <button class="btn btn-outline active" data-p="higher">Wyżej</button>
+          <button class="btn btn-outline" data-p="lower">Niżej</button>
+          <button class="btn btn-outline" data-p="equal">Remis 6:1</button>
         </div>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLiveRoulette()">Zakręć</button>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playDiceWar()">Rzuć</button>`;
     vis.innerHTML = `
       <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">🎡</div><div class="live-name">Roulette Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="live-roulette-num" id="liveRouNum">?</div>
-        <div class="result-text" id="liveResult">Wybierz zakład</div>
+        <div class="live-dealer"><div class="live-avatar">🎲</div><div class="live-name">Dice War</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="dice-war-row">
+          <div class="dw-side"><div class="dw-label">TY</div><div class="mono-die" id="dwYou">?</div></div>
+          <div class="duel-vs">VS</div>
+          <div class="dw-side"><div class="dw-label">DEALER</div><div class="mono-die" id="dwDealer">?</div></div>
+        </div>
+        <div class="result-text" id="liveResult">Wyżej / niżej / remis</div>
       </div>`;
     document.querySelectorAll('#livePick button').forEach(function(b) {
       b.onclick = function() {
@@ -2615,70 +2686,36 @@ function openGame(id, name, icon) {
       };
     });
   }
-  else if (id === 'blackjack_live') {
+  else if (id === 'pulse_crash') {
     ctrl.innerHTML = betHTML + `
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-outline" style="flex:1" id="lbjHit" disabled onclick="liveBj('hit')">Dobierz</button>
-        <button class="btn btn-outline" style="flex:1" id="lbjStand" disabled onclick="liveBj('stand')">Pass</button>
+      <div class="form-group"><label>Auto cashout</label>
+        <input type="number" id="pulseCash" value="2.00" step="0.1" min="1.1">
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px;margin-top:4px" id="lbjDeal" onclick="liveBjDeal()">Rozdaj</button>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" id="pulseBtn" onclick="startPulseCrash()">Start pulse</button>`;
     vis.innerHTML = `
       <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">♠️</div><div class="live-name">Blackjack Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="bj-stage">
-          <div><div class="bj-label">KRUPIER</div><div class="bj-hand" id="lbjDealer"></div></div>
-          <div><div class="bj-label">TY</div><div class="bj-hand" id="lbjPlayer"></div></div>
-        </div>
-        <div class="result-text" id="liveResult">Rozdaj karty</div>
+        <div class="live-dealer"><div class="live-avatar">📡</div><div class="live-name">Pulse Crash</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="pulse-mult" id="pulseMult">1.00x</div>
+        <div class="pulse-bar"><div class="pulse-fill" id="pulseFill"></div></div>
+        <div class="result-text" id="liveResult">Mnożnik rośnie — wypłać zanim padnie</div>
       </div>`;
   }
-  else if (id === 'crazytime') {
+  else if (id === 'color_storm') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Sektor</label>
+      <div class="form-group"><label>Kolor burzy</label>
         <div class="risk-btns" id="livePick">
-          <button class="btn btn-outline active" data-p="1">1×</button>
-          <button class="btn btn-outline" data-p="2">2×</button>
-          <button class="btn btn-outline" data-p="5">5×</button>
-          <button class="btn btn-outline" data-p="10">10×</button>
-          <button class="btn btn-outline" data-p="cash">Cash Hunt</button>
+          <button class="btn btn-outline active" data-p="purple" style="border-color:#a855f7">Fiolet</button>
+          <button class="btn btn-outline" data-p="pink" style="border-color:#ec4899">Róż</button>
+          <button class="btn btn-outline" data-p="cyan" style="border-color:#06b6d4">Cyan</button>
+          <button class="btn btn-outline" data-p="gold" style="border-color:#f59e0b">Złoto</button>
         </div>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCrazyTime()">Zakręć kołem</button>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playColorStorm()">Rozpętaj burzę</button>`;
     vis.innerHTML = `
       <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">🎡</div><div class="live-name">Crazy Time</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="crazy-wheel" id="crazyWheel">
-          <div class="crazy-pointer"></div>
-          <div class="crazy-disk" id="crazyDisk"></div>
-        </div>
-        <div class="result-text" id="liveResult">Wybierz sektor</div>
-      </div>`;
-    document.querySelectorAll('#livePick button').forEach(function(b) {
-      b.onclick = function() {
-        document.querySelectorAll('#livePick button').forEach(function(x){ x.classList.remove('active'); });
-        b.classList.add('active');
-      };
-    });
-  }
-  else if (id === 'monopoly') {
-    ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Pole</label>
-        <div class="risk-btns" id="livePick">
-          <button class="btn btn-outline active" data-p="roll">Rzut 1:1</button>
-          <button class="btn btn-outline" data-p="chance">Szansa 3:1</button>
-          <button class="btn btn-outline" data-p="comm">Kasa 5:1</button>
-        </div>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playMonopolyLive()">Rzuć kostkami</button>`;
-    vis.innerHTML = `
-      <div class="live-table-stage">
-        <div class="live-dealer"><div class="live-avatar">🏠</div><div class="live-name">Monopoly Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
-        <div class="mono-dice" id="monoDice">
-          <div class="mono-die" id="monoD1">?</div>
-          <div class="mono-die" id="monoD2">?</div>
-        </div>
-        <div class="mono-board-strip" id="monoStrip"></div>
-        <div class="result-text" id="liveResult">Wybierz pole i rzuć</div>
+        <div class="live-dealer"><div class="live-avatar">🌈</div><div class="live-name">Color Storm</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="storm-canvas" id="stormCanvas"></div>
+        <div class="result-text" id="liveResult">Wybierz kolor dominanty</div>
       </div>`;
     document.querySelectorAll('#livePick button').forEach(function(b) {
       b.onclick = function() {
@@ -2689,6 +2726,7 @@ function openGame(id, name, icon) {
   }
 
   else {
+
     ctrl.innerHTML = betHTML + `<button class="btn btn-purple" style="width:100%;padding:13px;margin-top:4px" onclick="playGeneric('${icon}')">Graj</button>`;
     vis.innerHTML = `<div style="font-size:78px;margin:24px 0;animation:diamondFloat 2.5s ease-in-out infinite">${icon}</div><div class="result-text" id="genericResult">—</div>`;
   }
@@ -4021,7 +4059,8 @@ function initSlotReels() {
   const theme = window._slotTheme;
   if (!theme) return;
   const syms = theme.symbols;
-  for (let c = 0; c < 5; c++) {
+  const n = theme.reels || 5;
+  for (let c = 0; c < n; c++) {
     const strip = document.getElementById('strip' + c);
     if (!strip) continue;
     let html = '';
@@ -4040,29 +4079,28 @@ function spinSlot() {
   window._slotBusy = true;
   const btn = document.getElementById('slotSpinBtn');
   if (btn) btn.disabled = true;
-  const theme = window._slotTheme || { symbols: ['7️⃣','💎','⭐','🍒','🔔'] };
+  const theme = window._slotTheme || { symbols: ['7️⃣','💎','⭐','🍒','🔔'], reels: 5, mode: 'classic' };
   const syms = theme.symbols;
+  const n = theme.reels || 5;
+  const mode = theme.mode || 'classic';
   const frame = document.querySelector('.slot-frame');
   if (frame) frame.classList.add('spinning');
 
-  // final symbols per reel (middle row = index visible)
   const results = [];
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < n; c++) {
     results.push(syms[Math.floor(Math.random() * syms.length)]);
   }
 
   const promises = [];
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < n; c++) {
     promises.push(new Promise(function(resolve) {
       const strip = document.getElementById('strip' + c);
       if (!strip) { resolve(); return; }
-      // rebuild strip with result in middle of visible window
       let html = '';
-      const pad = 18 + c * 3;
+      const pad = 16 + c * 2 + (mode === 'megaways' ? Math.floor(Math.random()*4) : 0);
       for (let i = 0; i < pad; i++) {
         html += '<div class="slot-sym">' + syms[Math.floor(Math.random() * syms.length)] + '</div>';
       }
-      // 3 visible: top, mid (result), bottom
       html += '<div class="slot-sym">' + syms[Math.floor(Math.random() * syms.length)] + '</div>';
       html += '<div class="slot-sym">' + results[c] + '</div>';
       html += '<div class="slot-sym">' + syms[Math.floor(Math.random() * syms.length)] + '</div>';
@@ -4071,7 +4109,7 @@ function spinSlot() {
       strip.style.transform = 'translateY(0)';
       void strip.offsetHeight;
       const targetY = -(pad) * 56;
-      const dur = 1.4 + c * 0.28;
+      const dur = (mode === 'tumble' || mode === 'cascade' ? 1.1 : 1.35) + c * 0.22;
       strip.style.transition = 'transform ' + dur + 's cubic-bezier(.12,.7,.2,1)';
       strip.style.transform = 'translateY(' + targetY + 'px)';
       setTimeout(resolve, dur * 1000 + 40);
@@ -4079,18 +4117,24 @@ function spinSlot() {
   }
 
   Promise.all(promises).then(function() {
-    if (frame) {
-      frame.classList.remove('spinning');
-    }
-    // count matches on center line
+    if (frame) frame.classList.remove('spinning');
     const counts = {};
     results.forEach(function(s) { counts[s] = (counts[s] || 0) + 1; });
     let best = 0, bestSym = '';
     Object.keys(counts).forEach(function(s) {
       if (counts[s] > best) { best = counts[s]; bestSym = s; }
     });
-    const paytable = { 3: 2.5, 4: 8, 5: 25 };
-    const mult = paytable[best] || 0;
+    // mode-based paytables
+    let paytable = { 3: 2.2, 4: 6, 5: 18, 6: 40, 7: 80 };
+    if (mode === 'hold') paytable = { 3: 1.8, 4: 5, 5: 22, 6: 50 };
+    if (mode === 'tumble' || mode === 'cascade') paytable = { 3: 1.6, 4: 4.5, 5: 14, 6: 35, 7: 70 };
+    if (mode === 'cluster') paytable = { 3: 1.4, 4: 3.5, 5: 10, 6: 28, 7: 60 };
+    if (mode === 'megaways') paytable = { 3: 1.5, 4: 4, 5: 12, 6: 30, 7: 90 };
+    if (mode === 'expand') paytable = { 3: 2.8, 4: 9, 5: 30 };
+    let mult = paytable[best] || 0;
+    // hold mode: chance of bonus sticky win
+    if (mode === 'hold' && Math.random() < 0.12) mult = Math.max(mult, 8 + Math.floor(Math.random()*12));
+    if (mode === 'expand' && best >= 3 && Math.random() < 0.2) mult *= 1.5;
     const resEl = document.getElementById('slotResult');
     if (mult > 0) {
       const w = bet * mult;
@@ -4098,13 +4142,13 @@ function spinSlot() {
       if (frame) frame.classList.add('win-flash');
       setTimeout(function(){ if (frame) frame.classList.remove('win-flash'); }, 700);
       if (resEl) {
-        resEl.textContent = best + '× ' + bestSym + ' → ' + mult + 'x · +' + w.toFixed(2) + ' zł';
+        resEl.textContent = best + '× ' + bestSym + ' · ' + mode + ' → ' + mult.toFixed(1) + 'x · +' + w.toFixed(2) + ' zł';
         resEl.style.color = 'var(--green)';
       }
       toast('+' + w.toFixed(2) + ' zł', 'success');
     } else {
       if (resEl) {
-        resEl.textContent = 'Brak linii';
+        resEl.textContent = 'Brak wygranej (' + mode + ')';
         resEl.style.color = 'var(--red)';
       }
       try { syncLoss(); } catch (e) {}
@@ -4116,244 +4160,254 @@ function spinSlot() {
   });
 }
 
-/* LIVE — unique tables */
-function playLiveLobby() {
-  const bet = takeBet();
-  if (bet === null) return;
-  const active = document.querySelector('#livePick button.active');
-  const pick = active ? active.dataset.p : 'red';
-  const res = Math.random();
-  let color = 'black';
-  if (res < 0.05) color = 'green';
-  else if (res < 0.525) color = 'red';
-  const wheel = document.getElementById('lobbyWheel');
-  const ball = document.getElementById('lobbyBall');
-  if (wheel) {
-    wheel.style.transition = 'none';
-    wheel.style.transform = 'rotate(0deg)';
-    void wheel.offsetWidth;
-    const spins = 4 + Math.random() * 3;
-    wheel.style.transition = 'transform 2.8s cubic-bezier(.12,.8,.2,1)';
-    wheel.style.transform = 'rotate(' + (spins * 360) + 'deg)';
-  }
-  if (ball) {
-    ball.style.background = color === 'red' ? '#ef4444' : color === 'green' ? '#22c55e' : '#1f2937';
-  }
-  setTimeout(function() {
-    const resEl = document.getElementById('liveResult');
-    const win = pick === color;
-    const mult = color === 'green' ? 14 : 2;
-    if (resEl) {
-      resEl.textContent = color.toUpperCase() + (win ? ' · TRAFIONE' : ' · PUDŁO');
-      resEl.style.color = win ? 'var(--green)' : 'var(--red)';
-    }
-    if (win) {
-      const w = bet * mult;
-      pay(w);
-      toast('+' + w.toFixed(2) + ' zł', 'success');
-    } else {
-      try { syncLoss(); } catch (e) {}
-      window._lastBet = null;
-      toast('−' + bet.toFixed(2) + ' zł', 'error');
-    }
-  }, 2900);
-}
-function playLiveBac(side) {
-  const bet = takeBet();
-  if (bet === null) return;
-  const pCards = [randomCard(), randomCard()];
-  const bCards = [randomCard(), randomCard()];
-  let p = (cardValue(pCards[0]) + cardValue(pCards[1])) % 10;
-  let b = (cardValue(bCards[0]) + cardValue(bCards[1])) % 10;
-  document.getElementById('livePCards').innerHTML = pCards.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
-  document.getElementById('liveBCards').innerHTML = bCards.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
-  let win = false, mult = 1;
-  if (side === 'player' && p > b) { win = true; mult = 2; }
-  else if (side === 'banker' && b > p) { win = true; mult = 1.95; }
-  else if (side === 'tie' && p === b) { win = true; mult = 8; }
-  const el = document.getElementById('liveResult');
-  if (el) {
-    el.textContent = win ? ('Wygrana ×' + mult + '  G:' + p + ' B:' + b) : ('Przegrana  G:' + p + ' B:' + b);
-    el.style.color = win ? 'var(--green)' : 'var(--red)';
-  }
-  if (win) { const w = bet * mult; pay(w); toast('+' + w.toFixed(2) + ' zł', 'success'); }
-  else { try { syncLoss(); } catch (e) {} window._lastBet = null; toast('−' + bet.toFixed(2) + ' zł', 'error'); }
-}
-function playLiveRoulette() {
-  const bet = takeBet();
-  if (bet === null) return;
-  const active = document.querySelector('#livePick button.active');
-  const pick = active ? active.dataset.p : 'red';
-  const n = Math.floor(Math.random() * 37);
-  const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-  const isRed = reds.has(n);
-  const isBlack = n !== 0 && !isRed;
-  const el = document.getElementById('liveRouNum');
-  if (el) {
-    el.textContent = '?';
-    el.style.color = '#fff';
-    let t = 0;
-    const iv = setInterval(function() {
-      el.textContent = Math.floor(Math.random() * 37);
-      t++;
-      if (t > 14) {
-        clearInterval(iv);
-        el.textContent = n;
-        el.style.color = n === 0 ? '#22c55e' : (isRed ? '#ef4444' : '#e5e7eb');
-        let win = false;
-        if (pick === 'red' && isRed) win = true;
-        if (pick === 'black' && isBlack) win = true;
-        if (pick === 'odd' && n % 2 === 1) win = true;
-        if (pick === 'even' && n !== 0 && n % 2 === 0) win = true;
-        const resEl = document.getElementById('liveResult');
-        if (win) {
-          const w = bet * 2;
-          pay(w);
-          if (resEl) { resEl.textContent = n + ' · TRAFIONE'; resEl.style.color = 'var(--green)'; }
-          toast('+' + w.toFixed(2) + ' zł', 'success');
-        } else {
-          if (resEl) { resEl.textContent = n + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
-          try { syncLoss(); } catch (e) {}
-          window._lastBet = null;
-          toast('−' + bet.toFixed(2) + ' zł', 'error');
-        }
+
+/* LIVE — invented tables */
+window._lightningPicks = new Set();
+function buildLightningGrid() {
+  const g = document.getElementById('lightningGrid');
+  if (!g) return;
+  window._lightningPicks = new Set();
+  g.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const c = document.createElement('div');
+    c.className = 'lg-cell';
+    c.dataset.i = i;
+    c.onclick = function() {
+      const idx = +c.dataset.i;
+      if (window._lightningPicks.has(idx)) {
+        window._lightningPicks.delete(idx);
+        c.classList.remove('picked');
+      } else if (window._lightningPicks.size < 3) {
+        window._lightningPicks.add(idx);
+        c.classList.add('picked');
       }
-    }, 70);
+    };
+    g.appendChild(c);
   }
 }
-window._lbj = null;
-function liveBjDeal() {
+function clearLightningPick() {
+  window._lightningPicks = new Set();
+  document.querySelectorAll('.lg-cell').forEach(function(c){ c.classList.remove('picked','hit','miss'); });
+  const r = document.getElementById('liveResult');
+  if (r) r.textContent = 'Wybierz pola';
+}
+function playDragonDuel(side) {
   const bet = takeBet();
   if (bet === null) return;
-  window._lbj = {
-    bet: bet,
-    player: [randomCard(), randomCard()],
-    dealer: [randomCard(), randomCard()],
-    done: false
-  };
-  renderLiveBj(true);
-  document.getElementById('lbjHit').disabled = false;
-  document.getElementById('lbjStand').disabled = false;
-  document.getElementById('lbjDeal').disabled = true;
-  document.getElementById('liveResult').textContent = '';
-  if (handValue(window._lbj.player) === 21) liveBjFinish();
-}
-function renderLiveBj(hide) {
-  if (!window._lbj) return;
-  document.getElementById('lbjPlayer').innerHTML = window._lbj.player.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
-  if (hide && !window._lbj.done) {
-    document.getElementById('lbjDealer').innerHTML = cardHTML(window._lbj.dealer[0].rank, window._lbj.dealer[0].suit) + '<div class="playing-card back"></div>';
-  } else {
-    document.getElementById('lbjDealer').innerHTML = window._lbj.dealer.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
-  }
-}
-function liveBj(act) {
-  if (!window._lbj || window._lbj.done) return;
-  if (act === 'hit') {
-    window._lbj.player.push(randomCard());
-    renderLiveBj(true);
-    if (handValue(window._lbj.player) > 21) liveBjFinish();
-  } else {
-    liveBjFinish();
-  }
-}
-function liveBjFinish() {
-  if (!window._lbj) return;
-  window._lbj.done = true;
-  while (handValue(window._lbj.dealer) < 17) window._lbj.dealer.push(randomCard());
-  renderLiveBj(false);
-  const p = handValue(window._lbj.player);
-  const d = handValue(window._lbj.dealer);
-  const resEl = document.getElementById('liveResult');
-  if (p > 21) {
-    if (resEl) { resEl.textContent = 'Bust'; resEl.style.color = 'var(--red)'; }
-    try { syncLoss(); } catch (e) {}
-    window._lastBet = null;
-    toast('−' + window._lbj.bet.toFixed(2) + ' zł', 'error');
-  } else if (d > 21 || p > d) {
-    pay(window._lbj.bet * 2);
-    if (resEl) { resEl.textContent = 'Wygrana (Ty ' + p + ' · Krupier ' + d + ')'; resEl.style.color = 'var(--green)'; }
-    toast('+' + (window._lbj.bet * 2).toFixed(2) + ' zł', 'success');
-  } else if (p === d) {
-    pay(window._lbj.bet);
-    if (resEl) { resEl.textContent = 'Remis'; resEl.style.color = 'var(--gold)'; }
-  } else {
-    if (resEl) { resEl.textContent = 'Przegrana (Ty ' + p + ' · Krupier ' + d + ')'; resEl.style.color = 'var(--red)'; }
-    try { syncLoss(); } catch (e) {}
-    window._lastBet = null;
-    toast('−' + window._lbj.bet.toFixed(2) + ' zł', 'error');
-  }
-  document.getElementById('lbjHit').disabled = true;
-  document.getElementById('lbjStand').disabled = true;
-  document.getElementById('lbjDeal').disabled = false;
-}
-function playCrazyTime() {
-  const bet = takeBet();
-  if (bet === null) return;
-  const active = document.querySelector('#livePick button.active');
-  const pick = active ? active.dataset.p : '1';
-  const sectors = ['1','1','1','2','2','5','10','cash'];
-  const land = sectors[Math.floor(Math.random() * sectors.length)];
-  const disk = document.getElementById('crazyDisk');
-  if (disk) {
-    disk.style.transition = 'none';
-    disk.style.transform = 'rotate(0deg)';
-    void disk.offsetWidth;
-    disk.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.2,1)';
-    disk.style.transform = 'rotate(' + (1080 + Math.random() * 360) + 'deg)';
-  }
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const d = ranks[Math.floor(Math.random()*13)];
+  const t = ranks[Math.floor(Math.random()*13)];
+  const order = ranks;
+  const dv = order.indexOf(d), tv = order.indexOf(t);
+  const dc = document.getElementById('dragonCard');
+  const tc = document.getElementById('tigerCard');
+  if (dc) { dc.textContent = d; dc.classList.add('flip'); }
+  if (tc) { tc.textContent = t; tc.classList.add('flip'); }
   setTimeout(function() {
+    let win = false, mult = 2;
+    if (side === 'dragon' && dv > tv) win = true;
+    else if (side === 'tiger' && tv > dv) win = true;
+    else if (side === 'tie' && dv === tv) { win = true; mult = 12; }
     const resEl = document.getElementById('liveResult');
-    const win = pick === land || (pick === 'cash' && land === 'cash');
     if (win) {
-      const mult = land === 'cash' ? 12 : Number(land);
       const w = bet * mult;
       pay(w);
-      if (resEl) { resEl.textContent = land.toUpperCase() + ' · +' + w.toFixed(2) + ' zł'; resEl.style.color = 'var(--green)'; }
+      if (resEl) { resEl.textContent = d + ' vs ' + t + ' · WYGRANA ×' + mult; resEl.style.color = 'var(--green)'; }
       toast('+' + w.toFixed(2) + ' zł', 'success');
     } else {
-      if (resEl) { resEl.textContent = 'Wylosowano: ' + land + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
+      if (resEl) { resEl.textContent = d + ' vs ' + t + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
       try { syncLoss(); } catch (e) {}
       window._lastBet = null;
       toast('−' + bet.toFixed(2) + ' zł', 'error');
     }
-  }, 3300);
+  }, 600);
 }
-function playMonopolyLive() {
+function playLightningGrid() {
+  if (!window._lightningPicks || window._lightningPicks.size === 0) return toast('Wybierz 1–3 pola', 'error');
+  const bet = takeBet();
+  if (bet === null) return;
+  const strikes = new Set();
+  while (strikes.size < 3) strikes.add(Math.floor(Math.random() * 16));
+  let hits = 0;
+  document.querySelectorAll('.lg-cell').forEach(function(c) {
+    const i = +c.dataset.i;
+    c.classList.remove('hit','miss');
+    if (strikes.has(i)) {
+      c.classList.add('hit');
+      if (window._lightningPicks.has(i)) hits++;
+    } else if (window._lightningPicks.has(i)) c.classList.add('miss');
+  });
+  const mults = [0, 1.8, 4.5, 12];
+  const mult = mults[hits] || 0;
+  const resEl = document.getElementById('liveResult');
+  if (mult > 0) {
+    const w = bet * mult;
+    pay(w);
+    if (resEl) { resEl.textContent = hits + ' trafień · ×' + mult; resEl.style.color = 'var(--green)'; }
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else {
+    if (resEl) { resEl.textContent = 'Piorun ominął'; resEl.style.color = 'var(--red)'; }
+    try { syncLoss(); } catch (e) {}
+    window._lastBet = null;
+    toast('−' + bet.toFixed(2) + ' zł', 'error');
+  }
+}
+function playFortuneOrb() {
   const bet = takeBet();
   if (bet === null) return;
   const active = document.querySelector('#livePick button.active');
-  const pick = active ? active.dataset.p : 'roll';
-  const d1 = 1 + Math.floor(Math.random() * 6);
-  const d2 = 1 + Math.floor(Math.random() * 6);
-  const el1 = document.getElementById('monoD1');
-  const el2 = document.getElementById('monoD2');
-  if (el1) { el1.classList.add('rolling'); el1.textContent = '🎲'; }
-  if (el2) { el2.classList.add('rolling'); el2.textContent = '🎲'; }
+  const pick = active ? active.dataset.p : 'low';
+  const orb = document.getElementById('fortuneOrb');
+  const inner = document.getElementById('orbInner');
+  if (orb) orb.classList.add('spinning');
+  const outcomes = ['low','low','low','mid','mid','high'];
+  const land = outcomes[Math.floor(Math.random() * outcomes.length)];
   setTimeout(function() {
-    if (el1) { el1.classList.remove('rolling'); el1.textContent = d1; }
-    if (el2) { el2.classList.remove('rolling'); el2.textContent = d2; }
-    const sum = d1 + d2;
-    // roll wins on 7+, chance on doubles, community on 2 or 12
-    let hit = false, mult = 1;
-    if (pick === 'roll' && sum >= 7) { hit = true; mult = 2; }
-    if (pick === 'chance' && d1 === d2) { hit = true; mult = 4; }
-    if (pick === 'comm' && (sum === 2 || sum === 12)) { hit = true; mult = 6; }
+    if (orb) orb.classList.remove('spinning');
+    if (inner) inner.textContent = land === 'low' ? '◆' : land === 'mid' ? '◇' : '★';
     const resEl = document.getElementById('liveResult');
-    if (hit) {
+    if (pick === land) {
+      const mult = pick === 'low' ? 1.5 : pick === 'mid' ? 3 : 8;
       const w = bet * mult;
       pay(w);
-      if (resEl) { resEl.textContent = d1 + '+' + d2 + ' · TRAFIONE ×' + mult; resEl.style.color = 'var(--green)'; }
+      if (resEl) { resEl.textContent = 'Przepowiednia trafiona ×' + mult; resEl.style.color = 'var(--green)'; }
       toast('+' + w.toFixed(2) + ' zł', 'success');
     } else {
-      if (resEl) { resEl.textContent = d1 + '+' + d2 + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
+      if (resEl) { resEl.textContent = 'Kula pokazała: ' + land; resEl.style.color = 'var(--red)'; }
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 1600);
+}
+function playDiceWar() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const active = document.querySelector('#livePick button.active');
+  const pick = active ? active.dataset.p : 'higher';
+  const you = 1 + Math.floor(Math.random() * 6);
+  const dealer = 1 + Math.floor(Math.random() * 6);
+  const yEl = document.getElementById('dwYou');
+  const dEl = document.getElementById('dwDealer');
+  if (yEl) { yEl.classList.add('rolling'); yEl.textContent = '🎲'; }
+  if (dEl) { dEl.classList.add('rolling'); dEl.textContent = '🎲'; }
+  setTimeout(function() {
+    if (yEl) { yEl.classList.remove('rolling'); yEl.textContent = you; }
+    if (dEl) { dEl.classList.remove('rolling'); dEl.textContent = dealer; }
+    let win = false, mult = 1.95;
+    if (pick === 'higher' && you > dealer) win = true;
+    if (pick === 'lower' && you < dealer) win = true;
+    if (pick === 'equal' && you === dealer) { win = true; mult = 6; }
+    const resEl = document.getElementById('liveResult');
+    if (win) {
+      const w = bet * mult;
+      pay(w);
+      if (resEl) { resEl.textContent = you + ' vs ' + dealer + ' · WYGRANA'; resEl.style.color = 'var(--green)'; }
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      if (resEl) { resEl.textContent = you + ' vs ' + dealer + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
       try { syncLoss(); } catch (e) {}
       window._lastBet = null;
       toast('−' + bet.toFixed(2) + ' zł', 'error');
     }
   }, 700);
 }
-
+window._pulseRAF = null;
+function startPulseCrash() {
+  if (window._pulseBusy) return;
+  const bet = takeBet();
+  if (bet === null) return;
+  window._pulseBusy = true;
+  const auto = parseFloat(document.getElementById('pulseCash').value) || 2;
+  const btn = document.getElementById('pulseBtn');
+  if (btn) { btn.textContent = 'WYPŁAĆ'; btn.classList.add('cashout-btn'); btn.onclick = cashPulse; }
+  let mult = 1;
+  const crashAt = Math.max(1.05, 0.97 / Math.max(0.01, Math.random()));
+  const start = performance.now();
+  const fill = document.getElementById('pulseFill');
+  const el = document.getElementById('pulseMult');
+  function frame(t) {
+    if (!window._pulseBusy) return;
+    const elapsed = (t - start) / 1000;
+    mult = Math.pow(Math.E, elapsed * 0.13);
+    if (el) {
+      el.textContent = mult.toFixed(2) + 'x';
+      el.style.color = mult > 2 ? 'var(--gold)' : 'var(--green)';
+    }
+    if (fill) fill.style.width = Math.min(100, (mult / Math.max(crashAt, auto)) * 100) + '%';
+    if (mult >= auto) {
+      cashPulse(true, bet, auto);
+      return;
+    }
+    if (mult >= crashAt) {
+      window._pulseBusy = false;
+      if (el) { el.textContent = 'CRASH @ ' + crashAt.toFixed(2) + 'x'; el.style.color = 'var(--red)'; }
+      if (btn) { btn.textContent = 'Start pulse'; btn.classList.remove('cashout-btn'); btn.onclick = startPulseCrash; }
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('Crash −' + bet.toFixed(2) + ' zł', 'error');
+      return;
+    }
+    window._pulseRAF = requestAnimationFrame(frame);
+  }
+  window._pulseBet = bet;
+  window._pulseMult = function(){ return mult; };
+  window._pulseRAF = requestAnimationFrame(frame);
+}
+function cashPulse(auto, betArg, multArg) {
+  if (!window._pulseBusy && !auto) return;
+  window._pulseBusy = false;
+  if (window._pulseRAF) cancelAnimationFrame(window._pulseRAF);
+  const bet = betArg || window._pulseBet;
+  const mult = multArg || (window._pulseMult ? window._pulseMult() : 1);
+  const w = bet * mult;
+  pay(w);
+  const el = document.getElementById('pulseMult');
+  if (el) { el.textContent = 'OUT @ ' + mult.toFixed(2) + 'x'; el.style.color = 'var(--green)'; }
+  const btn = document.getElementById('pulseBtn');
+  if (btn) { btn.textContent = 'Start pulse'; btn.classList.remove('cashout-btn'); btn.onclick = startPulseCrash; }
+  toast('+' + w.toFixed(2) + ' zł', 'success');
+}
+function playColorStorm() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const active = document.querySelector('#livePick button.active');
+  const pick = active ? active.dataset.p : 'purple';
+  const colors = ['purple','pink','cyan','gold'];
+  const map = { purple:'#a855f7', pink:'#ec4899', cyan:'#06b6d4', gold:'#f59e0b' };
+  const canvas = document.getElementById('stormCanvas');
+  if (!canvas) return;
+  canvas.innerHTML = '';
+  const drops = [];
+  for (let i = 0; i < 24; i++) {
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    drops.push(c);
+    const d = document.createElement('div');
+    d.className = 'storm-drop';
+    d.style.background = map[c];
+    d.style.animationDelay = (i * 0.04) + 's';
+    canvas.appendChild(d);
+  }
+  setTimeout(function() {
+    const counts = {};
+    drops.forEach(function(c){ counts[c] = (counts[c]||0)+1; });
+    let best = '', bestN = 0;
+    Object.keys(counts).forEach(function(c){ if (counts[c] > bestN) { bestN = counts[c]; best = c; } });
+    const resEl = document.getElementById('liveResult');
+    if (pick === best) {
+      const mult = 1.4 + bestN * 0.35;
+      const w = bet * mult;
+      pay(w);
+      if (resEl) { resEl.textContent = best.toUpperCase() + ' dominuje (' + bestN + ') · ×' + mult.toFixed(2); resEl.style.color = 'var(--green)'; }
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      if (resEl) { resEl.textContent = 'Dominanta: ' + best + ' (' + bestN + ')'; resEl.style.color = 'var(--red)'; }
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 1400);
+}
 
 function playGeneric(icon) {
   const bet = takeBet();
