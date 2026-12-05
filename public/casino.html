@@ -1246,11 +1246,295 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .user-name{max-width:42px}
 }
 
+
+/* ==================== ENHANCED ANIMATIONS & POLISH ==================== */
+@keyframes floatParticles{
+  0%{transform:translateY(0) translateX(0) scale(1);opacity:0}
+  20%{opacity:.7}
+  80%{opacity:.7}
+  100%{transform:translateY(-110vh) translateX(35px) scale(0.5);opacity:0}
+}
+.ambient-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient-particle{
+  position:absolute;bottom:-20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(167,139,250,0.85),rgba(124,58,237,0.1));
+  box-shadow:0 0 12px rgba(139,92,246,0.7);
+  animation:floatParticles linear infinite;
+}
+
+/* Shimmer & holographic sheen on cards */
+.game-card::after{
+  content:'';position:absolute;top:-50%;left:-75%;width:50%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:rotate(25deg);transition:left .65s ease;pointer-events:none;z-index:2;
+}
+.game-card:hover::after{left:140%}
+.game-card.locked::after{
+  top:0;left:0;width:100%;height:100%;transform:none;
+  content:'🔒 Zaloguj się';position:absolute;inset:0;
+  background:rgba(6,6,9,.78);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;opacity:0;transition:.22s;z-index:4;
+}
+.game-card.locked:hover::after{opacity:1}
+
+/* Win confetti / burst particles */
+.win-burst{position:fixed;pointer-events:none;z-index:300;font-size:18px;animation:burstFly .95s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes burstFly{
+  0%{opacity:1;transform:translate(0,0) scale(0.5) rotate(0deg)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(var(--rot))}
+}
+
+/* ==================== CHICKEN ROAD 2.0 (ENHANCED) ==================== */
+.chicken-arena{
+  width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;
+}
+.chicken-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(13,13,18,0.88);border:1px solid rgba(255,255,255,0.1);
+  border-radius:14px;padding:10px 16px;font-size:13px;font-weight:800;
+  box-shadow:0 6px 24px rgba(0,0,0,0.4);
+}
+.chicken-hud-pill{
+  display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+}
+.chicken-road-v2{
+  width:100%;height:310px;
+  background:linear-gradient(180deg,#081c15 0%,#122b20 18%,#1b1d26 18%,#1b1d26 82%,#0f291e 82%,#071710 100%);
+  border-radius:20px;position:relative;overflow:hidden;
+  border:2px solid rgba(74,222,128,0.28);
+  box-shadow:inset 0 0 60px rgba(0,0,0,0.75),0 18px 45px rgba(0,0,0,0.5);
+}
+.chicken-sky-decor{
+  position:absolute;top:6px;left:0;right:0;height:44px;display:flex;justify-content:space-around;
+  align-items:center;font-size:20px;opacity:0.75;pointer-events:none;
+}
+.chicken-lanes-wrap{
+  position:absolute;top:54px;bottom:58px;left:56px;right:56px;
+  display:flex;gap:4px;z-index:2;
+}
+.chicken-lane-col{
+  flex:1;position:relative;border-left:2px dashed rgba(255,255,255,0.16);
+  border-right:2px dashed rgba(255,255,255,0.16);
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.25));
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:8px 2px;transition:background .25s,box-shadow .25s;overflow:hidden;
+}
+.chicken-lane-col.passed{
+  background:linear-gradient(180deg,rgba(34,197,94,0.16),rgba(21,128,61,0.26));
+  border-color:rgba(74,222,128,0.45);
+}
+.chicken-lane-col.next{
+  background:linear-gradient(180deg,rgba(139,92,246,0.22),rgba(124,58,237,0.1));
+  box-shadow:inset 0 0 18px rgba(139,92,246,0.35);
+}
+.chicken-lane-col.dead{
+  background:linear-gradient(180deg,rgba(239,68,68,0.35),rgba(127,29,29,0.5));
+}
+.lane-mult-tag{
+  font-size:10px;font-weight:900;padding:3px 5px;border-radius:6px;
+  background:rgba(0,0,0,0.72);color:var(--gold);border:1px solid rgba(245,158,11,0.35);
+  z-index:4;white-space:nowrap;
+}
+.chicken-lane-col.passed .lane-mult-tag{background:#16a34a;color:#fff;border-color:#86efac}
+.chicken-lane-col.next .lane-mult-tag{background:var(--purple);color:#fff;border-color:#ddd6fe;animation:stepPulse 1.1s infinite}
+.lane-manhole{
+  width:26px;height:14px;border-radius:50%;background:#09090b;
+  border:2px solid #52525b;box-shadow:inset 0 2px 4px #000;z-index:2;
+}
+.chicken-lane-col.passed .lane-manhole{
+  background:radial-gradient(circle,#fde047,#ca8a04);border-color:#fef08a;
+  box-shadow:0 0 14px rgba(250,204,21,0.8);
+}
+.lane-barrier{
+  position:absolute;top:24px;font-size:18px;z-index:5;
+  animation:barrierDrop .35s cubic-bezier(.34,1.56,.64,1);
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,0.7));
+}
+@keyframes barrierDrop{from{transform:translateY(-28px) scale(0.4);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+
+.traffic-vehicle{
+  position:absolute;left:50%;transform:translateX(-50%);
+  font-size:28px;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,0.75));
+}
+.traffic-vehicle.dir-down{animation:driveDown linear infinite}
+.traffic-vehicle.dir-up{animation:driveUp linear infinite}
+@keyframes driveDown{0%{top:-42px}100%{top:215px}}
+@keyframes driveUp{0%{top:215px}100%{top:-42px}}
+
+.chicken-safe-zone{
+  position:absolute;top:54px;bottom:58px;width:52px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;
+  text-orientation:upright;z-index:2;
+}
+.chicken-safe-left{left:0;background:linear-gradient(90deg,#14532d,#166534);color:#bbf7d0;border-right:2px solid #4ade80}
+.chicken-safe-right{right:0;background:linear-gradient(270deg,#713f12,#a16207);color:#fef08a;border-left:2px solid #facc15}
+
+.chicken-hero{
+  position:absolute;top:50%;left:26px;transform:translate(-50%,-50%);
+  font-size:40px;z-index:6;
+  transition:left .42s cubic-bezier(.22,1,.36,1);
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,0.8));
+  pointer-events:none;
+}
+.chicken-hero.hop{animation:chickenHop .42s cubic-bezier(.22,1,.36,1)}
+@keyframes chickenHop{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  45%{transform:translate(-50%,-95%) scale(1.26) rotate(-12deg)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+}
+.chicken-feather{
+  position:absolute;font-size:16px;pointer-events:none;z-index:7;
+  animation:featherPop .75s ease-out forwards;
+}
+@keyframes featherPop{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(180deg) scale(0.4)}
+}
+
+/* ==================== 10 NEW DIVERSE GAMES CSS ==================== */
+/* 1. ROCKET ORBIT */
+.orbit-stage{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.orbit-space{
+  width:260px;height:260px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 50% 50%,#311042 0%,#0f172a 60%,#050508 100%);
+  border:2px solid rgba(167,139,250,0.35);
+  box-shadow:0 0 50px rgba(124,58,237,0.35),inset 0 0 40px rgba(0,0,0,0.8);
+  display:flex;align-items:center;justify-content:center;
+}
+.orbit-ring{position:absolute;inset:24px;border-radius:50%;border:1px dashed rgba(255,255,255,0.2)}
+.orbit-planet{font-size:48px;filter:drop-shadow(0 0 18px rgba(167,139,250,0.8));animation:diamondFloat 3s ease-in-out infinite}
+.orbit-ship{position:absolute;top:50%;left:50%;width:100%;height:100%;margin:-50% 0 0 -50%;pointer-events:none}
+.orbit-ship span{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:26px}
+.orbit-readout{position:absolute;bottom:34px;font-size:22px;font-weight:900;color:#fde047;text-shadow:0 2px 10px #000}
+
+/* 2. MEMORY PAIRS */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(340px,88vw)}
+.mem-card{
+  aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#2e1065,#1e1b4b);
+  border:2px solid rgba(167,139,250,0.35);display:flex;align-items:center;justify-content:center;
+  font-size:30px;cursor:pointer;transition:transform .28s cubic-bezier(.34,1.56,.64,1),background .25s;
+  user-select:none;box-shadow:0 6px 16px rgba(0,0,0,0.4);
+}
+.mem-card:hover:not(.open):not(.matched){transform:translateY(-3px) scale(1.04);border-color:#c4b5fd}
+.mem-card.open{background:linear-gradient(145deg,#1e293b,#0f172a);border-color:#38bdf8;transform:rotateY(180deg) scale(1.04)}
+.mem-card.matched{background:linear-gradient(145deg,#15803d,#14532d);border-color:#4ade80;box-shadow:0 0 20px rgba(34,197,94,0.5)}
+
+/* 3. PENALTY SHOOTOUT */
+.goal-box{
+  width:min(440px,92vw);height:220px;border-radius:18px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#064e3b 0%,#047857 65%,#16a34a 100%);
+  border:3px solid rgba(255,255,255,0.25);box-shadow:inset 0 0 40px rgba(0,0,0,0.5);
+}
+.goal-net{
+  position:absolute;top:16px;left:12%;right:12%;height:125px;
+  border:4px solid #fff;border-bottom:none;
+  background-image:linear-gradient(rgba(255,255,255,0.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.18) 1px,transparent 1px);
+  background-size:18px 18px;
+}
+.goal-targets{position:absolute;top:24px;left:14%;right:14%;height:110px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;z-index:3}
+.goal-zone{
+  border-radius:10px;border:2px dashed rgba(255,255,255,0.45);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;
+  cursor:pointer;background:rgba(0,0,0,0.18);transition:.2s;
+}
+.goal-zone:hover{background:rgba(250,204,21,0.32);border-color:#fde047;transform:scale(1.04)}
+.goal-keeper{
+  position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:44px;
+  transition:all .4s cubic-bezier(.22,1,.36,1);z-index:2;pointer-events:none;
+}
+.goal-ball{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:32px;
+  transition:all .45s cubic-bezier(.22,1,.36,1);z-index:4;pointer-events:none;
+}
+
+/* 4. SAFE CRACKER */
+.vault-dial{
+  width:180px;height:180px;border-radius:50%;margin:0 auto;
+  background:radial-gradient(circle at 35% 30%,#475569,#1e293b 65%,#0f172a);
+  border:8px solid #94a3b8;box-shadow:0 0 40px rgba(0,0,0,0.7),inset 0 0 25px #000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+}
+.vault-code-row{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.vault-digit{
+  width:52px;height:62px;border-radius:12px;background:var(--bg3);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fde047;
+}
+.vault-digit.cracked{border-color:#4ade80;background:rgba(34,197,94,0.2);color:#86efac;animation:gemPop .35s}
+
+/* 5. CYBER PACHINKO */
+.cyber-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(360px,90vw)}
+.cyber-node{
+  aspect-ratio:1;border-radius:12px;background:var(--bg3);border:1px solid rgba(6,182,212,0.35);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#67e8f9;
+  transition:all .22s;
+}
+.cyber-node.lit{background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;box-shadow:0 0 18px rgba(6,182,212,0.8);transform:scale(1.08)}
+.cyber-node.jackpot{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;box-shadow:0 0 24px rgba(245,158,11,0.9);transform:scale(1.14)}
+
+/* 6. TREASURE CHESTS */
+.chests-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chest-box{
+  width:105px;height:120px;border-radius:18px;background:linear-gradient(160deg,#451a03,#1c1917);
+  border:2px solid #d97706;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;cursor:pointer;transition:all .28s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+.chest-box:hover{transform:translateY(-8px) scale(1.06);border-color:#fde047;box-shadow:0 16px 35px rgba(245,158,11,0.4)}
+.chest-box .c-ico{font-size:44px;transition:transform .3s}
+.chest-box:hover .c-ico{transform:scale(1.15) rotate(-6deg)}
+
+/* 7. LASER DODGE */
+.laser-corridor{
+  width:min(420px,92vw);height:190px;border-radius:16px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#090d16,#111827);border:2px solid rgba(239,68,68,0.4);
+  display:grid;grid-template-columns:repeat(3,1fr);
+}
+.laser-lane{
+  border-right:1px solid rgba(255,255,255,0.08);position:relative;cursor:pointer;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;transition:background .2s;
+}
+.laser-lane:hover{background:rgba(139,92,246,0.14)}
+.laser-beam{
+  position:absolute;top:0;bottom:0;left:50%;width:8px;transform:translateX(-50%);
+  background:linear-gradient(180deg,#ef4444,#f87171,#ef4444);box-shadow:0 0 22px #ef4444;
+  animation:pop .2s ease;
+}
+
+/* 8. CARD DUEL 21 */
+.war-cards-stage{display:flex;gap:34px;align-items:center;justify-content:center}
+
+/* 9. LUCKY DART */
+.dart-board{
+  width:230px;height:230px;border-radius:50%;position:relative;margin:0 auto;
+  background:repeating-radial-gradient(circle,#ef4444 0 18px,#f8fafc 18px 36px,#16a34a 36px 54px,#0f172a 54px 72px);
+  border:8px solid #1e293b;box-shadow:0 0 40px rgba(0,0,0,0.65);
+}
+.dart-pin{
+  position:absolute;font-size:28px;transform:translate(-50%,-50%);
+  animation:gemPop .35s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 4px 6px #000);
+}
+
+/* 10. GEM ALCHEMY */
+.cauldron-box{
+  width:190px;height:190px;border-radius:50%;margin:0 auto;
+  background:radial-gradient(circle at 50% 35%,#34d399,#059669 55%,#064e3b);
+  border:4px solid #6ee7b7;box-shadow:0 0 50px rgba(16,185,129,0.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:58px;transition:transform .3s;
+}
+.cauldron-box.brewing{animation:shake .5s infinite}
+
 </style>
 </head>
 <body>
 <div class="bg-orbs"></div>
 <div class="bg-grid"></div>
+<div class="ambient-particles" id="ambientParticles"></div>
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
 
 <aside class="sidebar" id="appSidebar">
@@ -2159,7 +2443,17 @@ const shuffleGames = [
   { id: 'chicken', name: 'CHICKEN', icon: '🐔' },
   { id: 'bakara', name: 'BAKARA', icon: '🎴' },
   { id: 'ruletka', name: 'RULETKA', icon: '🎡' },
-  { id: 'wheel', name: 'WHEEL', icon: '⭕' }
+  { id: 'wheel', name: 'WHEEL', icon: '⭕' },
+  { id: 'orbit', name: 'ROCKET ORBIT', icon: '🛸', badge: 'NEW' },
+  { id: 'memory', name: 'MEMORY PAIRS', icon: '🧠', badge: 'FUN' },
+  { id: 'penalty', name: 'PENALTY KICK', icon: '⚽', badge: 'HOT' },
+  { id: 'vault', name: 'SAFE CRACKER', icon: '🔐', badge: '50x' },
+  { id: 'cybergrid', name: 'CYBER PULSE', icon: '💠', badge: 'NEW' },
+  { id: 'chests', name: 'PIRATE CHESTS', icon: '🏴‍☠️' },
+  { id: 'laserdodge', name: 'LASER DODGE', icon: '⚡', badge: 'NEW' },
+  { id: 'cardwar', name: 'HIGH CARD WAR', icon: '⚔️' },
+  { id: 'darts', name: 'LUCKY DARTS', icon: '🎯' },
+  { id: 'alchemy', name: 'GEM ALCHEMY', icon: '🧪', badge: '100x' }
 ];
 const slots = [
   { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'], mode: 'classic', badge: 'HIGH' },
@@ -2324,35 +2618,70 @@ function openGame(id, name, icon) {
   }
   else if (id === 'chicken') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Trudność</label>
-        <select id="chickenDiff"><option value="easy">Łatwy</option><option value="med" selected>Średni</option><option value="hard">Trudny</option></select>
+      <div class="form-group"><label>Poziom ryzyka (pasy ruchu)</label>
+        <select id="chickenDiff">
+          <option value="easy">Łatwy (7 pasów · 1.12x → 3.50x)</option>
+          <option value="med" selected>Średni (8 pasów · 1.20x → 9.50x)</option>
+          <option value="hard">Trudny (9 pasów · 1.45x → 65.0x)</option>
+          <option value="insane">Szalony (10 pasów · 1.85x → 500x)</option>
+        </select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" id="chickenStart" onclick="startChicken()">Start (stawka)</button>
-      <button class="btn btn-outline" style="width:100%;padding:13px;display:none" id="chickenGo" onclick="stepChicken()">Idź dalej →</button>
-      <button class="btn btn-green cashout-btn" style="width:100%;padding:13px;display:none" id="chickenCash" onclick="cashChicken()">Wypłać</button>`;
+      <button class="btn btn-purple" style="width:100%;padding:14px;font-size:15px" id="chickenStart" onclick="startChicken()">🐔 Wejdź na drogę</button>
+      <button class="btn btn-purple" style="width:100%;padding:14px;font-size:15px;display:none" id="chickenGo" onclick="stepChicken()">🦘 Skocz na następny pas →</button>
+      <button class="btn btn-green cashout-btn" style="width:100%;padding:14px;font-size:15px;display:none" id="chickenCash" onclick="cashChicken()">💰 Wypłać</button>
+      <div style="font-size:12px;color:var(--muted);line-height:1.4">Przeskakuj kolejne pasy autostrady! Każdy pas stawia barierkę ochronną za kurczakiem i zwiększa mnożnik.</div>`;
     vis.innerHTML = `
-      <div class="chicken-road" id="chickenRoad">
-        <div class="road-asphalt"></div>
-        <div class="lane-dash"></div>
-        <div class="chicken-sprite" id="chickenSprite">🐔</div>
-        <div class="chicken-car" id="chickenCar" style="display:none">🚗</div>
-        <div class="chicken-steps" id="chickenSteps"></div>
-      </div>
-      <div class="result-text" id="chickenResult">—</div>`;
+      <div class="chicken-arena">
+        <div class="chicken-hud">
+          <div class="chicken-hud-pill"><span>🛣️ Pas:</span><span id="chickenHudLane" style="color:#a78bfa">0 / 8</span></div>
+          <div class="chicken-hud-pill"><span>⚡ Mnożnik:</span><span id="chickenHudMult" style="color:var(--gold)">1.00x</span></div>
+          <div class="chicken-hud-pill"><span>💵 Wygrana:</span><span id="chickenHudWin" style="color:var(--green)">0.00 zł</span></div>
+        </div>
+        <div class="chicken-road-v2" id="chickenRoad">
+          <div class="chicken-sky-decor"><span>🌲</span><span>🚦</span><span>🏙️</span><span>🚦</span><span>🌲</span></div>
+          <div class="chicken-safe-zone chicken-safe-left">START</div>
+          <div class="chicken-lanes-wrap" id="chickenLanesWrap"></div>
+          <div class="chicken-safe-zone chicken-safe-right">META 🏆</div>
+          <div class="chicken-hero" id="chickenSprite">🐔</div>
+        </div>
+        <div class="result-text" id="chickenResult">Wybierz stawkę i wejdź na autostradę!</div>
+      </div>`;
     window._chickenPos = 0;
     window._chickenBet = 0;
     window._chickenAlive = false;
-    function rebuildChickenSteps() {
+    window.rebuildChickenRoad = function() {
       const d = document.getElementById('chickenDiff').value;
       let steps;
-      if (d === 'easy') steps = [1.10, 1.25, 1.45, 1.70, 2.05, 2.50, 3.10];
-      else if (d === 'hard') steps = [1.40, 2.10, 3.40, 5.80, 10.50, 20.00, 45.00, 100.00, 250.00];
-      else steps = [1.15, 1.40, 1.75, 2.20, 2.90, 3.80, 5.20, 7.50];
+      if (d === 'easy') steps = [1.12, 1.28, 1.48, 1.75, 2.10, 2.65, 3.50];
+      else if (d === 'hard') steps = [1.45, 2.15, 3.30, 5.20, 8.50, 14.5, 25.0, 42.0, 65.0];
+      else if (d === 'insane') steps = [1.85, 3.40, 6.50, 12.5, 24.0, 48.0, 95.0, 180, 320, 500];
+      else steps = [1.20, 1.48, 1.85, 2.35, 3.05, 4.10, 6.20, 9.50];
       window._chickenSteps = steps;
-      document.getElementById('chickenSteps').innerHTML = steps.map((s,i) => '<div class="chicken-step" data-i="'+i+'">'+s.toFixed(2)+'x</div>').join('');
-    }
-    rebuildChickenSteps();
-    document.getElementById('chickenDiff').onchange = rebuildChickenSteps;
+      const wrap = document.getElementById('chickenLanesWrap');
+      const vehicles = ['🚗','🚕','🚙','🏎️','🚐','🚓','🚚','🚑'];
+      wrap.innerHTML = steps.map((s, i) => {
+        const v1 = vehicles[(i * 3) % vehicles.length];
+        const v2 = vehicles[(i * 3 + 4) % vehicles.length];
+        const dir = i % 2 === 0 ? 'dir-down' : 'dir-up';
+        const dur = (1.6 + (i % 4) * 0.35).toFixed(2);
+        const delay1 = -(i * 0.45).toFixed(2);
+        const delay2 = -(i * 0.45 + parseFloat(dur) / 2).toFixed(2);
+        return `<div class="chicken-lane-col" data-i="${i}">
+          <div class="lane-mult-tag">${s.toFixed(2)}x</div>
+          <div class="traffic-vehicle ${dir}" style="animation-duration:${dur}s;animation-delay:${delay1}s">${v1}</div>
+          <div class="traffic-vehicle ${dir}" style="animation-duration:${dur}s;animation-delay:${delay2}s">${v2}</div>
+          <div class="lane-manhole"></div>
+        </div>`;
+      }).join('');
+      const hudLane = document.getElementById('chickenHudLane');
+      if (hudLane) hudLane.textContent = '0 / ' + steps.length;
+      const sp = document.getElementById('chickenSprite');
+      if (sp) { sp.style.left = '26px'; sp.textContent = '🐔'; }
+    };
+    window.rebuildChickenRoad();
+    document.getElementById('chickenDiff').onchange = function() {
+      if (!window._chickenAlive) window.rebuildChickenRoad();
+    };
   }
   else if (id === 'crash') {
     ctrl.innerHTML = betHTML + `
@@ -2725,6 +3054,136 @@ function openGame(id, name, icon) {
     });
   }
 
+  else if (id === 'orbit') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Cel orbity (mnożnik)</label>
+        <input type="number" id="orbitTarget" value="2.50" step="0.25" min="1.2" max="100">
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playOrbit()">🚀 Wystrzel statek</button>`;
+    vis.innerHTML = `
+      <div class="orbit-stage">
+        <div class="orbit-space">
+          <div class="orbit-ring"></div>
+          <div class="orbit-planet">🪐</div>
+          <div class="orbit-ship" id="orbitShip"><span>🛸</span></div>
+          <div class="orbit-readout" id="orbitReadout">1.00x</div>
+        </div>
+        <div class="result-text" id="orbitResult">Ustaw cel orbity i leć!</div>
+      </div>`;
+  }
+  else if (id === 'memory') {
+    ctrl.innerHTML = betHTML + `
+      <button class="btn btn-purple" style="width:100%;padding:13px" id="memStartBtn" onclick="startMemory()">🧠 Nowa plansza (6 prób)</button>
+      <div style="font-size:12px;color:var(--muted)" id="memInfo">Znajdź pary symboli! Każda para podbija mnożnik.</div>`;
+    vis.innerHTML = `
+      <div class="mem-grid" id="memGrid"></div>
+      <div class="result-text" id="memResult">Kliknij „Nowa plansza”</div>`;
+    buildMemoryPreview();
+  }
+  else if (id === 'penalty') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Seria rzutów karnych</label>
+        <select id="penMode"><option value="single">Pojedynczy strzał (2.80x)</option><option value="top">Okienko górne (4.20x)</option></select>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">Kliknij wybrany sektor bramki, żeby oddać strzał!</div>`;
+    vis.innerHTML = `
+      <div class="goal-box">
+        <div class="goal-net"></div>
+        <div class="goal-targets">
+          <div class="goal-zone" onclick="shootPenalty(0)">↖ LEWY GÓRNY</div>
+          <div class="goal-zone" onclick="shootPenalty(1)">↑ ŚRODEK</div>
+          <div class="goal-zone" onclick="shootPenalty(2)">↗ PRAWY GÓRNY</div>
+          <div class="goal-zone" onclick="shootPenalty(3)">↙ LEWY DOLNY</div>
+          <div class="goal-zone" onclick="shootPenalty(4)">↓ PANENKA</div>
+          <div class="goal-zone" onclick="shootPenalty(5)">↘ PRAWY DOLNY</div>
+        </div>
+        <div class="goal-keeper" id="goalKeeper">🧤</div>
+        <div class="goal-ball" id="goalBall">⚽</div>
+      </div>
+      <div class="result-text" id="penResult">Wybierz róg bramki!</div>`;
+  }
+  else if (id === 'vault') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Poziom zabezpieczeń</label>
+        <select id="vaultDiff"><option value="3">3 cyfry (4.5x)</option><option value="4" selected>4 cyfry (12x)</option><option value="5">5 cyfr (50x)</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="crackVault()">🔓 Włam się do sejfu</button>`;
+    vis.innerHTML = `
+      <div style="text-align:center">
+        <div class="vault-dial" id="vaultDial"><span style="font-size:38px">🔐</span><span style="font-size:11px;color:#94a3b8;font-weight:800">VAULT-X</span></div>
+        <div class="vault-code-row" id="vaultDigits"><div class="vault-digit">?</div><div class="vault-digit">?</div><div class="vault-digit">?</div><div class="vault-digit">?</div></div>
+        <div class="result-text" id="vaultResult">—</div>
+      </div>`;
+  }
+  else if (id === 'cybergrid') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Liczba impulsów</label>
+        <select id="cyberPulses"><option value="5">5 impulsów</option><option value="8" selected>8 impulsów</option><option value="12">12 impulsów</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCyberGrid()">💠 Uruchom matrycę</button>`;
+    vis.innerHTML = `
+      <div class="cyber-grid" id="cyberGrid"></div>
+      <div class="result-text" id="cyberResult">—</div>`;
+    buildCyberGrid();
+  }
+  else if (id === 'chests') {
+    ctrl.innerHTML = betHTML + `
+      <div style="font-size:12px;color:var(--muted)">Wybierz jedną z 3 skrzyń piratów. W środku kryje się złoto (do 10x) albo pułapka!</div>`;
+    vis.innerHTML = `
+      <div style="text-align:center">
+        <div class="chests-row" id="chestsRow">
+          <div class="chest-box" onclick="openPirateChest(0)"><div class="c-ico">🧰</div><div style="font-size:12px;font-weight:800">SKRZYNIA I</div></div>
+          <div class="chest-box" onclick="openPirateChest(1)"><div class="c-ico">🧰</div><div style="font-size:12px;font-weight:800">SKRZYNIA II</div></div>
+          <div class="chest-box" onclick="openPirateChest(2)"><div class="c-ico">🧰</div><div style="font-size:12px;font-weight:800">SKRZYNIA III</div></div>
+        </div>
+        <div class="result-text" id="chestResult">Kliknij wybraną skrzynię!</div>
+      </div>`;
+  }
+  else if (id === 'laserdodge') {
+    ctrl.innerHTML = betHTML + `
+      <button class="btn btn-purple" style="width:100%;padding:13px" id="laserStartBtn" onclick="startLaserDodge()">⚡ Wejdź do korytarza</button>
+      <button class="btn btn-green cashout-btn" style="width:100%;padding:13px;display:none" id="laserCashBtn" onclick="cashLaserDodge()">💰 Wypłać</button>
+      <div style="font-size:12px;color:var(--muted)" id="laserInfo">Wybieraj bezpieczny tor (1, 2 lub 3), unikając laserów!</div>`;
+    vis.innerHTML = `
+      <div class="laser-corridor" id="laserCorridor">
+        <div class="laser-lane" onclick="pickLaserLane(0)"><span style="font-size:12px;font-weight:800;color:var(--muted)">TOR 1</span></div>
+        <div class="laser-lane" onclick="pickLaserLane(1)"><span style="font-size:12px;font-weight:800;color:var(--muted)">TOR 2</span></div>
+        <div class="laser-lane" onclick="pickLaserLane(2)"><span style="font-size:12px;font-weight:800;color:var(--muted)">TOR 3</span></div>
+      </div>
+      <div class="result-text" id="laserResult">Kliknij „Wejdź do korytarza”</div>`;
+  }
+  else if (id === 'cardwar') {
+    ctrl.innerHTML = betHTML + `
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCardWar()">⚔️ Bitwa kart (2.00x)</button>`;
+    vis.innerHTML = `
+      <div class="war-cards-stage">
+        <div style="text-align:center"><div class="bj-label">TWOJA KARTA</div><div id="warYou"><div class="playing-card back"></div></div></div>
+        <div style="font-size:24px;font-weight:900;color:var(--purple-light)">VS</div>
+        <div style="text-align:center"><div class="bj-label">KRUPIER</div><div id="warCpu"><div class="playing-card back"></div></div></div>
+      </div>
+      <div class="result-text" id="warResult">—</div>`;
+  }
+  else if (id === 'darts') {
+    ctrl.innerHTML = betHTML + `
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="throwDart()">🎯 Rzuć lotką</button>`;
+    vis.innerHTML = `
+      <div style="text-align:center">
+        <div class="dart-board" id="dartBoard"></div>
+        <div class="result-text" id="dartResult">Traf w środek tarczy (Bullseye = 15x)!</div>
+      </div>`;
+  }
+  else if (id === 'alchemy') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Składnik eliksiru</label>
+        <select id="alchemyHerb"><option value="safe">Zioło Mocy (stabilne · do 4x)</option><option value="wild">Smoczy Pył (ryzykowne · do 100x)</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="brewAlchemy()">🧪 Warz eliksir</button>`;
+    vis.innerHTML = `
+      <div style="text-align:center">
+        <div class="cauldron-box" id="cauldronBox">🧪</div>
+        <div class="result-text" id="alchemyResult">Wrzuć składnik do kotła!</div>
+      </div>`;
+  }
   else {
 
     ctrl.innerHTML = betHTML + `<button class="btn btn-purple" style="width:100%;padding:13px;margin-top:4px" onclick="playGeneric('${icon}')">Graj</button>`;
@@ -3127,7 +3586,38 @@ function playBaccarat(side) {
   else toast('−' + bet.toFixed(2) + ' zł', 'error');
 }
 
-/* CHICKEN */
+/* CHICKEN ROAD 2.0 */
+function spawnChickenFeathers(xPx, yPx, emoji) {
+  const road = document.getElementById('chickenRoad');
+  if (!road) return;
+  for (let i = 0; i < 8; i++) {
+    const f = document.createElement('div');
+    f.className = 'chicken-feather';
+    f.textContent = emoji || '🪶';
+    f.style.left = xPx + 'px';
+    f.style.top = yPx + 'px';
+    const ang = (Math.PI * 2 * i) / 8;
+    const dist = 35 + Math.random() * 45;
+    f.style.setProperty('--fx', Math.cos(ang) * dist + 'px');
+    f.style.setProperty('--fy', Math.sin(ang) * dist + 'px');
+    road.appendChild(f);
+    setTimeout(() => f.remove(), 800);
+  }
+}
+function updateChickenHud() {
+  const steps = window._chickenSteps || [];
+  const pos = window._chickenPos || 0;
+  const mult = pos > 0 ? steps[pos - 1] : 1.00;
+  const win = (window._chickenBet || 0) * mult;
+  const lEl = document.getElementById('chickenHudLane');
+  const mEl = document.getElementById('chickenHudMult');
+  const wEl = document.getElementById('chickenHudWin');
+  const cBtn = document.getElementById('chickenCash');
+  if (lEl) lEl.textContent = pos + ' / ' + steps.length;
+  if (mEl) mEl.textContent = mult.toFixed(2) + 'x';
+  if (wEl) wEl.textContent = (pos > 0 ? win.toFixed(2) : '0.00') + ' zł';
+  if (cBtn && pos > 0) cBtn.textContent = '💰 Wypłać ' + win.toFixed(2) + ' zł (' + mult.toFixed(2) + 'x)';
+}
 function startChicken() {
   if (window._chickenAlive) return;
   const bet = takeBet();
@@ -3135,67 +3625,94 @@ function startChicken() {
   window._chickenBet = bet;
   window._chickenPos = 0;
   window._chickenAlive = true;
+  if (window.rebuildChickenRoad) window.rebuildChickenRoad();
   document.getElementById('chickenStart').style.display = 'none';
   document.getElementById('chickenGo').style.display = 'block';
   document.getElementById('chickenCash').style.display = 'block';
-  document.getElementById('chickenResult').textContent = '';
-  document.getElementById('chickenSprite').textContent = '🐔';
-  document.getElementById('chickenSprite').style.left = '6%';
-  document.querySelectorAll('.chicken-step').forEach(function(s, i) {
-    s.className = 'chicken-step' + (i === 0 ? ' next' : '');
-  });
+  document.getElementById('chickenCash').textContent = '💰 Wypłać (najpierw 1 skok)';
+  document.getElementById('chickenResult').textContent = 'Skocz na pas #1!';
+  document.getElementById('chickenResult').style.color = 'var(--purple-light)';
+  const lanes = document.querySelectorAll('.chicken-lane-col');
+  if (lanes[0]) lanes[0].classList.add('next');
+  updateChickenHud();
 }
 function stepChicken() {
-  if (!window._chickenAlive) return;
+  if (!window._chickenAlive || window._chickenStepping) return;
+  window._chickenStepping = true;
   const diff = document.getElementById('chickenDiff').value;
   let death;
-  if (diff === 'easy') death = 0.12;
-  else if (diff === 'hard') death = 0.22 + window._chickenPos * 0.07;
-  else death = 0.18 + window._chickenPos * 0.02;
-  if (death > 0.72) death = 0.72;
+  if (diff === 'easy') death = 0.13 + window._chickenPos * 0.015;
+  else if (diff === 'hard') death = 0.25 + window._chickenPos * 0.055;
+  else if (diff === 'insane') death = 0.34 + window._chickenPos * 0.06;
+  else death = 0.18 + window._chickenPos * 0.025;
+  if (death > 0.78) death = 0.78;
+
   const steps = window._chickenSteps;
-  const car = document.getElementById('chickenCar');
-  car.style.display = 'block';
-  car.style.transition = 'none';
-  car.style.left = '-18%';
-  void car.offsetWidth;
-  car.style.transition = 'left .85s linear';
-  car.style.left = '110%';
+  const road = document.getElementById('chickenRoad');
+  const sprite = document.getElementById('chickenSprite');
+  const lanes = document.querySelectorAll('.chicken-lane-col');
+  const targetLane = lanes[window._chickenPos];
+
+  // Move chicken onto target lane center
+  if (road && targetLane && sprite) {
+    const rRect = road.getBoundingClientRect();
+    const lRect = targetLane.getBoundingClientRect();
+    const centerX = (lRect.left - rRect.left) + lRect.width / 2;
+    sprite.classList.remove('hop');
+    void sprite.offsetWidth;
+    sprite.classList.add('hop');
+    sprite.style.left = centerX + 'px';
+  }
+
   document.getElementById('chickenGo').disabled = true;
   setTimeout(function() {
-    car.style.display = 'none';
+    window._chickenStepping = false;
     document.getElementById('chickenGo').disabled = false;
+    const rRect = road ? road.getBoundingClientRect() : { width: 500, height: 300 };
+    const curX = parseFloat(sprite.style.left) || 120;
+
     if (Math.random() < death) {
-      const lanes = document.querySelectorAll('.chicken-step');
-      if (lanes[window._chickenPos]) {
-        lanes[window._chickenPos].classList.remove('next');
-        lanes[window._chickenPos].classList.add('dead');
+      if (targetLane) {
+        targetLane.classList.remove('next');
+        targetLane.classList.add('dead');
       }
-      document.getElementById('chickenSprite').textContent = '💥';
+      sprite.textContent = '💥';
+      spawnChickenFeathers(curX, rRect.height * 0.5, '🪶');
       window._chickenAlive = false;
       document.getElementById('chickenStart').style.display = 'block';
       document.getElementById('chickenGo').style.display = 'none';
       document.getElementById('chickenCash').style.display = 'none';
-      document.getElementById('chickenResult').textContent = 'Rozjechany!';
+      document.getElementById('chickenResult').textContent = '💥 BUM! Rozjechany na pasie #' + (window._chickenPos + 1);
       document.getElementById('chickenResult').style.color = 'var(--red)';
       toast('−' + window._chickenBet.toFixed(2) + ' zł', 'error');
-      setTimeout(function(){ document.getElementById('chickenSprite').textContent = '🐔'; }, 900);
     } else {
+      if (targetLane) {
+        targetLane.classList.remove('next');
+        targetLane.classList.add('passed');
+        // Stop traffic on passed lane with safety barrier
+        targetLane.querySelectorAll('.traffic-vehicle').forEach(v => v.style.display = 'none');
+        const bar = document.createElement('div');
+        bar.className = 'lane-barrier';
+        bar.textContent = '🚧';
+        targetLane.appendChild(bar);
+      }
+      spawnChickenFeathers(curX, rRect.height * 0.5, '✨');
       window._chickenPos++;
-      const lanes = document.querySelectorAll('.chicken-step');
-      lanes.forEach(function(l, i) {
-        l.classList.remove('next');
-        if (i < window._chickenPos) l.classList.add('passed');
-        else if (i === window._chickenPos) l.classList.add('next');
-      });
-      document.getElementById('chickenSprite').style.left = (6 + window._chickenPos * (80 / steps.length)) + '%';
-      if (window._chickenPos >= steps.length) cashChicken();
+      if (lanes[window._chickenPos]) lanes[window._chickenPos].classList.add('next');
+      updateChickenHud();
+      if (window._chickenPos >= steps.length) {
+        if (sprite && road) sprite.style.left = (road.offsetWidth - 26) + 'px';
+        cashChicken();
+      } else {
+        document.getElementById('chickenResult').textContent = '✅ Bezpiecznie! ' + steps[window._chickenPos - 1].toFixed(2) + 'x';
+        document.getElementById('chickenResult').style.color = 'var(--green)';
+      }
     }
-  }, 900);
+  }, 430);
 }
 function cashChicken() {
   if (!window._chickenAlive || window._chickenPos < 1) {
-    if (window._chickenAlive && window._chickenPos === 0) toast('Przejdź choć jeden krok', 'error');
+    if (window._chickenAlive && window._chickenPos === 0) toast('Przejdź choć jeden pas!', 'error');
     return;
   }
   const steps = window._chickenSteps;
@@ -3203,10 +3720,11 @@ function cashChicken() {
   const w = window._chickenBet * m;
   pay(w);
   window._chickenAlive = false;
+  triggerWinBurst('🐔');
   document.getElementById('chickenStart').style.display = 'block';
   document.getElementById('chickenGo').style.display = 'none';
   document.getElementById('chickenCash').style.display = 'none';
-  document.getElementById('chickenResult').textContent = 'Wypłata ' + m.toFixed(2) + 'x';
+  document.getElementById('chickenResult').textContent = '🏆 Wypłata +' + w.toFixed(2) + ' zł (' + m.toFixed(2) + 'x)';
   document.getElementById('chickenResult').style.color = 'var(--green)';
   toast('+' + w.toFixed(2) + ' zł', 'success');
 }
@@ -4427,6 +4945,432 @@ function playGeneric(icon) {
   }
 }
 
+
+
+/* ==================== WIN BURST & AMBIENT PARTICLES ==================== */
+function triggerWinBurst(emoji) {
+  const icons = [emoji || '💎', '✨', '🪙', '⭐', '🔥'];
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div');
+    el.className = 'win-burst';
+    el.textContent = icons[i % icons.length];
+    el.style.left = (45 + (Math.random() - 0.5) * 20) + 'vw';
+    el.style.top = (45 + (Math.random() - 0.5) * 15) + 'vh';
+    const ang = (Math.PI * 2 * i) / 16;
+    const dist = 90 + Math.random() * 140;
+    el.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+    el.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+}
+(function initAmbientParticles() {
+  const box = document.getElementById('ambientParticles');
+  if (!box) return;
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'ambient-particle';
+    const size = 3 + Math.random() * 5;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.animationDuration = (12 + Math.random() * 16) + 's';
+    p.style.animationDelay = (-Math.random() * 20) + 's';
+    box.appendChild(p);
+  }
+})();
+
+/* ==================== 10 NEW GAMES LOGIC ==================== */
+/* 1. ROCKET ORBIT */
+function playOrbit() {
+  if (window._orbitBusy) return;
+  const bet = takeBet();
+  if (bet === null) return;
+  window._orbitBusy = true;
+  const target = Math.max(1.2, parseFloat(document.getElementById('orbitTarget').value) || 2.5);
+  const land = Math.max(1.0, 0.96 / Math.max(0.01, Math.random()));
+  const ship = document.getElementById('orbitShip');
+  const read = document.getElementById('orbitReadout');
+  const res = document.getElementById('orbitResult');
+  let cur = 1.0, deg = 0;
+  const iv = setInterval(() => {
+    deg += 18;
+    cur += Math.max(0.04, cur * 0.06);
+    if (ship) ship.style.transform = 'rotate(' + deg + 'deg)';
+    if (read) read.textContent = Math.min(cur, land).toFixed(2) + 'x';
+    if (cur >= land) {
+      clearInterval(iv);
+      window._orbitBusy = false;
+      if (read) read.textContent = land.toFixed(2) + 'x';
+      if (land >= target) {
+        const w = bet * target;
+        pay(w);
+        triggerWinBurst('🛸');
+        if (res) { res.textContent = '🪐 Orbita osiągnięta! +' + w.toFixed(2) + ' zł'; res.style.color = 'var(--green)'; }
+        toast('+' + w.toFixed(2) + ' zł', 'success');
+      } else {
+        if (res) { res.textContent = '💥 Spadł przy ' + land.toFixed(2) + 'x'; res.style.color = 'var(--red)'; }
+        toast('−' + bet.toFixed(2) + ' zł', 'error');
+      }
+    }
+  }, 45);
+}
+
+/* 2. MEMORY PAIRS */
+function buildMemoryPreview() {
+  const g = document.getElementById('memGrid');
+  if (!g) return;
+  g.innerHTML = Array.from({length: 12}, () => '<div class="mem-card">❓</div>').join('');
+}
+function startMemory() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const icons = ['💎','👑','🔥','⚡','🍀','🦄'];
+  const deck = icons.concat(icons).sort(() => Math.random() - 0.5);
+  window._memState = { bet, deck, open: [], matched: new Set(), tries: 6, lock: false };
+  const g = document.getElementById('memGrid');
+  g.innerHTML = deck.map((_, i) => `<div class="mem-card" data-i="${i}" onclick="flipMemory(${i})">❓</div>`).join('');
+  document.getElementById('memInfo').textContent = 'Pozostałe pudła: 6 · Pary: 0/6';
+  document.getElementById('memResult').textContent = 'Szukaj par!';
+  document.getElementById('memResult').style.color = 'var(--purple-light)';
+}
+function flipMemory(idx) {
+  const st = window._memState;
+  if (!st || st.lock || st.matched.has(idx) || st.open.includes(idx)) return;
+  const cards = document.querySelectorAll('.mem-card');
+  cards[idx].classList.add('open');
+  cards[idx].textContent = st.deck[idx];
+  st.open.push(idx);
+  if (st.open.length === 2) {
+    st.lock = true;
+    const [a, b] = st.open;
+    setTimeout(() => {
+      if (st.deck[a] === st.deck[b]) {
+        st.matched.add(a); st.matched.add(b);
+        cards[a].classList.add('matched'); cards[b].classList.add('matched');
+      } else {
+        cards[a].classList.remove('open'); cards[a].textContent = '❓';
+        cards[b].classList.remove('open'); cards[b].textContent = '❓';
+        st.tries--;
+      }
+      st.open = [];
+      st.lock = false;
+      const pairs = st.matched.size / 2;
+      document.getElementById('memInfo').textContent = `Pozostałe pudła: ${st.tries} · Pary: ${pairs}/6`;
+      if (pairs === 6 || st.tries <= 0) {
+        const mults = [0, 0.5, 1.2, 2.2, 4.0, 7.5, 15.0];
+        const m = mults[pairs] || 0;
+        if (m > 0) {
+          const w = st.bet * m;
+          pay(w);
+          triggerWinBurst('🧠');
+          document.getElementById('memResult').textContent = `Koniec! ${pairs} par → ${m}x (+${w.toFixed(2)} zł)`;
+          document.getElementById('memResult').style.color = 'var(--green)';
+          toast('+' + w.toFixed(2) + ' zł', 'success');
+        } else {
+          document.getElementById('memResult').textContent = 'Brak par!';
+          document.getElementById('memResult').style.color = 'var(--red)';
+          toast('−' + st.bet.toFixed(2) + ' zł', 'error');
+        }
+        window._memState = null;
+      }
+    }, 550);
+  }
+}
+
+/* 3. PENALTY SHOOTOUT */
+function shootPenalty(zone) {
+  if (window._penBusy) return;
+  const bet = takeBet();
+  if (bet === null) return;
+  window._penBusy = true;
+  const mode = document.getElementById('penMode').value;
+  const keeper = document.getElementById('goalKeeper');
+  const ball = document.getElementById('goalBall');
+  const col = zone % 3;
+  const row = Math.floor(zone / 3);
+  const targetLeft = col === 0 ? '25%' : col === 2 ? '75%' : '50%';
+  const targetTop = row === 0 ? '42px' : '98px';
+  const saved = mode === 'top' ? Math.random() < 0.76 : Math.random() < 0.64;
+  const keeperLeft = saved ? targetLeft : (col === 0 ? '72%' : '28%');
+
+  if (ball) { ball.style.bottom = 'auto'; ball.style.top = targetTop; ball.style.left = targetLeft; ball.style.transform = 'translateX(-50%) scale(0.7)'; }
+  if (keeper) { keeper.style.left = keeperLeft; keeper.style.top = saved ? targetTop : '76px'; }
+
+  setTimeout(() => {
+    const res = document.getElementById('penResult');
+    if (!saved) {
+      const mult = mode === 'top' ? 4.2 : 2.8;
+      const w = bet * mult;
+      pay(w);
+      triggerWinBurst('⚽');
+      if (res) { res.textContent = '⚽ GOOOL! +' + w.toFixed(2) + ' zł'; res.style.color = 'var(--green)'; }
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      if (res) { res.textContent = '🧤 Bramkarz obronił!'; res.style.color = 'var(--red)'; }
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+    setTimeout(() => {
+      if (ball) { ball.style.top = 'auto'; ball.style.bottom = '14px'; ball.style.left = '50%'; ball.style.transform = 'translateX(-50%) scale(1)'; }
+      if (keeper) { keeper.style.left = '50%'; keeper.style.top = '64px'; }
+      window._penBusy = false;
+    }, 650);
+  }, 480);
+}
+
+/* 4. SAFE CRACKER */
+function crackVault() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const len = parseInt(document.getElementById('vaultDiff').value, 10) || 4;
+  const dial = document.getElementById('vaultDial');
+  const box = document.getElementById('vaultDigits');
+  if (dial) dial.style.transform = 'rotate(' + (360 + Math.random() * 360) + 'deg)';
+  const winChance = len === 3 ? 0.21 : len === 4 ? 0.08 : 0.019;
+  const win = Math.random() < winChance;
+  const mult = len === 3 ? 4.5 : len === 4 ? 12 : 50;
+  let html = '';
+  for (let i = 0; i < len; i++) {
+    const d = win ? 7 : Math.floor(Math.random() * 10);
+    html += `<div class="vault-digit ${win ? 'cracked' : ''}">${d}</div>`;
+  }
+  box.innerHTML = html;
+  const res = document.getElementById('vaultResult');
+  if (win) {
+    const w = bet * mult;
+    pay(w);
+    triggerWinBurst('💰');
+    res.textContent = '🔓 SEJF OTWARTY! +' + w.toFixed(2) + ' zł';
+    res.style.color = 'var(--green)';
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else {
+    res.textContent = '🔒 Zły szyfr — alarm!';
+    res.style.color = 'var(--red)';
+    toast('−' + bet.toFixed(2) + ' zł', 'error');
+  }
+}
+
+/* 5. CYBER PULSE */
+function buildCyberGrid() {
+  const g = document.getElementById('cyberGrid');
+  if (!g) return;
+  const mults = [0.2, 0.5, 1.2, 2.0, 0.2, 0.8, 1.5, 5.0, 1.5, 0.8, 0.3, 2.5, 15.0, 2.5, 0.3, 0.8, 1.5, 5.0, 1.5, 0.8, 0.2, 0.5, 1.2, 2.0, 0.2];
+  g.innerHTML = mults.map((m, i) => `<div class="cyber-node" data-i="${i}">${m}x</div>`).join('');
+  window._cyberMults = mults;
+}
+function playCyberGrid() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const pulses = parseInt(document.getElementById('cyberPulses').value, 10) || 8;
+  const nodes = document.querySelectorAll('.cyber-node');
+  nodes.forEach(n => n.classList.remove('lit', 'jackpot'));
+  let idx = 12;
+  for (let s = 0; s < pulses; s++) {
+    const delta = [-5, -1, 1, 5][Math.floor(Math.random() * 4)];
+    const next = idx + delta;
+    if (next >= 0 && next < 25) idx = next;
+    nodes[idx].classList.add('lit');
+  }
+  nodes[idx].classList.add('jackpot');
+  const m = window._cyberMults[idx] || 0;
+  const w = bet * m;
+  const res = document.getElementById('cyberResult');
+  if (m >= 1) {
+    pay(w);
+    triggerWinBurst('💠');
+    res.textContent = `Węzeł #${idx + 1} → ${m}x (+${w.toFixed(2)} zł)`;
+    res.style.color = 'var(--green)';
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else {
+    if (w > 0) pay(w);
+    res.textContent = `Węzeł #${idx + 1} → ${m}x`;
+    res.style.color = 'var(--red)';
+    toast('−' + (bet - w).toFixed(2) + ' zł', 'error');
+  }
+}
+
+/* 6. PIRATE CHESTS */
+function openPirateChest(idx) {
+  const bet = takeBet();
+  if (bet === null) return;
+  const outcomes = [0, 2.4, 5.0].sort(() => Math.random() - 0.5);
+  const boxes = document.querySelectorAll('.chest-box');
+  boxes.forEach((b, i) => {
+    const m = outcomes[i];
+    b.innerHTML = `<div class="c-ico">${m > 0 ? '👑' : '💀'}</div><div style="font-size:13px;font-weight:900;color:${m > 0 ? 'var(--green)' : 'var(--red)'}">${m > 0 ? m + 'x' : 'PUSTO'}</div>`;
+  });
+  const picked = outcomes[idx];
+  const res = document.getElementById('chestResult');
+  if (picked > 0) {
+    const w = bet * picked;
+    pay(w);
+    triggerWinBurst('👑');
+    res.textContent = '🏴‍☠️ Skarb! +' + w.toFixed(2) + ' zł';
+    res.style.color = 'var(--green)';
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else {
+    res.textContent = '💀 Pułapka piratów!';
+    res.style.color = 'var(--red)';
+    toast('−' + bet.toFixed(2) + ' zł', 'error');
+  }
+  setTimeout(() => {
+    boxes.forEach((b, i) => {
+      b.innerHTML = `<div class="c-ico">🧰</div><div style="font-size:12px;font-weight:800">SKRZYNIA ${['I','II','III'][i]}</div>`;
+    });
+  }, 1500);
+}
+
+/* 7. LASER DODGE */
+function startLaserDodge() {
+  const bet = takeBet();
+  if (bet === null) return;
+  window._laserState = { bet, step: 0, mult: 1.0, alive: true };
+  document.getElementById('laserStartBtn').style.display = 'none';
+  document.getElementById('laserCashBtn').style.display = 'block';
+  document.getElementById('laserResult').textContent = 'Wybierz tor 1, 2 lub 3!';
+  document.getElementById('laserResult').style.color = 'var(--purple-light)';
+  document.querySelectorAll('.laser-beam').forEach(b => b.remove());
+}
+function pickLaserLane(lane) {
+  const st = window._laserState;
+  if (!st || !st.alive) return;
+  const lanes = document.querySelectorAll('.laser-lane');
+  document.querySelectorAll('.laser-beam').forEach(b => b.remove());
+  const laser = Math.floor(Math.random() * 3);
+  const beam = document.createElement('div');
+  beam.className = 'laser-beam';
+  lanes[laser].appendChild(beam);
+  if (lane === laser) {
+    st.alive = false;
+    document.getElementById('laserStartBtn').style.display = 'block';
+    document.getElementById('laserCashBtn').style.display = 'none';
+    document.getElementById('laserResult').textContent = '⚡ Trafiony laserem!';
+    document.getElementById('laserResult').style.color = 'var(--red)';
+    toast('−' + st.bet.toFixed(2) + ' zł', 'error');
+    window._laserState = null;
+  } else {
+    st.step++;
+    st.mult = Number((st.mult * 1.45).toFixed(2));
+    document.getElementById('laserInfo').textContent = `Fala ${st.step} ominięta · Mnożnik: ${st.mult}x`;
+    document.getElementById('laserResult').textContent = `✅ Czysto! Aktualnie ${st.mult}x`;
+    document.getElementById('laserResult').style.color = 'var(--green)';
+  }
+}
+function cashLaserDodge() {
+  const st = window._laserState;
+  if (!st || !st.alive || st.step < 1) return toast('Omiń choć 1 falę!', 'error');
+  const w = st.bet * st.mult;
+  pay(w);
+  triggerWinBurst('⚡');
+  st.alive = false;
+  document.getElementById('laserStartBtn').style.display = 'block';
+  document.getElementById('laserCashBtn').style.display = 'none';
+  document.getElementById('laserResult').textContent = `Wypłacono +${w.toFixed(2)} zł (${st.mult}x)`;
+  window._laserState = null;
+  toast('+' + w.toFixed(2) + ' zł', 'success');
+}
+
+/* 8. HIGH CARD WAR */
+function playCardWar() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const order = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  const c1 = randomCard();
+  const c2 = randomCard();
+  document.getElementById('warYou').innerHTML = cardHTML(c1.rank, c1.suit);
+  document.getElementById('warCpu').innerHTML = cardHTML(c2.rank, c2.suit);
+  const v1 = order.indexOf(c1.rank);
+  const v2 = order.indexOf(c2.rank);
+  const res = document.getElementById('warResult');
+  if (v1 > v2) {
+    const w = bet * 2;
+    pay(w);
+    triggerWinBurst('⚔️');
+    res.textContent = '⚔️ Zwycięstwo! +' + w.toFixed(2) + ' zł';
+    res.style.color = 'var(--green)';
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else if (v1 === v2) {
+    pay(bet);
+    res.textContent = '🤝 Remis — zwrot stawki';
+    res.style.color = 'var(--gold)';
+  } else {
+    res.textContent = '💀 Przegrana bitwa';
+    res.style.color = 'var(--red)';
+    toast('−' + bet.toFixed(2) + ' zł', 'error');
+  }
+}
+
+/* 9. LUCKY DARTS */
+function throwDart() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const board = document.getElementById('dartBoard');
+  board.querySelectorAll('.dart-pin').forEach(p => p.remove());
+  const r = Math.random();
+  let mult = 0, label = 'Pudło poza tarczą', dist = 46;
+  if (r < 0.05) { mult = 15; label = '🎯 BULLSEYE 15x!'; dist = 2; }
+  else if (r < 0.22) { mult = 3.0; label = '🔥 Wewnętrzny pierścień 3x'; dist = 14; }
+  else if (r < 0.55) { mult = 1.4; label = '✅ Trafienie 1.4x'; dist = 28; }
+  const ang = Math.random() * Math.PI * 2;
+  const pin = document.createElement('div');
+  pin.className = 'dart-pin';
+  pin.textContent = '🎯';
+  pin.style.left = (50 + Math.cos(ang) * dist) + '%';
+  pin.style.top = (50 + Math.sin(ang) * dist) + '%';
+  board.appendChild(pin);
+  const res = document.getElementById('dartResult');
+  if (mult > 0) {
+    const w = bet * mult;
+    pay(w);
+    if (mult >= 3) triggerWinBurst('🎯');
+    res.textContent = label + ' (+' + w.toFixed(2) + ' zł)';
+    res.style.color = 'var(--green)';
+    toast('+' + w.toFixed(2) + ' zł', 'success');
+  } else {
+    res.textContent = label;
+    res.style.color = 'var(--red)';
+    toast('−' + bet.toFixed(2) + ' zł', 'error');
+  }
+}
+
+/* 10. GEM ALCHEMY */
+function brewAlchemy() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const mode = document.getElementById('alchemyHerb').value;
+  const box = document.getElementById('cauldronBox');
+  const res = document.getElementById('alchemyResult');
+  box.classList.add('brewing');
+  box.textContent = '🫧';
+  res.textContent = 'Warzenie mikstury...';
+  res.style.color = 'var(--muted)';
+  setTimeout(() => {
+    box.classList.remove('brewing');
+    const roll = Math.random();
+    let mult = 0, ico = '💨', txt = 'Mikstura wybuchła!';
+    if (mode === 'safe') {
+      if (roll < 0.52) { mult = 1.85; ico = '💎'; txt = 'Złoty eliksir 1.85x!'; }
+      else if (roll < 0.62) { mult = 4.0; ico = '👑'; txt = 'Królewski kamień 4.0x!'; }
+    } else {
+      if (roll < 0.01) { mult = 100; ico = '🐉'; txt = 'SMOCZY KAMIEŃ 100x!'; }
+      else if (roll < 0.14) { mult = 6.5; ico = '🔮'; txt = 'Kryształ mocy 6.5x!'; }
+    }
+    box.textContent = ico;
+    if (mult > 0) {
+      const w = bet * mult;
+      pay(w);
+      triggerWinBurst('🧪');
+      res.textContent = txt + ' (+' + w.toFixed(2) + ' zł)';
+      res.style.color = 'var(--green)';
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      res.textContent = txt;
+      res.style.color = 'var(--red)';
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 650);
+}
 
 /* sync przegranych z API gdy toast error po takeBet */
 (function(){
