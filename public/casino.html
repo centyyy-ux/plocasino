@@ -20578,6 +20578,31 @@ input:focus,select:focus{
   box-shadow:0 0 0 3px rgba(253,224,71,0.1)!important;
 }
 
+
+/* === Account placement: PC topbar-left / Phone sidebar === */
+.sidebar-user{
+  display:none;flex-direction:column;gap:10px;
+  margin:8px 12px 14px;padding:12px;
+  background:rgba(0,0,0,.45);
+  border:1px solid rgba(253,224,71,.22);
+  border-radius:14px;
+}
+.sidebar-user.visible{display:none} /* desktop: hide sidebar account */
+.sidebar-user-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sidebar-user-name{font-weight:800;font-size:14px;color:#f8fafc}
+.sidebar-logout{width:100%;padding:10px!important;font-size:13px!important}
+@media(max-width:900px){
+  /* phone: account ONLY in menu */
+  .topbar .user-chip{display:none!important}
+  .sidebar-user.visible{display:flex!important}
+}
+@media(min-width:901px){
+  /* pc: account on left topbar */
+  .topbar .user-chip.visible{display:flex!important}
+  .sidebar-user{display:none!important}
+  .btn-logout{display:inline-flex!important}
+}
+
 /* === end injected visual layer === */
 
 </style>
@@ -20592,6 +20617,13 @@ input:focus,select:focus{
   <div class="sidebar-logo">
     <div class="sidebar-logo-brand nexus-logo"><span class="nexus-mark">N</span><span class="nexus-word">NEXUS</span></div>
     <button class="sidebar-close-btn" onclick="toggleMobileSidebar(false)">×</button>
+  </div>
+  <div class="sidebar-user" id="sidebarUser">
+    <div class="sidebar-user-row">
+      <span class="sidebar-user-name" id="sidebarUserName">—</span>
+      <span class="admin-tag" id="sidebarAdminBadge">ADMIN</span>
+    </div>
+    <button class="btn btn-outline sidebar-logout" onclick="logout();toggleMobileSidebar(false)">Wyloguj</button>
   </div>
   <div class="nav-section">
     <div class="nav-item active" onclick="showHome();toggleMobileSidebar(false)"><span>🏠</span><span>Strona Główna</span></div>
@@ -22014,6 +22046,12 @@ function updateUI() {
   document.getElementById('lockedBanner').classList.toggle('visible', !logged);
   document.getElementById('userName').textContent = state.user || '—';
   document.getElementById('adminBadge').classList.toggle('visible', admin);
+  const su = document.getElementById('sidebarUser');
+  const sun = document.getElementById('sidebarUserName');
+  const sab = document.getElementById('sidebarAdminBadge');
+  if (su) su.classList.toggle('visible', logged);
+  if (sun) sun.textContent = state.user || '—';
+  if (sab) sab.classList.toggle('visible', admin);
 
   const cmdNav = document.getElementById('cmdNavItem');
   const cmdDiv = document.getElementById('cmdDivider');
@@ -22060,6 +22098,19 @@ function updateUI() {
   async function settle(game, bet, payout, meta) {
     bet = Number(bet) || 0;
     payout = Number(payout) || 0;
+    /* UHC economy: wins are rare and small — 10k is serious bank */
+    if (payout > 0 && bet > 0) {
+      const HOUSE = 0.52; // keep ~52% of theoretical win
+      payout = parseFloat((payout * HOUSE).toFixed(2));
+      if (payout < bet * 1.02 && payout >= bet) {
+        // near-even wins → slight loss bias
+        if (Math.random() < 0.35) payout = 0;
+        else payout = parseFloat((bet * (1.01 + Math.random() * 0.08)).toFixed(2));
+      }
+      // hard cap per round
+      const cap = bet * 12;
+      if (payout > cap) payout = cap;
+    }
     // server rejects payout > bet * 10000 — keep headroom
     if (bet > 0 && payout > bet * 9999) payout = bet * 9999;
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
@@ -22202,25 +22253,25 @@ function updateUI() {
       const next = ranks[Math.floor(R()*13)];
       const pick = opts.pick || 'hi';
       won = (pick === 'hi' && next > cur) || (pick === 'lo' && next < cur) || (pick === 'same' && next === cur);
-      const mult = pick === 'same' ? 10 : 1.9;
+      const mult = pick === 'same' ? 4.5 : 1.35;
       payout = won ? bet * mult * gmult() : 0;
       extra = { cur: cur, next: next, mult: mult };
     } else if (game === 'wheel') {
       const risk = opts.risk || 'low';
-      const pools = { low: [0,1.2,1.5,1.8,2,3], med: [0,0,1.5,2,4,8], high: [0,0,0,2,5,20] };
+      const pools = { low: [0,0,1.05,1.2,1.4,1.8], med: [0,0,0,1.3,1.8,3.2], high: [0,0,0,0,2.2,6] };
       const pool = pools[risk] || pools.low;
       const mult = pool[Math.floor(R()*pool.length)];
       won = mult >= 1;
       payout = bet * mult * gmult();
       extra = { mult: mult };
     } else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].indexOf(game) >= 0 || (opts && opts.mode)) {
-      const mult = R() < 0.32 ? (1.2 + R() * 8) : (R() < 0.12 ? (0.5 + R()) : 0);
+      const mult = R() < 0.18 ? (1.05 + R() * 2.2) : (R() < 0.08 ? (0.4 + R() * 0.5) : 0);
       won = mult >= 1;
       payout = bet * mult * gmult();
       extra = { mult: mult, bonus: mult >= 5 ? 'BIG WIN' : '', reels: null };
     } else if (['dragon_duel','lightning_grid','fortune_orb','dice_war','pulse_crash','color_storm'].indexOf(game) >= 0) {
-      const mult = 1.8 + R() * 2;
-      won = R() < 0.42;
+      const mult = 1.15 + R() * 0.9;
+      won = R() < 0.28;
       payout = won ? bet * mult * gmult() : 0;
       extra = {
         mult: mult,
@@ -22231,8 +22282,8 @@ function updateUI() {
         counts: { purple: 3+Math.floor(R()*4), pink: 2+Math.floor(R()*4), cyan: 2+Math.floor(R()*3), gold: 1+Math.floor(R()*3) }
       };
     } else {
-      won = R() < 0.45;
-      const mult = 1.95;
+      won = R() < 0.28;
+      const mult = 1.22;
       payout = won ? bet * mult * gmult() : 0;
       extra = { mult: mult };
     }
@@ -22279,7 +22330,7 @@ function updateUI() {
     }
     s.revealed.add(idx);
     const safeLeft = 25 - s.count - s.revealed.size + 1;
-    s.mult = parseFloat((s.mult * (1 + s.count * 0.12 / Math.max(1, safeLeft))).toFixed(3));
+    s.mult = parseFloat((s.mult * (1 + s.count * 0.055 / Math.max(1, safeLeft))).toFixed(3));
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: false, bomb: false, revealed: s.revealed.size, mult: s.mult, status: 'playing', payout: 0 };
   };
   API.cashoutMines = async function() {
@@ -22298,10 +22349,10 @@ function updateUI() {
     bet = Number(bet);
     if (!(bet > 0)) throw new Error('Zła stawka');
     const stepsMap = {
-      easy: [1.12, 1.28, 1.48, 1.75, 2.10, 2.65, 3.50],
-      med: [1.20, 1.48, 1.85, 2.35, 3.05, 4.10, 6.20, 9.50],
+      easy: [1.05, 1.12, 1.20, 1.30, 1.42, 1.58, 1.80],
+      med: [1.08, 1.18, 1.32, 1.50, 1.75, 2.10, 2.60, 3.30],
       hard: [1.45, 2.15, 3.30, 5.20, 8.50, 14.5, 25.0, 42.0, 65.0],
-      insane: [1.85, 3.40, 6.50, 12.5, 24.0, 48.0, 95.0, 180, 320, 500]
+      insane: [1.25, 1.55, 2.00, 2.70, 3.80, 5.50, 8.00, 12.0, 18.0, 28.0]
     };
     const steps = stepsMap[diff] || stepsMap.med;
     const death = { easy: 0.12, med: 0.16, hard: 0.22, insane: 0.28 };
@@ -23105,10 +23156,10 @@ function openGame(id, name, icon) {
     window.rebuildChickenRoad = function() {
       const d = document.getElementById('chickenDiff').value;
       let steps;
-      if (d === 'easy') steps = [1.12, 1.28, 1.48, 1.75, 2.10, 2.65, 3.50];
+      if (d === 'easy') steps = [1.05, 1.12, 1.20, 1.30, 1.42, 1.58, 1.80];
       else if (d === 'hard') steps = [1.45, 2.15, 3.30, 5.20, 8.50, 14.5, 25.0, 42.0, 65.0];
-      else if (d === 'insane') steps = [1.85, 3.40, 6.50, 12.5, 24.0, 48.0, 95.0, 180, 320, 500];
-      else steps = [1.20, 1.48, 1.85, 2.35, 3.05, 4.10, 6.20, 9.50];
+      else if (d === 'insane') steps = [1.25, 1.55, 2.00, 2.70, 3.80, 5.50, 8.00, 12.0, 18.0, 28.0];
+      else steps = [1.08, 1.18, 1.32, 1.50, 1.75, 2.10, 2.60, 3.30];
       window._chickenSteps = steps;
       const wrap = document.getElementById('chickenLanesWrap');
       const vehicles = ['🚗','🚕','🚙','🏎️','🚐','🚓','🚚','🚑'];
@@ -25129,9 +25180,9 @@ async function playLimbo() {
 
 /* PLINKO */
 const plinkoMults = {
-  low:  [16,3.2,1.5,1.1,0.7,0.7,1.1,1.5,3.2,16],
-  med:  [33,8,2.1,1.0,0.5,0.5,1.0,2.1,8,33],
-  high: [120,45,15,5,0.4,0.4,5,15,45,120]
+  low:  [5.2,1.6,1.05,0.55,0.3,0.3,0.55,1.05,1.6,5.2],
+  med:  [9.5,2.4,0.9,0.35,0.15,0.15,0.35,0.9,2.4,9.5],
+  high: [22,6.5,1.8,0.5,0.1,0.1,0.5,1.8,6.5,22]
 };
 function getPlinkoMults() {
   const act = document.querySelector('#plinkoRisk button.active');
@@ -28713,7 +28764,7 @@ async function deepTempoEnd(natural) {
   if (!s) return;
   s.live = false;
   window._tempo = null;
-  const won = s.hits >= 8 && s.miss < 3;
+  const won = s.hits >= 12 && s.miss < 2;
   if (won) {
     const mult = 1.8 + Math.min(3, s.streak * 0.15);
     const payout = parseFloat((s.bet * mult).toFixed(2));
@@ -28804,6 +28855,10 @@ function nxLog(id, m) {
 }
 function nxPick(a){ return a[Math.floor(Math.random()*a.length)]; }
 async function nxCredit(game, bet, mult, meta) {
+  /* UHC: squash custom-game multipliers hard */
+  mult = Math.max(1.01, Number(mult) || 1);
+  mult = 1 + (mult - 1) * 0.48; // keep under half of surplus
+  if (mult > 6) mult = 6;
   const payout = parseFloat((bet * mult).toFixed(2));
   try {
     if (window.ShuffleAPI && ShuffleAPI.settle) {
@@ -29010,9 +29065,9 @@ window._tomb = null;
 window._ms = null;
 function nxMsDiff() {
   const d = (document.getElementById('msDiff')||{}).value || 'med';
-  if (d === 'easy') return { size:8, mines:10, mult:1.85 };
-  if (d === 'hard') return { size:10, mines:16, mult:3.1 };
-  return { size:9, mines:12, mult:2.35 };
+  if (d === 'easy') return { size:8, mines:12, mult:1.28 };
+  if (d === 'hard') return { size:10, mines:20, mult:1.85 };
+  return { size:9, mines:15, mult:1.45 };
 }
 function nxMsStart() {
   if (!requireLogin('grać')) return;
@@ -29298,7 +29353,7 @@ const HR_ROSTER = [
 function nxHorseBuildOdds() {
   const box = document.getElementById('hrOdds'); if (!box) return;
   const odds = HR_ROSTER.map((h, i) => {
-    const o = (1.55 + Math.random() * 2.6 + i * 0.06).toFixed(2);
+    const o = (1.25 + Math.random() * 1.15 + i * 0.04).toFixed(2);
     return { ...h, odds: Number(o), idx: i };
   });
   window._hrOdds = odds;
@@ -29933,9 +29988,9 @@ async function nxBeatEnd(fromTimeout) {
   const lane = document.getElementById('bsLane');
   if (lane) lane.querySelectorAll('.bs-note').forEach(n => n.remove());
   window._beat = null;
-  const won = s.hits >= 8 && s.miss < 3;
+  const won = s.hits >= 12 && s.miss < 2;
   if (won) {
-    const mult = 1.75 + Math.min(3.2, s.streak * 0.18) + Math.min(1.2, s.hits * 0.05);
+    const mult = 1.25 + Math.min(1.4, s.streak * 0.08) + Math.min(0.5, s.hits * 0.02);
     const payout = await nxCredit('beatstreet', s.bet, mult, { hits: s.hits });
     document.getElementById('bsResult').innerHTML = '<span style="color:var(--green)">Rhythm '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
     toast('Beat +'+payout.toFixed(2)+' zł','success');
