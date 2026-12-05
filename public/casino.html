@@ -20671,6 +20671,84 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
 .prism-stage{width:min(220px,70vw);height:min(220px,70vw);border-radius:20px;background:conic-gradient(from 0deg,#fff,#f5d76e,#0a0a0c,#f5d76e,#fff);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(245,215,110,0.25)}
 .prism-inner{width:55%;height:55%;border-radius:14px;background:#0a0a0c;display:flex;align-items:center;justify-content:center;font-size:36px;border:2px solid rgba(255,255,255,0.15)}
 /* === end gold/tech polish === */
+
+/* === LIVE EVENT BANNER + GLOBAL CHAT DOCK === */
+.event-live-banner{
+  display:none;margin-bottom:18px;border-radius:16px;padding:14px 18px;
+  background:linear-gradient(90deg,rgba(245,215,110,0.18),rgba(10,10,12,0.95) 55%,rgba(124,58,237,0.12));
+  border:1px solid rgba(245,215,110,0.45);
+  box-shadow:0 12px 36px rgba(0,0,0,0.35),0 0 28px rgba(245,215,110,0.12);
+  align-items:center;justify-content:space-between;gap:14px;
+  animation:fadeSlideDown .35s ease;
+}
+.event-live-banner.visible{display:flex}
+.event-live-banner .ev-left{display:flex;align-items:center;gap:12px;min-width:0}
+.event-live-banner .ev-icon{font-size:28px;filter:drop-shadow(0 0 10px rgba(245,215,110,0.55))}
+.event-live-banner .ev-title{font-weight:900;font-size:15px;letter-spacing:0.3px;color:#fff}
+.event-live-banner .ev-sub{font-size:12px;color:#fde68a;font-weight:600;margin-top:2px}
+.event-live-banner .ev-mult{
+  font-size:22px;font-weight:900;color:#0a0a0c;background:linear-gradient(135deg,#f5d76e,#fff);
+  padding:8px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(245,215,110,0.4);white-space:nowrap;
+}
+.banner.event-hot{
+  outline:2px solid rgba(245,215,110,0.65);box-shadow:0 0 30px rgba(245,215,110,0.25)!important;
+}
+.banner.event-hot h3{color:#f5d76e!important}
+
+/* chat dock */
+.chat-dock{
+  position:fixed;right:16px;bottom:calc(18px + var(--safe-bottom));
+  width:min(360px,calc(100vw - 24px));z-index:70;
+  display:flex;flex-direction:column;gap:0;
+  font-family:inherit;
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,0.55));
+}
+.chat-dock.collapsed .chat-panel{display:none}
+.chat-toggle{
+  align-self:flex-end;border:1px solid rgba(245,215,110,0.35);
+  background:linear-gradient(135deg,#1a1a1f,#0a0a0c);color:#f5d76e;
+  font-weight:800;font-size:12px;padding:10px 14px;border-radius:14px 14px 4px 14px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+}
+.chat-toggle:hover{border-color:#f5d76e;transform:translateY(-1px)}
+.chat-panel{
+  background:rgba(10,10,12,0.94);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:16px 16px 6px 16px;
+  overflow:hidden;display:flex;flex-direction:column;max-height:380px;
+}
+.chat-head{
+  padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(90deg,rgba(245,215,110,0.08),transparent);
+}
+.chat-head b{font-size:13px;letter-spacing:0.4px}
+.chat-online{font-size:11px;color:#94a3b8;font-weight:700}
+.chat-online i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px;box-shadow:0 0 8px #22c55e}
+.chat-log{
+  flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+  min-height:180px;max-height:260px;
+}
+.chat-line{font-size:12.5px;line-height:1.35;word-break:break-word}
+.chat-line .c-user{font-weight:800;color:#f5d76e;margin-right:6px}
+.chat-line .c-user.me{color:#a78bfa}
+.chat-line .c-user.admin{color:#f87171}
+.chat-line .c-msg{color:#e2e8f0}
+.chat-line .c-time{color:#64748b;font-size:10px;margin-left:6px}
+.chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25)}
+.chat-form input{
+  flex:1;background:#0a0a0c;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+  color:#fff;padding:10px 12px;font-size:13px;font-weight:600;min-width:0;
+}
+.chat-form input:focus{outline:none;border-color:rgba(245,215,110,0.55);box-shadow:0 0 0 3px rgba(245,215,110,0.12)}
+.chat-form button{padding:10px 14px;border-radius:10px;font-weight:800}
+.chat-login-hint{padding:12px;font-size:12px;color:#94a3b8;text-align:center}
+@media(max-width:900px){
+  .chat-dock{right:8px;bottom:calc(78px + var(--safe-bottom));width:min(100vw - 16px,360px)}
+  .event-live-banner{flex-direction:column;align-items:stretch;text-align:left}
+  .event-live-banner .ev-mult{align-self:flex-start}
+}
+/* === end event+chat === */
 </style>
 </head>
 <body>
@@ -20762,8 +20840,18 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
         <button class="btn btn-purple" onclick="openRegister()">Zarejestruj</button>
       </div>
     </div>
+    <div class="event-live-banner" id="eventLiveBanner">
+      <div class="ev-left">
+        <div class="ev-icon" id="eventLiveIcon">⚡</div>
+        <div>
+          <div class="ev-title" id="eventLiveTitle">EVENT AKTYWNY</div>
+          <div class="ev-sub" id="eventLiveSub">Mnożnik wygranych na wszystkich grach</div>
+        </div>
+      </div>
+      <div class="ev-mult" id="eventLiveMult">2x</div>
+    </div>
     <div class="banners">
-      <div class="banner banner-1"><div><h3>2x RAKEBACK<br>THIS WEEKEND</h3><p>72 Hours Only</p></div><button class="btn" style="background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:#fff;align-self:flex-start;margin-top:12px">Więcej</button></div>
+      <div class="banner banner-1" id="bannerEventSlot"><div><h3 id="bannerEventH3">2x RAKEBACK<br>THIS WEEKEND</h3><p id="bannerEventP">72 Hours Only</p></div><button class="btn" style="background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:#fff;align-self:flex-start;margin-top:12px">Więcej</button></div>
       <div class="banner banner-2"><div><h3>BOOST YOUR<br>LEVEL UP!</h3><p>Earn more rewards</p></div><button class="btn" style="background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:#fff;align-self:flex-start;margin-top:12px">Więcej</button></div>
       <div class="banner banner-3"><div><h3>25 DAYS OF<br>CHRISTMAS!</h3><p>New surprise every day</p></div><button class="btn" style="background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:#fff;align-self:flex-start;margin-top:12px">Więcej</button></div>
     </div>
@@ -22146,6 +22234,50 @@ function updateUI() {
     pillVal.textContent = mult.toFixed(2).replace(/\.00$/, '');
   }
 
+  /* live event / multiplier banner */
+  const evBan = document.getElementById('eventLiveBanner');
+  const evTitle = document.getElementById('eventLiveTitle');
+  const evSub = document.getElementById('eventLiveSub');
+  const evMult = document.getElementById('eventLiveMult');
+  const evIcon = document.getElementById('eventLiveIcon');
+  const slot = document.getElementById('bannerEventSlot');
+  const h3 = document.getElementById('bannerEventH3');
+  const p = document.getElementById('bannerEventP');
+  const lucky = !!cmdState.luckyBoost;
+  const maint = !!cmdState.maintenance;
+  const multOn = mult !== 1;
+  const eventOn = multOn || lucky || maint;
+  if (evBan) {
+    evBan.classList.toggle('visible', eventOn);
+    if (maint) {
+      if (evIcon) evIcon.textContent = '🛠️';
+      if (evTitle) evTitle.textContent = 'TRYB KONSERWACJI';
+      if (evSub) evSub.textContent = 'Część funkcji może być chwilowo niedostępna';
+      if (evMult) evMult.textContent = 'OFF';
+    } else if (multOn) {
+      if (evIcon) evIcon.textContent = '⚡';
+      if (evTitle) evTitle.textContent = 'EVENT MNOŻNIKA';
+      if (evSub) evSub.textContent = lucky ? 'Globalny mnożnik + Lucky Boost aktywny' : 'Mnożnik wygranych na wszystkich grach';
+      if (evMult) evMult.textContent = mult.toFixed(2).replace(/\.00$/, '') + 'x';
+    } else if (lucky) {
+      if (evIcon) evIcon.textContent = '🍀';
+      if (evTitle) evTitle.textContent = 'LUCKY BOOST';
+      if (evSub) evSub.textContent = 'Zwiększona szansa na lepsze dropy';
+      if (evMult) evMult.textContent = 'ON';
+    }
+  }
+  if (slot) slot.classList.toggle('event-hot', eventOn && !maint);
+  if (eventOn && !maint) {
+    if (h3) h3.innerHTML = (multOn ? (mult.toFixed(2).replace(/\.00$/, '') + 'x EVENT') : 'LUCKY BOOST') + '<br>LIVE NOW';
+    if (p) p.textContent = multOn ? ('Globalny mnożnik ' + mult.toFixed(2).replace(/\.00$/, '') + 'x' + (lucky ? ' + Lucky' : '')) : 'Lucky Boost aktywny';
+  } else {
+    if (h3) h3.innerHTML = '2x RAKEBACK<br>THIS WEEKEND';
+    if (p) p.textContent = '72 Hours Only';
+  }
+
+  /* chat auth surface */
+  if (typeof syncChatAuthUI === 'function') syncChatAuthUI();
+
   const balEl = document.getElementById('balanceDisplay');
   balEl.textContent = state.balance.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
   balEl.style.transform = 'scale(1.12)';
@@ -22874,6 +23006,7 @@ function cmdToggleLucky(on) {
   if (!requireAdmin()) return;
   cmdState.luckyBoost = !!on;
   saveCmdState();
+  updateUI();
   addCmdLog(`Lucky Boost: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
   toast(`Lucky Boost ${on ? 'włączony' : 'wyłączony'}`, 'success');
 }
@@ -22881,6 +23014,7 @@ function cmdToggleMaint(on) {
   if (!requireAdmin()) return;
   cmdState.maintenance = !!on;
   saveCmdState();
+  updateUI();
   addCmdLog(`Tryb konserwacji: ${on ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
   toast(`Tryb ${on ? 'włączony' : 'wyłączony'}`, 'success');
 }
@@ -30800,10 +30934,178 @@ function toast(msg, type = '') {
   }
 })();
 
+
+/* ===== NEXUS GLOBAL CHAT (real players via API / BroadcastChannel fallback) ===== */
+const CHAT_MAX = 80;
+const CHAT_POLL_MS = 4000;
+let chatCollapsed = true;
+let chatUnread = 0;
+let chatTimer = null;
+let chatLastId = 0;
+const chatBC = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nexus_chat_v1') : null;
+
+function toggleChatDock() {
+  const dock = document.getElementById('chatDock');
+  if (!dock) return;
+  chatCollapsed = !chatCollapsed;
+  dock.classList.toggle('collapsed', chatCollapsed);
+  if (!chatCollapsed) {
+    chatUnread = 0;
+    const u = document.getElementById('chatUnread');
+    if (u) { u.style.display = 'none'; u.textContent = '0'; }
+    const log = document.getElementById('chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+}
+function syncChatAuthUI() {
+  const logged = !!(window.state && state.user);
+  const form = document.getElementById('chatForm');
+  const guest = document.getElementById('chatGuest');
+  if (form) form.style.display = logged ? 'flex' : 'none';
+  if (guest) guest.style.display = logged ? 'none' : 'block';
+}
+function appendChatLine(msg, opts) {
+  const log = document.getElementById('chatLog');
+  if (!log || !msg) return;
+  const id = msg.id != null ? Number(msg.id) : 0;
+  if (id && log.querySelector('[data-id="'+id+'"]')) return;
+  if (id > chatLastId) chatLastId = id;
+  const el = document.createElement('div');
+  el.className = 'chat-line';
+  if (id) el.setAttribute('data-id', String(id));
+  const user = String(msg.user || msg.username || 'gracz');
+  const text = String(msg.text || msg.message || '').slice(0, 200);
+  const ts = msg.ts || msg.created_at || '';
+  let time = '';
+  try {
+    const d = ts ? new Date(ts) : new Date();
+    time = d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  } catch(e) {}
+  const me = (window.state && state.user && getUserKey(state.user) === getUserKey(user));
+  const isAdmin = !!(msg.role === 'admin' || msg.admin);
+  const cls = me ? 'me' : (isAdmin ? 'admin' : '');
+  el.innerHTML = '<span class="c-user '+cls+'">'+escapeHtmlChat(user)+'</span><span class="c-msg">'+escapeHtmlChat(text)+'</span><span class="c-time">'+time+'</span>';
+  log.appendChild(el);
+  while (log.children.length > CHAT_MAX) log.removeChild(log.firstChild);
+  if (!opts || !opts.silentScroll) log.scrollTop = log.scrollHeight;
+  if (chatCollapsed && !(opts && opts.mine)) {
+    chatUnread++;
+    const u = document.getElementById('chatUnread');
+    if (u) { u.style.display = 'inline'; u.textContent = String(chatUnread); }
+  }
+}
+function escapeHtmlChat(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function fetchChatMessages() {
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.chatFetch === 'function') {
+      const data = await ShuffleAPI.chatFetch(chatLastId);
+      const list = (data && (data.messages || data.logs || data.items)) || [];
+      list.forEach(m => appendChatLine(m, { silentScroll: true }));
+      const log = document.getElementById('chatLog');
+      if (log && !chatCollapsed) log.scrollTop = log.scrollHeight;
+      if (data && data.online != null) {
+        const o = document.getElementById('chatOnlineCount');
+        if (o) o.textContent = String(data.online);
+      }
+      return;
+    }
+    // same-origin REST if exists
+    const res = await fetch('/api/chat' + (chatLastId ? ('?after=' + chatLastId) : ''), { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      const list = data.messages || data.logs || [];
+      list.forEach(m => appendChatLine(m, { silentScroll: true }));
+      if (data.online != null) {
+        const o = document.getElementById('chatOnlineCount');
+        if (o) o.textContent = String(data.online);
+      }
+    }
+  } catch (e) { /* offline / no endpoint yet */ }
+}
+async function sendChatMsg(ev) {
+  if (ev) ev.preventDefault();
+  if (!state.user) { toast('Zaloguj się, żeby pisać', 'error'); return false; }
+  const input = document.getElementById('chatInput');
+  const text = (input && input.value || '').trim();
+  if (!text) return false;
+  if (text.length > 200) { toast('Max 200 znaków', 'error'); return false; }
+  input.value = '';
+  const payload = {
+    id: Date.now(),
+    user: state.user,
+    text: text,
+    ts: new Date().toISOString(),
+    role: isCurrentAdmin() ? 'admin' : 'user'
+  };
+  // optimistic local
+  appendChatLine(payload, { mine: true });
+  if (chatBC) {
+    try { chatBC.postMessage({ type: 'chat', msg: payload }); } catch (e) {}
+  }
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.chatSend === 'function') {
+      const data = await ShuffleAPI.chatSend(text);
+      if (data && data.message) appendChatLine(data.message, { mine: true });
+      return false;
+    }
+    await fetch('/api/chat', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text })
+    });
+  } catch (e) {
+    // stays on BroadcastChannel / local for multi-tab real players on same origin
+  }
+  return false;
+}
+function initNexusChat() {
+  syncChatAuthUI();
+  if (chatBC) {
+    chatBC.onmessage = (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'chat' && d.msg) {
+        // other tab / other player same browser profile cluster
+        if (state.user && getUserKey(d.msg.user) === getUserKey(state.user)) return;
+        appendChatLine(d.msg);
+      }
+    };
+  }
+  fetchChatMessages();
+  if (chatTimer) clearInterval(chatTimer);
+  chatTimer = setInterval(fetchChatMessages, CHAT_POLL_MS);
+  // online estimate from known accounts when API silent
+  try {
+    const n = (window.cmdState && cmdState.balances) ? Object.keys(cmdState.balances).length : 0;
+    const o = document.getElementById('chatOnlineCount');
+    if (o && (!o.textContent || o.textContent === '0') && n) o.textContent = String(Math.max(1, Math.min(n, 48)));
+  } catch (e) {}
+}
+
 renderGames(shuffleGames, 'shuffleGames', false);
 renderGames(slots, 'slotsGrid', false);
 renderGames(liveGames, 'liveGrid', true);
 loadState();
+initNexusChat();
 </script>
+
+<div class="chat-dock collapsed" id="chatDock">
+  <button type="button" class="chat-toggle" id="chatToggleBtn" onclick="toggleChatDock()">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">0</span></button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-head">
+      <b>NEXUS CHAT</b>
+      <span class="chat-online"><i></i><span id="chatOnlineCount">0</span> online</span>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div id="chatGuest" class="chat-login-hint">Zaloguj się, żeby pisać na czacie.</div>
+    <form class="chat-form" id="chatForm" style="display:none" onsubmit="return sendChatMsg(event)">
+      <input id="chatInput" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość…">
+      <button type="submit" class="btn btn-purple">➤</button>
+    </form>
+  </div>
+</div>
+
 </body>
 </html>
