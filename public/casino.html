@@ -20698,18 +20698,25 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
 /* chat dock */
 .chat-dock{
   position:fixed;right:16px;bottom:calc(18px + var(--safe-bottom));
-  width:min(360px,calc(100vw - 24px));z-index:70;
+  width:min(360px,calc(100vw - 24px));z-index:10060;
   display:flex;flex-direction:column;gap:0;
   font-family:inherit;
   filter:drop-shadow(0 18px 40px rgba(0,0,0,0.55));
+  pointer-events:none;
 }
-.chat-dock.collapsed .chat-panel{display:none}
+.chat-dock > *{pointer-events:auto}
+.chat-dock.collapsed .chat-panel{display:none!important}
+.chat-dock:not(.collapsed) .chat-panel{display:flex!important}
 .chat-toggle{
   align-self:flex-end;border:1px solid rgba(245,215,110,0.35);
   background:linear-gradient(135deg,#1a1a1f,#0a0a0c);color:#f5d76e;
   font-weight:800;font-size:12px;padding:10px 14px;border-radius:14px 14px 4px 14px;
   cursor:pointer;display:inline-flex;align-items:center;gap:8px;
   box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  position:relative;z-index:10061;
+  pointer-events:auto!important;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
 }
 .chat-toggle:hover{border-color:#f5d76e;transform:translateY(-1px)}
 .chat-panel{
@@ -31220,19 +31227,28 @@ let chatSending = false;
 const chatSeenIds = new Set();
 const chatBC = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nexus_chat_v1') : null;
 
-function toggleChatDock() {
+function toggleChatDock(ev) {
+  try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
   const dock = document.getElementById('chatDock');
-  if (!dock) return;
-  chatCollapsed = !chatCollapsed;
-  dock.classList.toggle('collapsed', chatCollapsed);
-  if (!chatCollapsed) {
+  if (!dock) return false;
+  const isCollapsed = dock.classList.contains('collapsed');
+  chatCollapsed = !isCollapsed ? true : false;
+  // if currently collapsed → open
+  if (isCollapsed) {
+    dock.classList.remove('collapsed');
+    chatCollapsed = false;
     chatUnread = 0;
     const u = document.getElementById('chatUnread');
     if (u) { u.style.display = 'none'; u.textContent = '0'; }
     const log = document.getElementById('chatLog');
     if (log) log.scrollTop = log.scrollHeight;
+  } else {
+    dock.classList.add('collapsed');
+    chatCollapsed = true;
   }
+  return false;
 }
+window.toggleChatDock = toggleChatDock;
 function isChatLoggedIn() {
   try {
     if (window.state && state.user) return true;
@@ -31697,6 +31713,16 @@ async function sendChatMsg(ev) {
 }
 
 function initNexusChat() {
+  const btn = document.getElementById('chatToggleBtn');
+  if (btn && !btn._chatBound) {
+    btn._chatBound = true;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleChatDock(e);
+    }, true);
+  }
+  window.toggleChatDock = toggleChatDock;
   syncChatAuthUI();
   if (chatBC) {
     chatBC.onmessage = (ev) => {
@@ -31746,8 +31772,30 @@ renderGames(slots, 'slotsGrid', false);
 renderGames(liveGames, 'liveGrid', true);
 loadState();
 initGlobalConfigSync();
-initNexusChat();
+function bootChat() {
+  try { initNexusChat(); } catch (e) { console && console.warn && console.warn('chat init', e); }
+}
+if (document.getElementById('chatDock')) bootChat();
+else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootChat);
+else setTimeout(bootChat, 0);
+window.toggleChatDock = toggleChatDock;
 </script>
 
 <div class="chat-dock collapsed" id="chatDock">
-  <button type="button" class="chat-toggle" id="chatToggleBtn" onclick="toggleChatDock()">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">0</span></button>
+  <button type="button" class="chat-toggle" id="chatToggleBtn" onclick="return window.toggleChatDock && window.toggleChatDock(event)">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">0</span></button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-head">
+      <b>NEXUS CHAT</b>
+      <span class="chat-online"><i></i><span id="chatOnlineCount">0</span> online</span>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div id="chatGuest" class="chat-login-hint">Zaloguj się, żeby pisać na czacie.</div>
+    <form class="chat-form" id="chatForm" style="display:none" onsubmit="return sendChatMsg(event)">
+      <input id="chatInput" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość…">
+      <button type="submit" class="btn btn-purple">➤</button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
