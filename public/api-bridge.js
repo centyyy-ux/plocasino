@@ -5,6 +5,24 @@
 (function () {
   const API = '';
 
+  async function tryFetchJson(paths, options) {
+    let lastErr = null;
+    for (const p of paths) {
+      try {
+        const res = await fetch(API + p, Object.assign({ credentials: 'include' }, options));
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return data;
+        if (res.status !== 404) {
+          lastErr = new Error(data.error || `HTTP ${res.status}`);
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (lastErr) throw lastErr;
+    throw new Error('Brak działającego endpointu API');
+  }
+
   window.ShuffleAPI = {
     async register(username, password, email) {
       const res = await fetch(API + '/api/auth/register', {
@@ -66,6 +84,25 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Bet failed');
       return data;
+    },
+    async listUsers() {
+      const data = await tryFetchJson(['/api/admin/users', '/api/users']);
+      if (Array.isArray(data)) return data;
+      return data.users || [];
+    },
+    async adminSetBalance(username, balance, reason) {
+      return tryFetchJson(['/api/admin/balance', '/api/users/balance'], {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, balance, reason }),
+      });
+    },
+    async adminSetUser(payload) {
+      return tryFetchJson(['/api/admin/user', '/api/users/role'], {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
     },
   };
 })();
