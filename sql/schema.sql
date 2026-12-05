@@ -1,4 +1,4 @@
--- SHUFFLE schema — uruchom raz na Neon / Vercel Postgres
+-- SHUFFLE schema — ranks global (Postgres / Neon)
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -9,12 +9,24 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   email         TEXT,
   balance       NUMERIC(14, 2) NOT NULL DEFAULT 0 CHECK (balance >= 0),
-  role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  role          TEXT NOT NULL DEFAULT 'user',
   banned        BOOLEAN NOT NULL DEFAULT FALSE,
   ban_reason    TEXT,
+  rank_daily_at DATE,
   last_seen_at  TIMESTAMPTZ,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- widen role for rank ladder (drop old user/admin-only check if present)
+DO $$
+BEGIN
+  ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+EXCEPTION WHEN undefined_object THEN
+  NULL;
+END $$;
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS rank_daily_at DATE;
 
 CREATE TABLE IF NOT EXISTS promo_codes (
   code        TEXT PRIMARY KEY,
@@ -53,7 +65,6 @@ CREATE TABLE IF NOT EXISTS admin_actions (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- domyślne kody
 INSERT INTO promo_codes (code, amount, active) VALUES
   ('SHUFFLE100', 100, TRUE),
   ('WELCOME50', 50, TRUE),
