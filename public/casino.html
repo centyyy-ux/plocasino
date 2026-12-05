@@ -22410,13 +22410,15 @@ function updateUI() {
     } else if (game === 'plinko') {
       const risk = opts.risk || 'low';
       const tables = {
-        low:  [16,3.2,1.5,1.1,0.7,0.7,1.1,1.5,3.2,16],
-        med:  [33,8,2.1,1.0,0.5,0.5,1.0,2.1,8,33],
-        high: [120,45,15,5,0.4,0.4,5,15,45,120]
+        low:  [5.2,1.6,1.05,0.55,0.3,0.3,0.55,1.05,1.6,5.2],
+        med:  [9.5,2.4,0.9,0.35,0.15,0.15,0.35,0.9,2.4,9.5],
+        high: [22,6.5,1.8,0.5,0.1,0.1,0.5,1.8,6.5,22]
       };
       const m = tables[risk] || tables.low;
-      let bin = Math.floor(m.length / 2);
-      for (let i = 0; i < 8; i++) bin += R() < 0.5 ? -1 : 1;
+      // binomial walk — natural distribution, edges rarer
+      let bin = 0;
+      const steps = m.length - 1;
+      for (let i = 0; i < steps; i++) bin += R() < 0.5 ? 0 : 1;
       bin = Math.max(0, Math.min(m.length - 1, bin));
       const mult = m[bin];
       won = mult >= 1;
@@ -25638,50 +25640,81 @@ async function playLimbo() {
   }
 }
 
-/* PLINKO */
+/* PLINKO — natural falling ball through pegs */
 const plinkoMults = {
-  low:  [5.2,1.6,1.05,0.55,0.3,0.3,0.55,1.05,1.6,5.2],
-  med:  [9.5,2.4,0.9,0.35,0.15,0.15,0.35,0.9,2.4,9.5],
-  high: [22,6.5,1.8,0.5,0.1,0.1,0.5,1.8,6.5,22]
+  low:  [5.2, 1.6, 1.05, 0.55, 0.3, 0.3, 0.55, 1.05, 1.6, 5.2],
+  med:  [9.5, 2.4, 0.9, 0.35, 0.15, 0.15, 0.35, 0.9, 2.4, 9.5],
+  high: [22, 6.5, 1.8, 0.5, 0.1, 0.1, 0.5, 1.8, 6.5, 22]
 };
 function getPlinkoMults() {
   const act = document.querySelector('#plinkoRisk button.active');
   return plinkoMults[act ? act.dataset.r : 'low'];
 }
 window._plinkoPegs = [];
+window._plinkoRows = [];
 window._plinkoBalls = 0;
+window._plinkoLayout = null;
+
 function buildPlinko() {
-  const pegsEl = document.getElementById('plinkoPegs'); if (!pegsEl) return;
+  const pegsEl = document.getElementById('plinkoPegs');
+  if (!pegsEl) return;
   pegsEl.innerHTML = '';
   window._plinkoPegs = [];
+  window._plinkoRows = [];
   const board = document.getElementById('plinkoBoard');
-  const boardW = Math.min(board ? board.clientWidth : 360, 400) || 360;
-  const rows = 10, topPad = 28, rowGap = 34, pegR = 5.5;
+  const boardW = (board && board.clientWidth) ? board.clientWidth : 360;
+  const boardH = (board && board.clientHeight) ? board.clientHeight : 460;
+  const rows = 11;
+  const topPad = 26;
+  const binH = 48;
+  const usableH = boardH - topPad - binH - 16;
+  const rowGap = usableH / (rows - 1);
+  const pegR = 5.5;
+  const maxCols = rows + 2;
+  const spacing = Math.min(32, (boardW - 28) / (maxCols + 1));
+
   for (let r = 0; r < rows; r++) {
     const cols = r + 3;
-    const spacing = Math.min(34, (boardW - 24) / (cols + 1));
     const rowW = (cols - 1) * spacing;
     const startX = (boardW - rowW) / 2;
+    const rowPegs = [];
     for (let c = 0; c < cols; c++) {
       const x = startX + c * spacing;
       const y = topPad + r * rowGap;
-      const p = document.createElement('div');
-      p.className = 'peg';
-      p.style.left = x + 'px';
-      p.style.top = y + 'px';
-      pegsEl.appendChild(p);
-      window._plinkoPegs.push({ x, y, r: pegR, el: p });
+      const el = document.createElement('div');
+      el.className = 'peg';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      pegsEl.appendChild(el);
+      const peg = { x: x, y: y, r: pegR, el: el, row: r, col: c };
+      window._plinkoPegs.push(peg);
+      rowPegs.push(peg);
     }
+    window._plinkoRows.push(rowPegs);
   }
+  window._plinkoLayout = {
+    boardW: boardW,
+    boardH: boardH,
+    rows: rows,
+    spacing: spacing,
+    topPad: topPad,
+    rowGap: rowGap,
+    binH: binH,
+    pegR: pegR
+  };
   const m = getPlinkoMults();
-  document.getElementById('plinkoBins').innerHTML = m.map(x => `<div class="plinko-bin">${x}x</div>`).join('');
+  const bins = document.getElementById('plinkoBins');
+  if (bins) bins.innerHTML = m.map(function (x) { return '<div class="plinko-bin">' + x + 'x</div>'; }).join('');
 }
+
 function playPlinkoMulti(n) {
-  for (let i = 0; i < n; i++) setTimeout(() => playPlinko(), i * 280);
+  for (let i = 0; i < n; i++) setTimeout(function () { playPlinko(); }, i * 320);
 }
+
 async function playPlinko() {
   if (!requireLogin('grać')) return;
-  const bet = getBet(); if (!bet) return;
+  const bet = getBet();
+  if (!bet) return;
   const risk = (document.querySelector('#plinkoRisk button.active') && document.querySelector('#plinkoRisk button.active').dataset.r) || 'low';
   const m = getPlinkoMults();
   try {
@@ -25696,121 +25729,194 @@ async function playPlinko() {
     toast(e.message || 'Błąd Plinko', 'error');
   }
 }
+
+/** Build a sequence of L/R bounces that ends in target bin (natural path, not linear slide). */
+function plinkoPathDecisions(binIdx, binCount, rows) {
+  // After `rows` L/R choices, slot index is in [0..rows] mapped onto bins.
+  // We map binIdx -> number of RIGHT moves.
+  const rightsTarget = Math.round((binIdx / Math.max(1, binCount - 1)) * rows);
+  const decisions = [];
+  let rights = 0;
+  for (let r = 0; r < rows; r++) {
+    const remain = rows - r;
+    const need = rightsTarget - rights;
+    // prefer random when both options still can reach target
+    let goRight;
+    if (need <= 0) goRight = false;
+    else if (need >= remain) goRight = true;
+    else goRight = Math.random() < 0.5;
+    // keep reachable
+    if (goRight && rights + 1 + (remain - 1) < rightsTarget) goRight = true;
+    if (!goRight && rights + (remain - 1) < rightsTarget) goRight = true;
+    if (goRight && rights + 1 > rightsTarget && rights <= rightsTarget) {
+      // only force if must
+      if (need < remain) goRight = Math.random() < (need / remain);
+    }
+    decisions.push(goRight ? 1 : -1);
+    if (goRight) rights++;
+  }
+  return decisions;
+}
+
 function animatePlinkoBall(binIdx, binCount, mult, payout) {
   const board = document.getElementById('plinkoBoard');
   if (!board) return;
-  const boardW = board.clientWidth || 360;
-  const boardH = board.clientHeight || 440;
-  const binH = 48;
-  const floorY = boardH - binH - 6;
-  const ballR = 9;
+  if (!window._plinkoLayout || !window._plinkoRows.length) buildPlinko();
+  const L = window._plinkoLayout;
+  const boardW = board.clientWidth || L.boardW || 360;
+  const boardH = board.clientHeight || L.boardH || 460;
+  const binH = L.binH || 48;
+  const floorY = boardH - binH - 4;
+  const ballR = 8;
+  const rows = window._plinkoRows;
+  const nRows = rows.length;
+
   const ball = document.createElement('div');
   ball.className = 'plinko-ball';
   board.appendChild(ball);
   window._plinkoBalls = (window._plinkoBalls || 0) + 1;
 
-  // start near top center with small random offset
-  let x = boardW / 2 + (Math.random() - 0.5) * 18;
-  let y = 12;
-  let vx = (Math.random() - 0.5) * 1.2;
-  let vy = 0;
-  const g = 0.28;
-  const damping = 0.72;
-  const friction = 0.992;
+  // path: start above top center, bounce off one peg per row
+  const decisions = plinkoPathDecisions(binIdx, binCount, nRows);
+  // peg column index through the pyramid (starts near center of row 0)
+  let col = Math.floor(rows[0].length / 2);
+  // slight random start offset
+  if (Math.random() < 0.5 && col > 0) col--;
+  else if (col < rows[0].length - 1) col++;
+
+  const waypoints = [];
+  // drop-in from top
+  const startPeg = rows[0][Math.max(0, Math.min(rows[0].length - 1, col))];
+  waypoints.push({ x: boardW / 2 + (Math.random() - 0.5) * 10, y: 8, kind: 'start' });
+
+  for (let r = 0; r < nRows; r++) {
+    const row = rows[r];
+    col = Math.max(0, Math.min(row.length - 1, col));
+    const peg = row[col];
+    // approach above peg, then kick L/R
+    const dir = decisions[r] || (Math.random() < 0.5 ? -1 : 1);
+    waypoints.push({
+      x: peg.x + (Math.random() - 0.5) * 2,
+      y: peg.y - ballR - peg.r + 1,
+      kind: 'peg',
+      peg: peg,
+      dir: dir
+    });
+    // after bounce — fall toward next gap
+    const spread = (L.spacing || 28) * 0.42;
+    waypoints.push({
+      x: peg.x + dir * spread + (Math.random() - 0.5) * 4,
+      y: peg.y + (L.rowGap || 30) * 0.55,
+      kind: 'air'
+    });
+    // move column for next row (triangle grows both ways)
+    if (dir > 0) col = col + 1;
+    // if dir < 0, col stays (next row has peg under-left)
+  }
+
   const targetX = ((binIdx + 0.5) / binCount) * boardW;
-  const pegs = window._plinkoPegs || [];
-  let lastHit = -1;
-  let frames = 0;
-  const maxFrames = 420;
+  waypoints.push({ x: targetX + (Math.random() - 0.5) * 6, y: floorY - 6, kind: 'bin' });
+  waypoints.push({ x: targetX, y: floorY + 10, kind: 'rest' });
 
-  function step() {
-    frames++;
-    vy += g;
-    vx *= friction;
-    x += vx;
-    y += vy;
+  // physics-ish interpolation along segments with gravity feel
+  let seg = 0;
+  let t = 0;
+  let rot = 0;
+  let lastTrail = 0;
+  const startTs = performance.now();
 
-    // walls
-    if (x < ballR) { x = ballR; vx = Math.abs(vx) * damping; }
-    if (x > boardW - ballR) { x = boardW - ballR; vx = -Math.abs(vx) * damping; }
+  function easeInOut(u) {
+    return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  }
 
-    // peg collisions
-    for (let i = 0; i < pegs.length; i++) {
-      if (i === lastHit) continue;
-      const p = pegs[i];
-      const dx = x - p.x, dy = y - p.y;
-      const dist = Math.hypot(dx, dy);
-      const minD = ballR + p.r;
-      if (dist < minD && dist > 0.01) {
-        // push out
-        const nx = dx / dist, ny = dy / dist;
-        x = p.x + nx * minD;
-        y = p.y + ny * minD;
-        // reflect velocity
-        const dot = vx * nx + vy * ny;
-        vx = (vx - 2 * dot * nx) * damping;
-        vy = (vy - 2 * dot * ny) * damping;
-        // slight random kick + soft bias toward target bin
-        vx += (Math.random() - 0.5) * 1.4;
-        const bias = (targetX - x) * 0.012;
-        vx += bias;
-        lastHit = i;
-        // peg flash
-        if (p.el) {
-          p.el.style.transform = 'translate(-50%,-50%) scale(1.55)';
-          p.el.style.boxShadow = '0 0 16px #fbbf24';
-          setTimeout(() => {
-            p.el.style.transform = 'translate(-50%,-50%) scale(1)';
-            p.el.style.boxShadow = '';
-          }, 120);
-        }
-        break;
-      }
-    }
-    // clear lastHit after separation
-    if (lastHit >= 0) {
-      const p = pegs[lastHit];
-      if (p && Math.hypot(x - p.x, y - p.y) > ballR + p.r + 2) lastHit = -1;
-    }
+  function flashPeg(peg) {
+    if (!peg || !peg.el) return;
+    peg.el.style.transform = 'translate(-50%,-50%) scale(1.65)';
+    peg.el.style.boxShadow = '0 0 18px #fbbf24, 0 0 6px #fff';
+    setTimeout(function () {
+      if (!peg.el) return;
+      peg.el.style.transform = 'translate(-50%,-50%) scale(1)';
+      peg.el.style.boxShadow = '';
+    }, 140);
+  }
 
-    // late-stage guidance so visual matches server bin
-    if (y > floorY * 0.72) {
-      vx += (targetX - x) * 0.04;
-      vx *= 0.96;
-    }
-
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
-
-    if (y >= floorY || frames > maxFrames) {
-      // snap into bin
-      x = targetX;
-      y = floorY + 8;
-      ball.style.left = x + 'px';
-      ball.style.top = y + 'px';
-      ball.style.transition = 'opacity .35s ease';
-      const bins = document.querySelectorAll('.plinko-bin');
-      bins.forEach(b => b.classList.remove('hit'));
+  function frame(now) {
+    if (seg >= waypoints.length - 1) {
+      // land
+      ball.style.left = targetX + 'px';
+      ball.style.top = (floorY + 10) + 'px';
+      ball.style.transition = 'opacity .4s ease';
+      const bins = document.querySelectorAll('#plinkoBins .plinko-bin, .plinko-bin');
+      bins.forEach(function (b) { b.classList.remove('hit'); });
       if (bins[binIdx]) {
         bins[binIdx].classList.add('hit');
-        setTimeout(() => bins[binIdx] && bins[binIdx].classList.remove('hit'), 900);
+        setTimeout(function () { if (bins[binIdx]) bins[binIdx].classList.remove('hit'); }, 950);
       }
       const res = document.getElementById('plinkoResult');
-      if (mult >= 1) {
-        if (res) res.innerHTML = `<span style="color:var(--green)">${mult}x · +${payout.toFixed(2)} zł</span>`;
-        toast('Plinko +' + payout.toFixed(2) + ' zł', 'success');
+      const payN = Number(payout);
+      const payStr = isFinite(payN) ? payN.toFixed(2) : '0.00';
+      if (Number(mult) >= 1) {
+        if (res) res.innerHTML = '<span style="color:var(--green)">' + mult + 'x · +' + payStr + ' zł</span>';
+        toast('Plinko +' + payStr + ' zł', 'success');
       } else {
-        if (res) res.innerHTML = `<span style="color:var(--red)">${mult}x · ${payout.toFixed(2)} zł</span>`;
+        if (res) res.innerHTML = '<span style="color:var(--red)">' + mult + 'x · ' + payStr + ' zł</span>';
       }
-      setTimeout(() => {
+      setTimeout(function () {
         ball.remove();
         window._plinkoBalls = Math.max(0, (window._plinkoBalls || 1) - 1);
-      }, 400);
+      }, 420);
       return;
     }
-    requestAnimationFrame(step);
+
+    const a = waypoints[seg];
+    const b = waypoints[seg + 1];
+    // duration by distance + kind
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const baseMs = a.kind === 'peg' ? 95 : (a.kind === 'start' ? 180 : 130);
+    const dur = Math.max(70, Math.min(220, baseMs + dist * 0.55));
+
+    if (!a._t0) a._t0 = now;
+    t = (now - a._t0) / dur;
+    if (t >= 1) {
+      if (b.kind === 'peg' && b.peg) flashPeg(b.peg);
+      seg++;
+      t = 0;
+      if (waypoints[seg]) waypoints[seg]._t0 = now;
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    // gravity arc: ease x, ease-in y
+    const u = easeInOut(t);
+    const xJitter = (Math.sin(now * 0.04 + seg) * 0.6);
+    let x = a.x + (b.x - a.x) * u + xJitter;
+    // parabolic dip between points
+    const midBoost = Math.sin(Math.PI * t) * Math.min(10, dist * 0.08);
+    let y = a.y + (b.y - a.y) * (t * t * (1.1 - 0.1 * t)) + (b.y > a.y ? 0 : midBoost);
+
+    // walls
+    if (x < ballR) x = ballR;
+    if (x > boardW - ballR) x = boardW - ballR;
+
+    rot += (b.x - a.x) * 0.08;
+    ball.style.left = x + 'px';
+    ball.style.top = y + 'px';
+    ball.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)';
+
+    // rare trail
+    if (now - lastTrail > 40) {
+      lastTrail = now;
+      const tr = document.createElement('div');
+      tr.className = 'plinko-trail';
+      tr.style.left = x + 'px';
+      tr.style.top = y + 'px';
+      board.appendChild(tr);
+      setTimeout(function () { tr.remove(); }, 280);
+    }
+
+    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(step);
+  requestAnimationFrame(frame);
 }
 
 /* BLACKJACK */
