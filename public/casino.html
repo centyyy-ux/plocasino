@@ -20778,6 +20778,7 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
   </div>
   <div class="nav-section">
     <div class="nav-item active" onclick="showHome();toggleMobileSidebar(false)"><span>🏠</span><span>Strona Główna</span></div>
+     <div class="nav-item" id="navRanksInfo" onclick="openRanksInfoView();toggleMobileSidebar(false)"><span>🏅</span><span>Info o rangach</span><span class="badge">VIP</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>⭐</span><span>Ulubione</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>📢</span><span>Najnowsze</span></div>
     <div class="nav-item cmd-item" id="cmdNavItem" onclick="openCmdPanel();toggleMobileSidebar(false)"><span>⚡</span><span>CMD</span><span class="badge cmd-badge">ADMIN</span></div>
@@ -31824,6 +31825,222 @@ window.toggleChatDock = toggleChatDock;
     </form>
   </div>
 </div>
+
+
+<script id="nexusRanksSystem">
+const NEXUS_RANKS = {
+  none: { id: 'none', name: 'Brak Rangi', badge: '⚪', color: '#94a3b8', winBoost: 0, lossCashback: 0, desc: 'Standardowe konto gracza bez dodatkowych bonusów.' },
+  starter_vip: { id: 'starter_vip', name: 'Starter VIP', badge: '🌱', color: '#38bdf8', winBoost: 0.02, lossCashback: 0.02, desc: '+2% do wygranych oraz 2% zwrotu przy przegranej.' },
+  bronze_vip: { id: 'bronze_vip', name: 'Bronze VIP', badge: '🥉', color: '#d97706', winBoost: 0.04, lossCashback: 0.03, desc: '+4% do wygranych oraz 3% zwrotu przy przegranej.' },
+  silver_vip: { id: 'silver_vip', name: 'Silver VIP', badge: '🥈', color: '#cbd5e1', winBoost: 0.06, lossCashback: 0.05, desc: '+6% do wygranych oraz 5% zwrotu przy przegranej.' },
+  gold_vip: { id: 'gold_vip', name: 'Gold VIP', badge: '🥇', color: '#facc15', winBoost: 0.09, lossCashback: 0.07, desc: '+9% do wygranych oraz 7% zwrotu przy przegranej.' },
+  platinum_vip: { id: 'platinum_vip', name: 'Platinum VIP', badge: '💎', color: '#22d3ee', winBoost: 0.12, lossCashback: 0.10, desc: '+12% do wygranych oraz 10% zwrotu przy przegranej.' },
+  diamond_vip: { id: 'diamond_vip', name: 'Diamond VIP', badge: '💠', color: '#818cf8', winBoost: 0.16, lossCashback: 0.12, desc: '+16% do wygranych oraz 12% zwrotu przy przegranej.' },
+  royal_vip: { id: 'royal_vip', name: 'Royal VIP', badge: '👑', color: '#f472b6', winBoost: 0.20, lossCashback: 0.15, desc: '+20% do wygranych oraz 15% zwrotu przy przegranej.' },
+  high_roller: { id: 'high_roller', name: 'High Roller', badge: '💰', color: '#4ade80', winBoost: 0.25, lossCashback: 0.18, desc: '+25% do wygranych oraz 18% zwrotu przy przegranej.' },
+  og_legend: { id: 'og_legend', name: 'OG Legend', badge: '🔥', color: '#fb923c', winBoost: 0.30, lossCashback: 0.20, desc: '+30% do wygranych oraz 20% zwrotu przy przegranej.' },
+  tester: { id: 'tester', name: 'Tester', badge: '🧪', color: '#a78bfa', winBoost: 0.15, lossCashback: 0.15, desc: 'Ranga testowa: +15% do wygranych oraz 15% zwrotu przy przegranej.' },
+  sponsor: { id: 'sponsor', name: 'Sponsor', badge: '🤝', color: '#34d399', winBoost: 0.22, lossCashback: 0.15, desc: 'Wspierający projekt: +22% do wygranych oraz 15% zwrotu przy przegranej.' },
+  admin: { id: 'admin', name: 'Admin', badge: '⚡', color: '#ef4444', winBoost: 0.50, lossCashback: 0.25, desc: 'Pełne uprawnienia CMD: +50% do wygranych oraz 25% zwrotu przy przegranej.' }
+};
+
+function getRankInfo(rankId) {
+  return NEXUS_RANKS[rankId] || NEXUS_RANKS.none;
+}
+
+function getCurrentUserRankId() {
+  try {
+    const u = (typeof currentUser !== 'undefined' && currentUser) || null;
+    if (!u) return 'none';
+    const key = (u.username || u.name || u).toString();
+    if (window.cmdState && window.cmdState.ranks && window.cmdState.ranks[key]) {
+      return window.cmdState.ranks[key];
+    }
+    return u.rank || 'none';
+  } catch (e) {
+    return 'none';
+  }
+}
+
+function applyRankPerks(bet, rawPayout) {
+  const r = getRankInfo(getCurrentUserRankId());
+  const b = Number(bet) || 0;
+  const p = Number(rawPayout) || 0;
+  if (p > 0) {
+    const boosted = +(p * (1 + (r.winBoost || 0))).toFixed(2);
+    return { payout: boosted, rank: r, bonusApplied: +(boosted - p).toFixed(2), cashbackApplied: 0 };
+  }
+  if (b > 0 && (r.lossCashback || 0) > 0) {
+    const cb = +(b * r.lossCashback).toFixed(2);
+    return { payout: cb, rank: r, bonusApplied: 0, cashbackApplied: cb };
+  }
+  return { payout: p, rank: r, bonusApplied: 0, cashbackApplied: 0 };
+}
+
+function renderRanksInfoView() {
+  const rankId = getCurrentUserRankId();
+  const activeRank = getRankInfo(rankId);
+  const cardsHtml = Object.values(NEXUS_RANKS).map(rk => {
+    const isCur = rk.id === rankId;
+    return `
+      <div style="background:linear-gradient(165deg,rgba(30,27,48,0.95),rgba(13,13,20,0.98));border:${isCur ? '2px solid #fde047' : '1px solid rgba(167,139,250,0.25)'};border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:${isCur ? '0 0 24px rgba(253,224,71,0.25)' : '0 10px 24px rgba(0,0,0,0.35)'}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="font-size:16px;font-weight:900;color:${rk.color}">${rk.badge} ${rk.name}</div>
+          ${isCur ? '<span style="background:#fde047;color:#111;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px">AKTYWNA</span>' : `<span style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase">${rk.id}</span>`}
+        </div>
+        <div style="font-size:12px;color:#cbd5e1;line-height:1.45">${rk.desc}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,0.07);font-size:11px;font-weight:800">
+          <span style="background:rgba(34,197,94,0.16);color:#4ade80;padding:4px 8px;border-radius:8px">Win Boost: +${Math.round((rk.winBoost || 0) * 100)}%</span>
+          <span style="background:rgba(59,130,246,0.16);color:#60a5fa;padding:4px 8px;border-radius:8px">Cashback: ${Math.round((rk.lossCashback || 0) * 100)}%</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div id="ranksInfoSection" style="margin-bottom:36px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;background:linear-gradient(135deg,rgba(124,58,237,0.22),rgba(15,23,42,0.9));border:1px solid rgba(167,139,250,0.4);border-radius:18px;padding:18px 22px">
+        <div>
+          <div style="font-size:21px;font-weight:900;color:#fff">🏅 Info o rangach</div>
+          <div style="font-size:13px;color:#cbd5e1;margin-top:4px">Twoja aktualna ranga: <strong style="color:${activeRank.color}">${activeRank.badge} ${activeRank.name}</strong> — Bonus wygranej: <strong style="color:#4ade80">+${Math.round((activeRank.winBoost||0)*100)}%</strong> | Cashback straty: <strong style="color:#60a5fa">${Math.round((activeRank.lossCashback||0)*100)}%</strong></div>
+        </div>
+        <button class="btn btn-outline" onclick="showHome()">← Wróć do kasyna</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function openRanksInfoView() {
+  const mainContent = document.querySelector('.content');
+  if (!mainContent) return;
+  let host = document.getElementById('ranksInfoHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'ranksInfoHost';
+    mainContent.prepend(host);
+  }
+  Array.from(mainContent.children).forEach(ch => {
+    if (ch.id !== 'ranksInfoHost') ch.dataset.prevDisplay = ch.style.display || '';
+    if (ch.id !== 'ranksInfoHost') ch.style.display = 'none';
+  });
+  host.innerHTML = renderRanksInfoView();
+  host.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restoreHomeAfterRanks() {
+  const host = document.getElementById('ranksInfoHost');
+  if (host) host.style.display = 'none';
+  const mainContent = document.querySelector('.content');
+  if (mainContent) {
+    Array.from(mainContent.children).forEach(ch => {
+      if (ch.id !== 'ranksInfoHost' && ch.dataset.prevDisplay !== undefined) {
+        ch.style.display = ch.dataset.prevDisplay;
+      }
+    });
+  }
+}
+
+function syncRanksAndCmdEnhancements() {
+  // Ensure rank select exists inside CMD panel
+  const cmdModal = document.getElementById('cmdModal');
+  if (cmdModal && !document.getElementById('cmdRankSelect')) {
+    const usersPane = document.getElementById('cmdPane-users') || cmdModal;
+    const rankBox = document.createElement('div');
+    rankBox.className = 'cmd-card';
+    rankBox.style.marginTop = '10px';
+    const opts = Object.values(NEXUS_RANKS).map(r => `<option value="${r.id}">${r.badge} ${r.name} (+${Math.round(r.winBoost*100)}% win / ${Math.round(r.lossCashback*100)}% cb)</option>`).join('');
+    rankBox.innerHTML = `
+      <h4>🏅 Nadaj / Zmień rangę graczowi (CMD)</h4>
+      <div class="cmd-grid-2">
+        <div class="form-group">
+          <label>Konto gracza</label>
+          <select id="cmdRankUserSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Wybierz rangę</label>
+          <select id="cmdRankSelect">${opts}</select>
+        </div>
+      </div>
+      <div class="cmd-quick-row">
+        <button class="btn btn-gold" onclick="cmdApplyRank()">✅ Ustaw rangę</button>
+        <button class="btn btn-red" onclick="cmdClearRank()">❌ Usuń rangę</button>
+      </div>
+    `;
+    usersPane.appendChild(rankBox);
+  }
+
+  // Populate rank user select from money user select if available
+  const moneySel = document.getElementById('cmdMoneyUserSelect');
+  const rankUserSel = document.getElementById('cmdRankUserSelect');
+  if (moneySel && rankUserSel && moneySel.options.length > 0) {
+    rankUserSel.innerHTML = moneySel.innerHTML;
+  }
+
+  // Update rank badge pill in topbar
+  const authArea = document.querySelector('.auth-area');
+  if (authArea) {
+    let rkBadge = document.getElementById('topbarRankBadge');
+    const rk = getRankInfo(getCurrentUserRankId());
+    if (!rkBadge) {
+      rkBadge = document.createElement('button');
+      rkBadge.id = 'topbarRankBadge';
+      rkBadge.className = 'btn btn-outline';
+      rkBadge.style.padding = '6px 10px';
+      rkBadge.style.fontSize = '12px';
+      rkBadge.onclick = openRanksInfoView;
+      authArea.prepend(rkBadge);
+    }
+    rkBadge.innerHTML = `${rk.badge} ${rk.name}`;
+    rkBadge.style.borderColor = rk.color;
+    rkBadge.style.color = rk.color;
+  }
+}
+
+window.cmdApplyRank = function() {
+  const uSel = document.getElementById('cmdRankUserSelect') || document.getElementById('cmdMoneyUserSelect');
+  const rSel = document.getElementById('cmdRankSelect');
+  const user = uSel ? uSel.value : '';
+  const rankId = rSel ? rSel.value : 'starter_vip';
+  if (!user) return;
+  window.cmdState = window.cmdState || {};
+  window.cmdState.ranks = window.cmdState.ranks || {};
+  window.cmdState.ranks[user] = rankId;
+  try { localStorage.setItem('nexus_cmd_ranks', JSON.stringify(window.cmdState.ranks)); } catch(e){}
+  if (typeof currentUser !== 'undefined' && currentUser && (currentUser.username === user || currentUser.name === user)) {
+    currentUser.rank = rankId;
+  }
+  syncRanksAndCmdEnhancements();
+  if (typeof toast === 'function') toast(`Nadano rangę ${getRankInfo(rankId).name} dla ${user}`, 'success');
+};
+
+window.cmdClearRank = function() {
+  const uSel = document.getElementById('cmdRankUserSelect') || document.getElementById('cmdMoneyUserSelect');
+  const user = uSel ? uSel.value : '';
+  if (!user) return;
+  window.cmdState = window.cmdState || {};
+  window.cmdState.ranks = window.cmdState.ranks || {};
+  delete window.cmdState.ranks[user];
+  try { localStorage.setItem('nexus_cmd_ranks', JSON.stringify(window.cmdState.ranks)); } catch(e){}
+  syncRanksAndCmdEnhancements();
+  if (typeof toast === 'function') toast(`Usunięto rangę dla ${user}`, 'success');
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    const saved = localStorage.getItem('nexus_cmd_ranks');
+    if (saved) {
+      window.cmdState = window.cmdState || {};
+      window.cmdState.ranks = Object.assign({}, window.cmdState.ranks || {}, JSON.parse(saved));
+    }
+  } catch(e){}
+  syncRanksAndCmdEnhancements();
+  setInterval(syncRanksAndCmdEnhancements, 1500);
+});
+</script>
 
 </body>
 </html>
