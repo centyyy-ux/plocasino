@@ -21008,12 +21008,14 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
         <div class="cmd-card">
           <h4>⚡ Mnożnik wygranych (Global Boost)</h4>
           <p style="font-size:12px;color:var(--muted)">Mnoży każdą wygraną wypłatę w grach (np. 1.5x, 2.0x, 3.0x).</p>
-          <div class="form-group"><label>Wartość mnożnika</label><input type="number" id="cmdMultVal" value="2.0" step="0.25" min="0.1" max="50"></div>
+          <div class="form-group"><label>Wartość mnożnika</label><input type="number" id="cmdMultVal" value="2.0" step="0.25" min="0.1" max="1000000"></div>
           <div class="cmd-quick-row">
             <button class="btn btn-outline" onclick="cmdSetMult(1)">1.0x (Off)</button>
-            <button class="btn btn-gold" onclick="cmdSetMult(1.5)">1.5x</button>
-            <button class="btn btn-gold" onclick="cmdSetMult(2)">2.0x</button>
-            <button class="btn btn-gold" onclick="cmdSetMult(5)">5.0x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(2)">2x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(5)">5x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(10)">10x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(100)">100x</button>
+            <button class="btn btn-gold" onclick="cmdSetMult(1000)">1000x</button>
           </div>
           <button class="btn btn-purple" onclick="cmdSetMult()">Zastosuj mnożnik</button>
         </div>
@@ -31091,9 +31093,292 @@ function syncChatAuthUI() {
 function escapeHtmlChat(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function chatIsAdmin() {
+  try {
+    if (typeof isCurrentAdmin === 'function' && isCurrentAdmin()) return true;
+    if (window.state && String(state.role || '').toLowerCase() === 'admin') return true;
+  } catch (e) {}
+  return false;
+}
+function chatSystemLine(text, kind) {
+  const log = document.getElementById('chatLog');
+  if (!log) return;
+  const el = document.createElement('div');
+  el.className = 'chat-line';
+  el.setAttribute('data-sys', '1');
+  const color = kind === 'err' ? '#f87171' : (kind === 'ok' ? '#4ade80' : '#94a3b8');
+  el.innerHTML = '<span class="c-msg" style="color:'+color+';font-weight:700">'+escapeHtmlChat(text)+'</span>';
+  log.appendChild(el);
+  while (log.children.length > CHAT_MAX) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+const ADMIN_CHAT_HELP = [
+  '/help — lista komend (tylko admin, niewidoczne dla graczy)',
+  '/status — aktualny mnożnik / lucky / maint / event',
+  '/mult <n> — mnożnik globalny (np. /mult 1000, max 1000000)',
+  '/lucky on|off — Lucky Boost',
+  '/maint on|off — tryb konserwacji',
+  '/event <tytuł> — tytuł eventu na banerze',
+  '/event off — wyłącza tytuł eventu',
+  '/bal <nick> <kwota> — ustawia saldo gracza',
+  '/addbal <nick> <kwota> — dodaje do salda (może być ujemne)',
+  '/ban <nick> [powód] — banuje gracza',
+  '/unban <nick> — zdejmuje bana',
+  '/role <nick> admin|user — zmienia rangę',
+  '/promo <kod> <kwota> — tworzy kod promocyjny',
+  '/reload — wymusza pobranie configu z serwera',
+  '/clear — czyści tylko Twój widok czatu',
+  '/say <tekst> — publiczna wiadomość (widzą wszyscy)'
+];
+async function handleAdminChatCommand(raw) {
+  const line = String(raw || '').trim();
+  if (!line.startsWith('/')) return false;
+  if (!chatIsAdmin()) {
+    chatSystemLine('Brak uprawnień.', 'err');
+    return true;
+  }
+  const parts = line.slice(1).split(/\s+/);
+  const cmd = (parts[0] || '').toLowerCase();
+  const arg = parts.slice(1).join(' ').trim();
+  const arg0 = (parts[1] || '').toLowerCase();
+  const arg1 = parts[2] != null ? parts[2] : '';
+
+  if (cmd === 'help' || cmd === '?') {
+    ADMIN_CHAT_HELP.forEach(function (l) { chatSystemLine(l, 'ok'); });
+    return true;
+  }
+  if (cmd === 'status') {
+    const m = Number(cmdState.winMultiplier) || 1;
+    chatSystemLine('mult=' + m + 'x | lucky=' + (!!cmdState.luckyBoost ? 'ON' : 'OFF') + ' | maint=' + (!!cmdState.maintenance ? 'ON' : 'OFF') + ' | event=' + (cmdState.eventTitle || '—'), 'ok');
+    return true;
+  }
+  if (cmd === 'clear') {
+    const log = document.getElementById('chatLog');
+    if (log) log.innerHTML = '';
+    chatSeenIds.clear();
+    chatSystemLine('Wyczyszczono lokalny widok czatu.', 'ok');
+    return true;
+  }
+  if (cmd === 'reload') {
+    if (typeof pullGlobalConfig === 'function') await pullGlobalConfig();
+    chatSystemLine('Config przeładowany z serwera.', 'ok');
+    return true;
+  }
+  if (cmd === 'mult' || cmd === 'mnoznik' || cmd === 'multiplier') {
+    const val = Number(String(arg0 || arg).replace(',', '.'));
+    if (!val || isNaN(val) || val <= 0 || val > 1000000) {
+      chatSystemLine('Użycie: /mult <liczba>  (0.1 – 1000000, np. /mult 1000)', 'err');
+      return true;
+    }
+    if (typeof cmdSetMult === 'function') cmdSetMult(val);
+    else {
+      cmdState.winMultiplier = val;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof updateUI === 'function') updateUI();
+      if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
+    }
+    chatSystemLine('Mnożnik ustawiony na ' + val + 'x (global).', 'ok');
+    return true;
+  }
+  if (cmd === 'lucky') {
+    if (arg0 !== 'on' && arg0 !== 'off') {
+      chatSystemLine('Użycie: /lucky on|off', 'err');
+      return true;
+    }
+    const on = arg0 === 'on';
+    if (typeof cmdToggleLucky === 'function') cmdToggleLucky(on);
+    else {
+      cmdState.luckyBoost = on;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof updateUI === 'function') updateUI();
+      if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
+    }
+    chatSystemLine('Lucky Boost: ' + (on ? 'ON' : 'OFF'), 'ok');
+    return true;
+  }
+  if (cmd === 'maint' || cmd === 'maintenance') {
+    if (arg0 !== 'on' && arg0 !== 'off') {
+      chatSystemLine('Użycie: /maint on|off', 'err');
+      return true;
+    }
+    const on = arg0 === 'on';
+    if (typeof cmdToggleMaint === 'function') cmdToggleMaint(on);
+    else {
+      cmdState.maintenance = on;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof updateUI === 'function') updateUI();
+      if (typeof pushGlobalConfig === 'function') pushGlobalConfig();
+    }
+    chatSystemLine('Maintenance: ' + (on ? 'ON' : 'OFF'), 'ok');
+    return true;
+  }
+  if (cmd === 'event') {
+    if (!arg || arg0 === 'off') {
+      cmdState.eventTitle = null;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof pushGlobalConfig === 'function') await pushGlobalConfig();
+      if (typeof updateUI === 'function') updateUI();
+      chatSystemLine('Tytuł eventu wyczyszczony.', 'ok');
+      return true;
+    }
+    cmdState.eventTitle = arg.slice(0, 120);
+    if (typeof saveCmdState === 'function') saveCmdState();
+    if (typeof pushGlobalConfig === 'function') await pushGlobalConfig();
+    if (typeof updateUI === 'function') updateUI();
+    chatSystemLine('Event: ' + cmdState.eventTitle, 'ok');
+    return true;
+  }
+  if (cmd === 'bal' || cmd === 'setbal' || cmd === 'balance') {
+    const nick = parts[1];
+    const amt = Number(String(parts[2] || '').replace(',', '.'));
+    if (!nick || isNaN(amt) || amt < 0) {
+      chatSystemLine('Użycie: /bal <nick> <kwota>', 'err');
+      return true;
+    }
+    try {
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminSetBalance === 'function') {
+        await ShuffleAPI.adminSetBalance(nick, amt, 'chat:/bal');
+      }
+      const k = getUserKey(nick);
+      cmdState.balances[k] = amt;
+      if (state.user && getUserKey(state.user) === k) {
+        state.balance = amt;
+      }
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof updateUI === 'function') updateUI();
+      chatSystemLine('Saldo ' + nick + ' = ' + amt, 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /bal: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'addbal' || cmd === 'add' || cmd === 'give') {
+    const nick = parts[1];
+    const delta = Number(String(parts[2] || '').replace(',', '.'));
+    if (!nick || isNaN(delta)) {
+      chatSystemLine('Użycie: /addbal <nick> <kwota>  (może być ujemne)', 'err');
+      return true;
+    }
+    try {
+      const k = getUserKey(nick);
+      let cur = Number(cmdState.balances[k]);
+      if (isNaN(cur)) cur = 0;
+      if (state.user && getUserKey(state.user) === k) cur = Number(state.balance) || cur;
+      const next = Math.max(0, cur + delta);
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminSetBalance === 'function') {
+        await ShuffleAPI.adminSetBalance(nick, next, 'chat:/addbal');
+      }
+      cmdState.balances[k] = next;
+      if (state.user && getUserKey(state.user) === k) state.balance = next;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      if (typeof updateUI === 'function') updateUI();
+      chatSystemLine('Saldo ' + nick + ': ' + cur + ' → ' + next + ' (' + (delta >= 0 ? '+' : '') + delta + ')', 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /addbal: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'ban') {
+    const nick = parts[1];
+    if (!nick) {
+      chatSystemLine('Użycie: /ban <nick> [powód]', 'err');
+      return true;
+    }
+    const reason = parts.slice(2).join(' ') || 'ban';
+    try {
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminBan === 'function') {
+        await ShuffleAPI.adminBan(nick, true, reason);
+      }
+      const k = getUserKey(nick);
+      cmdState.bans[k] = { nick: nick, banned: true, reason: reason };
+      if (typeof saveCmdState === 'function') saveCmdState();
+      chatSystemLine('Zbanowano ' + nick + ' (' + reason + ')', 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /ban: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'unban') {
+    const nick = parts[1];
+    if (!nick) {
+      chatSystemLine('Użycie: /unban <nick>', 'err');
+      return true;
+    }
+    try {
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminBan === 'function') {
+        await ShuffleAPI.adminBan(nick, false, null);
+      }
+      const k = getUserKey(nick);
+      if (cmdState.bans[k]) delete cmdState.bans[k];
+      if (typeof saveCmdState === 'function') saveCmdState();
+      chatSystemLine('Odbanowano ' + nick, 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /unban: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'role' || cmd === 'rank') {
+    const nick = parts[1];
+    const role = String(parts[2] || '').toLowerCase();
+    if (!nick || (role !== 'admin' && role !== 'user')) {
+      chatSystemLine('Użycie: /role <nick> admin|user', 'err');
+      return true;
+    }
+    try {
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
+        await ShuffleAPI.adminSetRole(nick, role);
+      }
+      const k = getUserKey(nick);
+      cmdState.roles[k] = role;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      chatSystemLine('Ranga ' + nick + ' → ' + role, 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /role: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'promo' || cmd === 'kod') {
+    const code = String(parts[1] || '').trim().toUpperCase();
+    const amt = Number(String(parts[2] || '').replace(',', '.'));
+    if (!code || code.length < 2 || !amt || isNaN(amt) || amt <= 0) {
+      chatSystemLine('Użycie: /promo <kod> <kwota>', 'err');
+      return true;
+    }
+    try {
+      if (window.ShuffleAPI && typeof ShuffleAPI.adminCreatePromo === 'function') {
+        await ShuffleAPI.adminCreatePromo(code, amt);
+      }
+      if (!cmdState.customCodes) cmdState.customCodes = {};
+      cmdState.customCodes[code] = amt;
+      if (typeof PROMO_CODES !== 'undefined') PROMO_CODES[code] = amt;
+      if (typeof saveCmdState === 'function') saveCmdState();
+      chatSystemLine('Kod ' + code + ' = +' + amt, 'ok');
+    } catch (e) {
+      chatSystemLine('Błąd /promo: ' + (e && e.message ? e.message : e), 'err');
+    }
+    return true;
+  }
+  if (cmd === 'say') {
+    if (!arg) {
+      chatSystemLine('Użycie: /say <tekst> — idzie publicznie na czat', 'err');
+      return true;
+    }
+    return { publicText: arg };
+  }
+  chatSystemLine('Nieznana komenda: /' + cmd + '  →  /help', 'err');
+  return true;
+}
+
 function appendChatLine(msg, opts) {
   const log = document.getElementById('chatLog');
   if (!log || !msg) return false;
+  const _txt = String(msg.text || msg.message || '').trim();
+  // komendy / nigdy nie pokazują się na publicznym czacie (nawet jak coś wpadło do DB)
+  if (_txt.startsWith('/') && !(opts && opts.force)) {
+    if (!chatIsAdmin()) return false;
+    // admin też nie widzi cudzych raw / z API jako zwykły chat — tylko system lines
+    return false;
+  }
   const id = msg.id != null ? Number(msg.id) : 0;
   // only server ids count for dedupe (ignore Date.now temps)
   if (id && id < 1e12) {
@@ -31166,10 +31451,21 @@ async function sendChatMsg(ev) {
   if (chatSending) return false;
   if (!isChatLoggedIn()) { toast('Zaloguj się, żeby pisać', 'error'); openLogin(); return false; }
   const input = document.getElementById('chatInput');
-  const text = (input && input.value || '').trim();
+  let text = (input && input.value || '').trim();
   if (!text) return false;
   if (text.length > 200) { toast('Max 200 znaków', 'error'); return false; }
   input.value = '';
+
+  // Slash commands — tylko admin; nie idą na publiczny czat (poza /say)
+  if (text.startsWith('/')) {
+    const handled = await handleAdminChatCommand(text);
+    if (handled && handled.publicText) {
+      text = handled.publicText;
+    } else if (handled) {
+      return false;
+    }
+  }
+
   chatSending = true;
   try {
     let data = null;
@@ -31188,14 +31484,12 @@ async function sendChatMsg(ev) {
       }
       data = await res.json();
     }
-    // TYLKO odpowiedź serwera = jeden bąbel. Poll/BC nie dokłada tego samego id.
     if (data && data.message) {
       appendChatLine(data.message, { mine: true });
       if (chatBC) {
         try { chatBC.postMessage({ type: 'chat', msg: data.message }); } catch (e) {}
       }
     } else {
-      // fallback: odśwież listę
       await fetchChatMessages();
     }
   } catch (e) {
@@ -31205,6 +31499,7 @@ async function sendChatMsg(ev) {
   }
   return false;
 }
+
 function initNexusChat() {
   syncChatAuthUI();
   if (chatBC) {
