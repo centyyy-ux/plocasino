@@ -2,45 +2,41 @@ const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session?.sub) return { error: err('Brak sesji', 401) };
-  const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
-  if (res.rowCount === 0 || res.rows[0].banned || res.rows[0].role !== 'admin') {
-    return { error: err('Brak uprawnień', 403) };
-  }
-  return { adminId: res.rows[0].id };
-}
-
 export async function POST(req) {
   try {
-    const gate = await requireAdmin();
-    if (gate.error) return gate.error;
+    const session = await getSession();
+    if (!session?.sub) return err('Brak sesji', 401);
 
-    const body = await req.json();
-    const userId = body.userId;
-    const balance = Number(body.balance);
-    if (!userId || Number.isNaN(balance) || balance < 0) {
-      return err('Podaj userId i balance >= 0');
+    const meRes = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
+    if (meRes.rowCount === 0) return err('Użytkownik nie istnieje', 401);
+    const me = meRes.rows[0];
+    if (me.banned) return err('Konto zbanowane', 403);
+    if (me.role !== 'admin') return err('Brak uprawnień administratora', 403);
+
+    const body = await req.json().catch(() => ({}));
+    const username = String(body.username || '').trim();
+    const nextBalance = Number(body.balance);
+
+    if (!username) return err('Brak nazwy użytkownika', 400);
+    if (!Number.isFinite(nextBalance) || nextBalance < 0) {
+      return err('Nieprawidłowe saldo', 400);
     }
 
-    const res = await query(
-      'UPDATE users SET balance = $1 WHERE id = $2 RETURNING id, username, balance',
-      [balance, userId]
-    );
-    if (res.rowCount === 0) return err('Użytkownik nie istnieje', 404);
-
-    await query(
-      `INSERT INTO admin_actions (admin_id, action, target_id, meta)
-       VALUES ($1, 'set_balance', $2, $3)`,
-      [gate.adminId, userId, JSON.stringify({ balance })]
+    const updated = await query(
+      `UPDATE users
+       SET balance = $1
+       WHERE username = $2
+       RETURNING id, username, balance, role, banned, ban_reason`,
+      [nextBalance, username]
     );
 
+    if (updated.rowCount === 0) return err('Nie znaleziono użytkownika', 404);
+
+    const u = updated.rows[0];
     return json({
       user: {
-        id: res.rows[0].id,
-        username: res.rows[0].username,
-        balance: Number(res.rows[0].balance),
+        ...u,
+        balance: Number(u.balance),
       },
     });
   } catch (e) {
