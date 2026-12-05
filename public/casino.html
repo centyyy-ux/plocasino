@@ -1886,6 +1886,37 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .reactor-bars-v2{display:flex;gap:6px;align-items:flex-end;height:90px}
 .reactor-bars-v2 span{width:22px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#4ade80,#16a34a);transition:height .2s}
 
+
+/* ===== SITE POLISH 2026 ===== */
+body{letter-spacing:0.01em}
+.sidebar{backdrop-filter:blur(16px);background:linear-gradient(180deg,rgba(12,10,24,.96),rgba(8,8,16,.98))}
+.topbar{backdrop-filter:blur(14px);border-bottom:1px solid rgba(167,139,250,.15)!important}
+.game-card{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+.game-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 40px rgba(124,58,237,.25);border-color:rgba(167,139,250,.45)}
+.game-card .icon{filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;box-shadow:0 4px 20px rgba(124,58,237,.35)}
+.btn-purple:hover{filter:brightness(1.1);box-shadow:0 6px 28px rgba(124,58,237,.5)}
+.btn-green{background:linear-gradient(135deg,#22c55e,#15803d)!important}
+.modal{box-shadow:0 25px 80px rgba(0,0,0,.55),0 0 0 1px rgba(167,139,250,.12)}
+.balance-chip,.balance-amount{text-shadow:0 0 20px rgba(74,222,128,.35)}
+.section-title{background:linear-gradient(90deg,#e9d5ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nx-stage{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.nx-hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.nx-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 14px;font-size:12px;font-weight:800;color:#e2e8f0;backdrop-filter:blur(8px)}
+.nx-pill b{color:#fde047}
+.nx-grid{display:grid;gap:8px}
+.nx-cell{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#1e1b4b,#0f172a);border:2px solid rgba(148,163,184,.2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:all .15s}
+.nx-cell:hover{border-color:#a78bfa;transform:translateY(-2px)}
+.nx-cell.on{border-color:#c4b5fd;box-shadow:0 0 18px rgba(124,58,237,.45)}
+.nx-cell.good{border-color:#4ade80;background:linear-gradient(145deg,#14532d,#166534)}
+.nx-cell.bad{border-color:#f87171;background:linear-gradient(145deg,#7f1d1d,#991b1b)}
+.nx-meter{width:100%;height:14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.nx-meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .25s}
+.nx-log{width:100%;max-height:88px;overflow:auto;font-size:11px;font-family:ui-monospace,monospace;background:rgba(0,0,0,.3);border-radius:10px;padding:8px;color:#94a3b8;border:1px solid rgba(255,255,255,.06)}
+.nx-canvas{border-radius:16px;border:2px solid rgba(167,139,250,.3);box-shadow:0 0 30px rgba(124,58,237,.2);background:#050814}
+.nx-btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.nx-btns .btn{flex:1;min-width:88px}
+
 </style>
 </head>
 <body>
@@ -2181,7 +2212,951 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 <div class="toast" id="toast"></div>
 
-<script src="/api-bridge.js"></script>
+<script src="/api-bridge.js">/* ===== NX SYSTEMS SPEC (reference expansion) =====
+ * SHADOW FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BANK FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BANK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BANK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TSU FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TSU failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TSU settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WITCH FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WITCH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WITCH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * COLO FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * COLO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * COLO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * PULSAR FSM idle>wager>active>resolve>settle edge=10 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * PULSAR failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * PULSAR settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * RELIC FSM idle>wager>active>resolve>settle edge=11 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * RELIC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * RELIC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BEAT FSM idle>wager>active>resolve>settle edge=12 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BEAT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BEAT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * ECHO FSM idle>wager>active>resolve>settle edge=13 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * ECHO failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * ECHO settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SHADOW FSM idle>wager>active>resolve>settle edge=14 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SHADOW failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SHADOW settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * IRON FSM idle>wager>active>resolve>settle edge=15 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * IRON failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * IRON settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * BULL FSM idle>wager>active>resolve>settle edge=16 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * BULL failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * BULL settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * SMITH FSM idle>wager>active>resolve>settle edge=17 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * SMITH failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * SMITH settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * TOMB FSM idle>wager>active>resolve>settle edge=18 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * TOMB failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * TOMB settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * NET FSM idle>wager>active>resolve>settle edge=0 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * NET failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * NET settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * AST FSM idle>wager>active>resolve>settle edge=1 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * AST failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * AST settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * GEM FSM idle>wager>active>resolve>settle edge=2 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * GEM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * GEM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WHEELS FSM idle>wager>active>resolve>settle edge=3 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WHEELS failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WHEELS settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * POKER FSM idle>wager>active>resolve>settle edge=4 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * POKER failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * POKER settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * CIRCUIT FSM idle>wager>active>resolve>settle edge=5 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * CIRCUIT failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * CIRCUIT settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * DIVE FSM idle>wager>active>resolve>settle edge=6 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * DIVE failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * DIVE settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * WYRM FSM idle>wager>active>resolve>settle edge=7 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * WYRM failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * WYRM settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * MARK FSM idle>wager>active>resolve>settle edge=8 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * MARK failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * MARK settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ * OC FSM idle>wager>active>resolve>settle edge=9 curve=log1p(p)*risk antiDoubleCash hudSync rafBudget
+ * OC failModes trap|timeout|trace|overheat|wipeout|dnf success cashout|target|combo|perfect
+ * OC settle credit(payout,payout*2) bridge-compatible stake-lock local RNG server balance
+ ===== END NX SYSTEMS SPEC ===== */
+</script>
 <script>
 const CMD_KEY = 'shuffle_cmd_state_v2';
 const ACCOUNTS_KEY = 'shuffle_known_accounts_v1';
@@ -3245,31 +4220,29 @@ const shuffleGames = [
   { id: 'vault', name: 'SAFE CRACKER', icon: '🔐', badge: '50x' },
   { id: 'cybergrid', name: 'CYBER PULSE', icon: '💠', badge: 'NEW' },
   { id: 'chests', name: 'PIRATE CHESTS', icon: '🏴‍☠️' },
-  { id: 'laserdodge', name: 'LASER DODGE', icon: '⚡', badge: 'NEW' },
-  { id: 'cardwar', name: 'HIGH CARD WAR', icon: '⚔️' },
-  { id: 'darts', name: 'LUCKY DARTS', icon: '🎯', badge: 'AIM' },
-  { id: 'forge', name: 'ASTRAL FORGE', icon: '🔥', badge: 'NEW' },
-  { id: 'plinko_pro', name: 'PLINKO X100', icon: '⚡', badge: '100x' },
-  { id: 'treasure_hunt', name: 'GOLD LABYRINTH', icon: '🧭', badge: 'NEW' },
-  { id: 'cyber_hack', name: 'CODE BREAKER', icon: '💻', badge: 'HOT' },
-  { id: 'meteor_run', name: 'METEOR DASH', icon: '☄️', badge: 'NEW' },
-  { id: 'crystal_match', name: 'CRYSTAL RUSH', icon: '💠' },
-  { id: 'turbo_spin', name: 'TURBO REELS', icon: '🎰', badge: 'FAST' },
-  { id: 'lucky_cards', name: 'LUCKY 7S', icon: '🃏', badge: '7x' },
-  { id: 'volt_grid', name: 'VOLT MATRIX', icon: '🔋', badge: 'NEW' },
-  { id: 'sky_drop', name: 'SKY PARACHUTE', icon: '🪂', badge: 'NEW' },
-  { id: 'dragon_vault', name: 'DRAGON HOARD', icon: '🐉', badge: 'HOT' }
-,
-  { id: 'sniper', name: 'SNIPER RANGE', icon: '🔫', badge: 'AIM' },
-  { id: 'reactor', name: 'CORE REACTOR', icon: '☢️', badge: 'RISK' },
-  { id: 'heist', name: 'VAULT HEIST', icon: '🏦', badge: 'NEW' },
-  { id: 'wave', name: 'SURF WAVE', icon: '🌊', badge: 'FUN' },
-  { id: 'alchemy', name: 'POTION MIX', icon: '🧪', badge: 'CRAFT' },
-  { id: 'arena', name: 'GLADIATOR', icon: '🗡️', badge: 'PVP' },
-  { id: 'nebula', name: 'NEBULA RUN', icon: '🌌', badge: 'x50' },
-  { id: 'minesweeper_gold', name: 'GOLD SWEEP', icon: '🏆', badge: 'HOT' },
-  { id: 'tempo', name: 'TEMPO TAP', icon: '🥁', badge: 'RHYTHM' },
-  { id: 'mirror', name: 'MIRROR MATCH', icon: '🪞', badge: 'NEW' }
+  { id: 'shadowrun', name: 'SHADOW RUN', icon: '🥷', badge: 'NEW' },
+  { id: 'ironduel', name: 'IRON DUEL', icon: '⚔️', badge: 'PVP' },
+  { id: 'bullseye', name: 'BULLSEYE PRO', icon: '🎯', badge: 'AIM' },
+  { id: 'blacksmith', name: 'BLACKSMITH', icon: '🔨', badge: 'CRAFT' },
+  { id: 'tombraider', name: 'TOMB RAIDER', icon: '🏺', badge: 'HOT' },
+  { id: 'netrunner', name: 'NETRUNNER', icon: '🧬', badge: 'NEW' },
+  { id: 'asteroid', name: 'ASTEROID BELT', icon: '🪐', badge: 'RISK' },
+  { id: 'gemrush', name: 'GEM RUSH', icon: '💎', badge: 'NEW' },
+  { id: 'hotwheels', name: 'HOT WHEELS', icon: '🏎️', badge: 'FAST' },
+  { id: 'pokerhold', name: 'POKER HOLD', icon: '🂡', badge: 'SKILL' },
+  { id: 'circuit', name: 'CIRCUIT BREAK', icon: '🔌', badge: 'HOT' },
+  { id: 'skydive', name: 'SKYDIVE X', icon: '🪂', badge: 'AIM' },
+  { id: 'wyrmraid', name: 'WYRM RAID', icon: '🐲', badge: 'x50' },
+  { id: 'marksman', name: 'MARKSMAN', icon: '🏹', badge: 'AIM' },
+  { id: 'overclock', name: 'OVERCLOCK', icon: '⚙️', badge: 'RISK' },
+  { id: 'bankjob', name: 'BANK JOB', icon: '💼', badge: 'NEW' },
+  { id: 'tsunami', name: 'TSUNAMI RIDE', icon: '🌊', badge: 'FUN' },
+  { id: 'witchbrew', name: 'WITCH BREW', icon: '🧙', badge: 'CRAFT' },
+  { id: 'colosseum', name: 'COLOSSEUM', icon: '🏛️', badge: 'PVP' },
+  { id: 'pulsar', name: 'PULSAR RUN', icon: '✨', badge: 'x50' },
+  { id: 'relicdig', name: 'RELIC DIG', icon: '⛏️', badge: 'HOT' },
+  { id: 'beatstreet', name: 'BEAT STREET', icon: '🎧', badge: 'RHYTHM' },
+  { id: 'echoes', name: 'ECHOES', icon: '🔮', badge: 'NEW' }
 ];
 const slots = [
   { id: 'sugar', name: 'SUGAR MEGACRUSH', icon: '🍬', provider: 'Pragmatic', bg: 'linear-gradient(145deg,#db2777,#831843)', reels: ['🍬','💎','7️⃣'], mode: 'classic', badge: 'HIGH' },
@@ -4074,346 +5047,329 @@ function openGame(id, name, icon) {
     resetChestsV2();
   }
   
-  else if (id === 'laserdodge') {
+  
+  else if (id === 'shadowrun') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Fale / ryzyko</label>
-        <select id="laserDiff"><option value="easy">3 fale</option><option value="med" selected>5 fal</option><option value="hard">7 fal</option></select>
+      <div class="form-group"><label>Trasa</label>
+        <select id="srRoute"><option value="alley">Uliczka</option><option value="rooftop" selected>Dachy</option><option value="sewer">Kanały</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" id="laserStartBtn" onclick="deepLaserStart()">⚡ Start korytarza</button>
-      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="laserCashBtn" onclick="deepLaserCash()">💰 Wypłać</button>
-      <div class="deep-log" id="laserLog"></div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Fala <b id="laserWave">0</b></span><span class="deep-pill">Mult <b id="laserMult">1.00x</b></span><span class="deep-pill">Życia <b id="laserLives">3</b></span></div>
-      <div class="laser-v3" id="laserV3"></div>
-      <div class="result-text" id="laserResult">Wybierz tor — unikaj wiązek</div>
-    </div>`;
-    deepLaserBuild();
-  }
-  else if (id === 'cardwar') {
-    ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Tryb</label>
-        <select id="warMode"><option value="single">Pojedynek</option><option value="best3" selected>Best of 3</option><option value="war">Wojna (podwójna stawka)</option></select>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepCardWarDeal()">⚔️ Rozdaj</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Ty <b id="warYouScore">0</b></span><span class="deep-pill">Wojna <b id="warRound">1</b></span><span class="deep-pill">Krupier <b id="warFoeScore">0</b></span></div>
-      <div class="card-duel-row"><div id="warYouCard" class="playing-card back"></div><div style="font-weight:900;color:var(--purple-light)">VS</div><div id="warFoeCard" class="playing-card back"></div></div>
-      <div class="combo-chain" id="warCombo"></div>
-      <div class="result-text" id="warResult">Wybierz tryb i rozdaj</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxShadowStart()">🥷 Wejdź w cień</button>
+      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="srCash" onclick="nxShadowCash()">💰 Wyjdź</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Sektor <b id="srSec">0</b></span><span class="nx-pill">Stealth <b id="srStealth">100</b></span><span class="nx-pill">Mult <b id="srMult">1.00x</b></span></div>
+      <div class="nx-grid" id="srPath" style="grid-template-columns:repeat(6,1fr);width:min(360px,92vw)"></div>
+      <div class="result-text" id="srResult">Przeskakuj sektory — nie wpadnij w światło</div>
     </div>`;
   }
-  else if (id === 'darts') {
+  else if (id === 'ironduel') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Rundy (3 rzuty / runda)</label>
-        <select id="dartRounds"><option value="1">1 runda</option><option value="3" selected>3 rundy</option><option value="5">5 rund</option></select>
+      <div class="form-group"><label>Styl</label>
+        <select id="idStyle"><option value="aggro">Agro</option><option value="guard" selected>Guard</option><option value="feint">Feint</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepDartsThrow()">🎯 Rzut</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Runda <b id="dartRoundHud">1</b></span><span class="deep-pill">Punkty <b id="dartPts">0</b></span><span class="deep-pill">Cel <b id="dartGoal">60</b></span></div>
-      <div class="dart-arena" id="dartArena" onclick="deepDartsAim(event)"><div class="pin" id="dartPin" style="display:none">🎯</div></div>
-      <div class="deep-log" id="dartLog"></div>
-      <div class="result-text" id="dartResult">Kliknij tarczę — im bliżej środka tym więcej pkt</div>
-    </div>`;
-  }
-  else if (id === 'forge') {
-    ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Stopień kucia</label>
-        <input type="range" id="forgeHeat" min="1" max="8" value="4" oninput="document.getElementById('forgeHeatLbl').textContent=this.value+'/8'">
-        <div id="forgeHeatLbl" style="font-weight:800;color:var(--gold)">4/8</div>
-      </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-outline" onclick="deepForgeHit('tap')">Uderz</button>
-        <button class="btn btn-outline" onclick="deepForgeHit('quench')">Hartuj</button>
-        <button class="btn btn-purple" onclick="deepForgeFinish()">💎 Wykończ</button>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxIronStart()">⚔️ Pojedynek</button>
+      <div class="nx-btns" id="idActs" style="display:none">
+        <button class="btn btn-outline" onclick="nxIronAct('slash')">Cięcie</button>
+        <button class="btn btn-outline" onclick="nxIronAct('parry')">Paruj</button>
+        <button class="btn btn-outline" onclick="nxIronAct('thrust')">Pchnięcie</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Temperatura <b id="forgeTemp">0</b></span><span class="deep-pill">Jakość <b id="forgeQual">0</b></span><span class="deep-pill">Uderzenia <b id="forgeHits">0</b></span></div>
-      <div class="forge-anvil" id="forgeAnvil">🪨</div>
-      <div class="deep-meter"><span id="forgeMeter"></span></div>
-      <div class="result-text" id="forgeResult">Rozgrzej, kuci, hartuj — nie przepal</div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">HP <b id="idHp">20</b></span><span class="nx-pill">Runda <b id="idRnd">0</b></span><span class="nx-pill">Wróg <b id="idFoe">20</b></span></div>
+      <div style="font-size:52px;display:flex;gap:40px"><span id="idYou">🛡️</span><span id="idEnemy">🗡️</span></div>
+      <div class="nx-log" id="idLog"></div>
+      <div class="result-text" id="idResult">Wybierz styl i rozpocznij</div>
     </div>`;
-    window._forge = { temp: 0, qual: 0, hits: 0, active: false };
   }
-  else if (id === 'plinko_pro') {
+  else if (id === 'bullseye') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Tryb tablicy</label>
-        <select id="ppMode"><option value="safe">Safe</option><option value="wild" selected>Wild</option><option value="jackpot">Jackpot lanes</option></select>
+      <div class="form-group"><label>Serie</label>
+        <select id="beSeries"><option value="3">3 rzuty</option><option value="5" selected>5 rzutów</option><option value="8">8 rzutów</option></select>
       </div>
-      <div class="form-group"><label>Kulki w salwie</label>
-        <select id="ppBalls"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepPlinkoSalvo()">🟣 Salwa</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Suma <b id="ppSum">0.00x</b></span><span class="deep-pill">Kulki <b id="ppLeft">0</b></span></div>
-      <div class="plinko-pro-board" id="ppBoard"><canvas id="ppCanvas" width="380" height="320"></canvas></div>
-      <div class="result-text" id="ppResult">Salwa kulek — stacking mnożników</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxBullStart()">🎯 Start serii</button>
+      <button class="btn btn-outline" style="width:100%;padding:13px" onclick="nxBullThrow()">Rzut</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Rzut <b id="beThrow">0</b></span><span class="nx-pill">Pkt <b id="bePts">0</b></span><span class="nx-pill">Cel <b id="beGoal">80</b></span></div>
+      <canvas class="nx-canvas" id="beCanvas" width="280" height="280" onclick="nxBullAim(event)"></canvas>
+      <div class="result-text" id="beResult">Kliknij tarczę — bliżej środka = więcej</div>
     </div>`;
-    deepPlinkoInit();
+    nxBullDraw(0.5, 0.5, false);
   }
-  else if (id === 'treasure_hunt') {
+  else if (id === 'blacksmith') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Paliwo pochodni</label>
-        <select id="thFuel"><option value="5">5 ruchów</option><option value="7" selected>7 ruchów</option><option value="9">9 ruchów</option></select>
+      <div class="nx-btns">
+        <button class="btn btn-outline" onclick="nxSmith('heat')">🔥 Grzej</button>
+        <button class="btn btn-outline" onclick="nxSmith('hammer')">🔨 Bij</button>
+        <button class="btn btn-outline" onclick="nxSmith('oil')">🛢️ Olej</button>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTreasureStart()">🧭 Wejdź do labiryntu</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Ruchy <b id="thMoves">0</b></span><span class="deep-pill">Złoto <b id="thGold">0</b></span><span class="deep-pill">Pułapki <b id="thTraps">?</b></span></div>
-      <div class="deep-grid" id="thGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
-      <div class="result-text" id="thResult">Odkrywaj pola — zbierz 3 złota zanim skończy się paliwo</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxSmithFinish()">💎 Hartuj finalnie</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Temp <b id="bsTemp">20</b></span><span class="nx-pill">Twardość <b id="bsHard">0</b></span><span class="nx-pill">Uderzenia <b id="bsHits">0</b></span></div>
+      <div style="font-size:64px" id="bsIcon">🪨</div>
+      <div class="nx-meter"><i id="bsMeter"></i></div>
+      <div class="result-text" id="bsResult">Okno hartowania: temp 55–80, twardość ≥ 25</div>
     </div>`;
+    window._smith = { temp: 20, hard: 0, hits: 0 };
   }
-  else if (id === 'cyber_hack') {
+  else if (id === 'tombraider') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Warstwa firewall</label>
-        <select id="chLayer"><option value="1">Layer 1</option><option value="2" selected>Layer 2</option><option value="3">Layer 3</option></select>
+      <div class="form-group"><label>Pochodnie</label>
+        <select id="trTorches"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepHackStart()">💻 Breach</button>
-      <div class="deep-btn-row" id="hackKeys" style="display:none"></div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Buffer <b id="hackBuf">—</b></span><span class="deep-pill">Trace <b id="hackTrace">0%</b></span><span class="deep-pill">Layer <b id="hackLayerHud">1</b></span></div>
-      <div class="deep-grid" id="hackGrid" style="grid-template-columns:repeat(4,1fr);width:min(300px,88vw)"></div>
-      <div class="deep-meter"><span id="hackMeter"></span></div>
-      <div class="result-text" id="chResult">Złóż sekwencję zanim trace dojdzie do 100%</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxTombStart()">🏺 Wejdź do grobowca</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Ruchy <b id="trMoves">0</b></span><span class="nx-pill">Relikty <b id="trRelics">0/3</b></span></div>
+      <div class="nx-grid" id="trGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="result-text" id="trResult">3 relikty, unikaj pułapek</div>
     </div>`;
   }
-  else if (id === 'meteor_run') {
+  else if (id === 'netrunner') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>ICE level</label>
+        <select id="nrIce"><option value="1">ICE-1</option><option value="2" selected>ICE-2</option><option value="3">ICE-3</option></select>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxNetStart()">🧬 Jack in</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Buffer <b id="nrBuf">—</b></span><span class="nx-pill">Trace <b id="nrTrace">0%</b></span></div>
+      <div class="nx-grid" id="nrGrid" style="grid-template-columns:repeat(4,1fr);width:min(300px,88vw)"></div>
+      <div class="nx-meter"><i id="nrMeter"></i></div>
+      <div class="result-text" id="nrResult">Złóż hash zanim TRACE 100%</div>
+    </div>`;
+  }
+  else if (id === 'asteroid') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>Cel orbity</label>
-        <input type="number" id="mrTarget" value="2.50" step="0.1" min="1.2" max="40">
+        <input type="number" id="asTarget" value="2.60" step="0.1" min="1.3" max="40">
       </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-purple" onclick="deepMeteorStart()">☄️ Launch</button>
-        <button class="btn btn-green" id="mrCashBtn" style="display:none" onclick="deepMeteorCash()">💰 Cash</button>
+      <div class="nx-btns">
+        <button class="btn btn-purple" onclick="nxAstStart()">🪐 Launch</button>
+        <button class="btn btn-green" id="asCash" style="display:none" onclick="nxAstCash()">💰 Dock</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Altitude <b id="mrAlt">1.00x</b></span><span class="deep-pill">Shield <b id="mrShield">100%</b></span></div>
-      <div class="deep-canvas-wrap"><canvas id="mrCanvas" width="360" height="200"></canvas></div>
-      <div class="result-text" id="mrResult">Leć do celu — cashout zanim meteor trafi</div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Vel <b id="asVel">1.00x</b></span><span class="nx-pill">Hull <b id="asHull">100%</b></span></div>
+      <canvas class="nx-canvas" id="asCanvas" width="360" height="200"></canvas>
+      <div class="result-text" id="asResult">Leć do celu — cash przed kolizją</div>
     </div>`;
   }
-  else if (id === 'crystal_match') {
+  else if (id === 'gemrush') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Rozmiar planszy</label>
-        <select id="cmSize"><option value="4">4×4</option><option value="5" selected>5×5</option></select>
+      <div class="form-group"><label>Plansza</label>
+        <select id="grSize"><option value="4">4×4</option><option value="5" selected>5×5</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepCrystalStart()">💠 Start</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Combo <b id="cmCombo">0</b></span><span class="deep-pill">Score <b id="cmScore">0</b></span><span class="deep-pill">Ruchy <b id="cmMoves">12</b></span></div>
-      <div class="deep-grid" id="cmGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
-      <div class="result-text" id="cmResult">Łącz 3+ w linii — buduj combo</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxGemStart()">💎 Start</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Combo <b id="grCombo">0</b></span><span class="nx-pill">Score <b id="grScore">0</b></span><span class="nx-pill">Ruchy <b id="grMoves">14</b></span></div>
+      <div class="nx-grid" id="grGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="result-text" id="grResult">Zamień sąsiadów — 3+ w linii</div>
     </div>`;
   }
-  else if (id === 'turbo_spin') {
+  else if (id === 'hotwheels') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Linie</label>
-        <select id="tsLines"><option value="1">1 linia</option><option value="5" selected>5 linii</option><option value="10">10 linii</option></select>
+      <div class="form-group"><label>Okrążenia</label>
+        <select id="hwLaps"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTurboSpin()">🎰 SPIN</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Linie <b id="tsLineHud">5</b></span><span class="deep-pill">Last <b id="tsLast">—</b></span></div>
-      <div id="tsMachine" style="width:100%;max-width:400px"></div>
-      <div class="combo-chain" id="tsPays"></div>
-      <div class="result-text" id="tsResult">Turbo 3×5 z payline'ami</div>
-    </div>`;
-    deepTurboBuild();
-  }
-  else if (id === 'lucky_cards') {
-    ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Układ docelowy</label>
-        <select id="lcGoal"><option value="pair">Para</option><option value="seven" selected>Siódemki</option><option value="flush">Kolor</option></select>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxWheelsStart()">🏎️ Start</button>
+      <button class="btn btn-outline" style="width:100%;padding:13px" onclick="nxWheelsBoost()">Nitro</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Lap <b id="hwLap">0</b></span><span class="nx-pill">Fuel <b id="hwFuel">100</b></span><span class="nx-pill">Pos <b id="hwPos">—</b></span></div>
+      <div style="width:100%;height:80px;border-radius:14px;background:linear-gradient(90deg,#1e293b,#0f172a);position:relative;border:2px solid rgba(148,163,184,.25)">
+        <div id="hwCar" style="position:absolute;left:4%;top:50%;transform:translateY(-50%);font-size:32px;transition:left .3s">🏎️</div>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepLuckyDeal()">🃏 Deal</button>
-      <button class="btn btn-outline" style="width:100%;padding:13px" id="lcHoldBtn" onclick="deepLuckyHoldDraw()" disabled>Hold & Draw</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Held <b id="lcHeld">0</b></span><span class="deep-pill">Cel <b id="lcGoalHud">7s</b></span></div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" id="lcCards"></div>
-      <div class="result-text" id="lcResult">Zaznacz karty do hold, potem draw</div>
+      <div class="result-text" id="hwResult">Nitro w odpowiednim momencie</div>
     </div>`;
   }
-  else if (id === 'volt_grid') {
+  else if (id === 'pokerhold') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Napięcie startowe</label>
-        <input type="range" id="vgVolt" min="1" max="5" value="3" oninput="document.getElementById('vgVoltLbl').textContent=this.value">
-        <div id="vgVoltLbl" style="font-weight:800;color:#67e8f9">3</div>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepVoltStart()">🔋 Power on</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Charge <b id="vgCharge">0%</b></span><span class="deep-pill">Nodes <b id="vgNodes">0</b></span></div>
-      <div class="deep-grid" id="vgGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
-      <div class="deep-meter"><span id="vgMeter"></span></div>
-      <div class="result-text" id="vgResult">Podłącz węzły — nie zwarć obwodu</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxPokerDeal()">🂡 Deal</button>
+      <button class="btn btn-outline" style="width:100%;padding:13px" id="phDraw" onclick="nxPokerDraw()" disabled>Hold & Draw</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Held <b id="phHeld">0</b></span><span class="nx-pill">Ręka <b id="phHand">—</b></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" id="phCards"></div>
+      <div class="result-text" id="phResult">Zaznacz hold, potem draw</div>
     </div>`;
   }
-  else if (id === 'sky_drop') {
+  else if (id === 'circuit') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Docelowe otwarcie</label>
-        <input type="number" id="sdTarget" value="2.20" step="0.1" min="1.2" max="30">
+      <div class="form-group"><label>Napięcie</label>
+        <input type="range" id="ciVolt" min="1" max="5" value="3" oninput="document.getElementById('ciVoltL').textContent=this.value">
+        <div id="ciVoltL" style="font-weight:800;color:#67e8f9">3</div>
       </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-purple" onclick="deepSkyJump()">🪂 Jump</button>
-        <button class="btn btn-green" id="sdOpenBtn" style="display:none" onclick="deepSkyOpen()">🪂 Open chute</button>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxCircuitStart()">🔌 Power</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Charge <b id="ciChg">0%</b></span><span class="nx-pill">Nodes <b id="ciNodes">0</b></span></div>
+      <div class="nx-grid" id="ciGrid" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="nx-meter"><i id="ciMeter"></i></div>
+      <div class="result-text" id="ciResult">Podłącz bez shorta do 100%</div>
+    </div>`;
+  }
+  else if (id === 'skydive') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Okno otwarcia</label>
+        <input type="number" id="sdTarget" value="2.40" step="0.1" min="1.3" max="30">
+      </div>
+      <div class="nx-btns">
+        <button class="btn btn-purple" onclick="nxDiveJump()">🪂 Jump</button>
+        <button class="btn btn-green" id="sdOpen" style="display:none" onclick="nxDiveOpen()">Open</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Fall <b id="sdFall">1.00x</b></span><span class="deep-pill">Wind <b id="sdWind">—</b></span></div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Fall <b id="sdFall">1.00x</b></span><span class="nx-pill">Wind <b id="sdWind">—</b></span></div>
       <div style="font-size:56px" id="sdIcon">🪂</div>
-      <div class="deep-meter"><span id="sdMeter"></span></div>
-      <div class="result-text" id="sdResult">Skocz i otwórz spadochron w oknie celu</div>
+      <div class="nx-meter"><i id="sdMeter"></i></div>
+      <div class="result-text" id="sdResult">Otwórz w oknie celu</div>
     </div>`;
   }
-  else if (id === 'dragon_vault') {
+  else if (id === 'wyrmraid') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Agresja napadu</label>
-        <select id="dvAggro"><option value="sneak">Sneak</option><option value="raid" selected>Raid</option><option value="berserk">Berserk</option></select>
+      <div class="form-group"><label>Agresja</label>
+        <select id="wrAgg"><option value="sneak">Sneak</option><option value="raid" selected>Raid</option><option value="allin">All-in</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepDragonRaid()">🐉 Raid</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Loot <b id="dvLoot">0</b></span><span class="deep-pill">Heat <b id="dvHeat">0</b></span><span class="deep-pill">Room <b id="dvRoom">1</b></span></div>
-      <div id="dvRow" style="font-size:42px;min-height:60px">🐉 🏰</div>
-      <div class="combo-chain" id="dvLootRow"></div>
-      <div class="result-text" id="dvResult">Przeszukaj komnaty — nie obudź smoka</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxWyrmStart()">🐲 Raid</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Loot <b id="wrLoot">0</b></span><span class="nx-pill">Heat <b id="wrHeat">0</b></span><span class="nx-pill">Room <b id="wrRoom">0</b></span></div>
+      <div style="font-size:48px" id="wrIcon">🐲 🏰</div>
+      <div class="result-text" id="wrResult">Grab · nie budź smoka</div>
     </div>`;
   }
-  else if (id === 'sniper') {
+  else if (id === 'marksman') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>Dystans</label>
-        <select id="snipDist"><option value="near">Blisko</option><option value="mid" selected>Środek</option><option value="far">Daleko</option></select>
+        <select id="mkDist"><option value="near">Blisko</option><option value="mid" selected>Środek</option><option value="far">Daleko</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepSniperShot()">🎯 Strzał</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Amunicja <b id="snipAmmo">5</b></span><span class="deep-pill">Trafienia <b id="snipHits">0</b></span></div>
-      <div class="sniper-range" id="snipRange"><div class="tgt" id="snipTgt">◎</div></div>
-      <div class="result-text" id="snipResult">5 naboi — zbierz punkty celności</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxMarkShot()">🏹 Strzał</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Ammo <b id="mkAmmo">6</b></span><span class="nx-pill">Score <b id="mkScore">0</b></span></div>
+      <div style="width:min(300px,90vw);height:200px;border-radius:16px;background:radial-gradient(circle at 50% 60%,#1e293b,#020617);border:3px solid #475569;position:relative" id="mkRange">
+        <div id="mkTgt" style="position:absolute;font-size:28px;left:50%;top:40%;transform:translate(-50%,-50%)">◎</div>
+      </div>
+      <div class="result-text" id="mkResult">6 strzałów · score ≥ 50 wygrywa</div>
     </div>`;
-    deepSniperInit();
   }
-  else if (id === 'reactor') {
+  else if (id === 'overclock') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Target output</label>
-        <input type="range" id="reactTarget" min="30" max="95" value="60" oninput="document.getElementById('reactTgtLbl').textContent=this.value+'%'">
-        <div id="reactTgtLbl" style="font-weight:800;color:#86efac">60%</div>
+      <div class="form-group"><label>Target load</label>
+        <input type="range" id="ocTarget" min="40" max="90" value="65" oninput="document.getElementById('ocT').textContent=this.value+'%'">
+        <div id="ocT" style="font-weight:800;color:#86efac">65%</div>
       </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-outline" onclick="deepReactor('rod')">Pręty</button>
-        <button class="btn btn-outline" onclick="deepReactor('cool')">Chłodzenie</button>
-        <button class="btn btn-purple" onclick="deepReactor('commit')">Commit</button>
+      <div class="nx-btns">
+        <button class="btn btn-outline" onclick="nxOC('up')">⬆️ Load</button>
+        <button class="btn btn-outline" onclick="nxOC('cool')">❄️ Cool</button>
+        <button class="btn btn-purple" onclick="nxOC('commit')">Commit</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Output <b id="reactOut">0%</b></span><span class="deep-pill">Heat <b id="reactHeat">0%</b></span></div>
-      <div class="reactor-ring"><div class="reactor-core-v2" id="reactCore">⚛️</div></div>
-      <div class="reactor-bars-v2" id="reactBars"></div>
-      <div class="result-text" id="reactResult">Utrzymaj output w oknie bez przegrzania</div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Load <b id="ocLoad">0%</b></span><span class="nx-pill">Temp <b id="ocTemp">30%</b></span></div>
+      <div style="font-size:56px" id="ocIcon">⚙️</div>
+      <div class="nx-meter"><i id="ocMeter"></i></div>
+      <div class="result-text" id="ocResult">Trzymaj load w oknie bez przegrzania</div>
     </div>`;
-    window._reactor = { out: 0, heat: 10, active: true };
-    deepReactorPaint();
+    window._oc = { load: 0, temp: 30 };
   }
-  else if (id === 'heist') {
+  else if (id === 'bankjob') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>Plan</label>
-        <select id="heistPlan"><option value="stealth">Stealth</option><option value="loud" selected>Loud</option><option value="crazy">Crazy</option></select>
+        <select id="bjPlan"><option value="quiet">Quiet</option><option value="loud" selected>Loud</option><option value="chaos">Chaos</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepHeistStart()">🏦 Start heist</button>
-      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="heistCashBtn" onclick="deepHeistCash()">💰 Escape</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Loot <b id="heistLoot">0</b></span><span class="deep-pill">Alert <b id="heistAlert">0%</b></span></div>
-      <div class="heist-map" id="heistMap"></div>
-      <div class="result-text" id="heistResult">Czyść sale — escape zanim alert 100%</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxBankStart()">💼 Job</button>
+      <button class="btn btn-green" style="width:100%;padding:13px;display:none" id="bjCash" onclick="nxBankCash()">💰 Escape</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Loot <b id="bjLoot">0</b></span><span class="nx-pill">Heat <b id="bjHeat">0%</b></span></div>
+      <div class="nx-grid" id="bjMap" style="grid-template-columns:repeat(4,1fr);width:min(320px,90vw)"></div>
+      <div class="result-text" id="bjResult">Czyść sale · escape przed 100% heat</div>
     </div>`;
   }
-  else if (id === 'wave') {
+  else if (id === 'tsunami') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Cel fali</label>
-        <input type="number" id="waveTarget" value="2.40" step="0.1" min="1.2" max="25">
+      <div class="form-group"><label>Cel prędkości</label>
+        <input type="number" id="tsTarget" value="2.50" step="0.1" min="1.3" max="25">
       </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-purple" onclick="deepWaveStart()">🌊 Paddle</button>
-        <button class="btn btn-green" id="waveCashBtn" style="display:none" onclick="deepWaveCash()">💰 Bail</button>
+      <div class="nx-btns">
+        <button class="btn btn-purple" onclick="nxTsuStart()">🌊 Ride</button>
+        <button class="btn btn-green" id="tsCash" style="display:none" onclick="nxTsuCash()">Bail</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Speed <b id="waveSpd">1.00x</b></span><span class="deep-pill">Balance <b id="waveBal">100%</b></span></div>
-      <div class="wave-track"><div class="wave-player" id="wavePlayer">🏄</div></div>
-      <div class="result-text" id="waveResult">Utrzymaj balans do celu</div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Speed <b id="tsSpd">1.00x</b></span><span class="nx-pill">Balance <b id="tsBal">100%</b></span></div>
+      <div style="width:100%;height:90px;border-radius:14px;background:linear-gradient(180deg,#0c4a6e,#0284c7);position:relative;overflow:hidden;border:2px solid rgba(14,165,233,.4)">
+        <div id="tsRider" style="position:absolute;bottom:10px;left:10%;font-size:34px;transition:left 1.4s cubic-bezier(.2,.8,.2,1)">🏄</div>
+      </div>
+      <div class="result-text" id="tsResult">Utrzymaj balans do celu</div>
     </div>`;
   }
-  else if (id === 'alchemy') {
+  else if (id === 'witchbrew') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Receptura (3 składniki)</label>
-        <div class="alch-board" id="alchBoard"></div>
-      </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepAlchBrew()">🧪 Brew</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Kocioł <b id="alchPot">🥣</b></span><span class="deep-pill">Wybrane <b id="alchSel">0/3</b></span></div>
-      <div class="result-text" id="alchResult">Odkryj ukryte combo 3 składników</div>
+      <div class="nx-grid" id="wbBoard" style="grid-template-columns:repeat(4,1fr);width:min(300px,88vw)"></div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxWitchBrew()">🧙 Brew</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Kocioł <b id="wbPot">🥣</b></span><span class="nx-pill">Wybrane <b id="wbSel">0/3</b></span></div>
+      <div class="result-text" id="wbResult">3 składniki · ukryte receptury</div>
     </div>`;
-    deepAlchBuild();
+    nxWitchBuild();
   }
-  else if (id === 'arena') {
+  else if (id === 'colosseum') {
     ctrl.innerHTML = betHTML + `
-      <div class="deep-btn-row" id="arenaActs">
-        <button class="btn btn-outline" onclick="deepArena('slash')">⚔️</button>
-        <button class="btn btn-outline" onclick="deepArena('shield')">🛡️</button>
-        <button class="btn btn-outline" onclick="deepArena('rage')">🔥</button>
+      <div class="nx-btns" id="coActs">
+        <button class="btn btn-outline" onclick="nxColo('strike')">⚔️</button>
+        <button class="btn btn-outline" onclick="nxColo('block')">🛡️</button>
+        <button class="btn btn-outline" onclick="nxColo('special')">🔥</button>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepArenaStart()">🗡️ Enter arena</button>`;
-    vis.innerHTML = `<div class="deep-stage"><div class="arena-ring">
-      <div class="deep-hud"><span class="deep-pill">HP <b id="arenaHp">30</b></span><span class="deep-pill">Foe <b id="arenaFoeHp">30</b></span><span class="deep-pill">Round <b id="arenaRnd">0</b></span></div>
-      <div style="display:flex;justify-content:space-around;font-size:48px;margin:12px 0"><span id="arenaYou">🛡️</span><span id="arenaFoe">👹</span></div>
-      <div class="deep-log" id="arenaLog"></div>
-      <div class="result-text" id="arenaResult">Best of — przebij HP przeciwnika</div>
-    </div></div>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxColoStart()">🏛️ Enter</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">HP <b id="coHp">28</b></span><span class="nx-pill">Foe <b id="coFoe">28</b></span><span class="nx-pill">Rnd <b id="coRnd">0</b></span></div>
+      <div style="display:flex;justify-content:space-around;font-size:48px;width:100%"><span>🛡️</span><span>👹</span></div>
+      <div class="nx-log" id="coLog"></div>
+      <div class="result-text" id="coResult">Przebij HP przeciwnika</div>
+    </div>`;
   }
-  else if (id === 'nebula') {
+  else if (id === 'pulsar') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>Cel</label>
-        <input type="number" id="nebTarget" value="3.00" step="0.1" min="1.3" max="50">
+        <input type="number" id="puTarget" value="3.00" step="0.1" min="1.4" max="50">
       </div>
-      <div class="deep-btn-row">
-        <button class="btn btn-purple" onclick="deepNebStart()">🌌 Burn</button>
-        <button class="btn btn-green" id="nebCashBtn" style="display:none" onclick="deepNebCash()">💰 Dock</button>
+      <div class="nx-btns">
+        <button class="btn btn-purple" onclick="nxPulsarStart()">✨ Burn</button>
+        <button class="btn btn-green" id="puCash" style="display:none" onclick="nxPulsarCash()">Dock</button>
       </div>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Mult <b id="nebMult">1.00x</b></span><span class="deep-pill">Fuel</span><span class="nebula-fuel" id="nebFuel"></span></div>
-      <canvas id="nebCanvas" width="280" height="280" style="border-radius:50%;border:2px solid rgba(167,139,250,.4)"></canvas>
-      <div class="result-text" id="nebResult">Płoń paliwem do celu</div>
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Mult <b id="puMult">1.00x</b></span><span class="nx-pill">Fuel <b id="puFuel">8</b></span></div>
+      <canvas class="nx-canvas" id="puCanvas" width="260" height="260" style="border-radius:50%"></canvas>
+      <div class="result-text" id="puResult">Płoń do celu</div>
     </div>`;
-    deepNebPaint(1, false);
   }
-  else if (id === 'minesweeper_gold') {
+  else if (id === 'relicdig') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>Gęstość</label>
-        <select id="goldDiff"><option value="easy">Easy</option><option value="med" selected>Med</option><option value="hard">Hard</option></select>
+        <select id="rdDiff"><option value="easy">Easy</option><option value="med" selected>Med</option><option value="hard">Hard</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepGoldStart()">🏆 Nowa plansza</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Złoto <b id="goldFound">0</b></span><span class="deep-pill">Do znalezienia <b id="goldNeed">3</b></span></div>
-      <div class="gold-board" id="goldBoard"></div>
-      <div class="result-text" id="goldResult">Odkryj wszystkie złota bez bomby</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxRelicStart()">⛏️ Dig</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Relikty <b id="rdFound">0/3</b></span></div>
+      <div class="nx-grid" id="rdBoard" style="grid-template-columns:repeat(5,1fr);width:min(340px,90vw)"></div>
+      <div class="result-text" id="rdResult">3 relikty bez bomby</div>
     </div>`;
   }
-  else if (id === 'tempo') {
+  else if (id === 'beatstreet') {
     ctrl.innerHTML = betHTML + `
       <div class="form-group"><label>BPM</label>
-        <select id="tempoBpm"><option value="slow">90</option><option value="mid" selected>120</option><option value="fast">150</option></select>
+        <select id="bsBpm"><option value="slow">95</option><option value="mid" selected>120</option><option value="fast">150</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepTempoStart()">🥁 Start</button>
-      <button class="btn btn-green" style="width:100%;padding:13px" onclick="deepTempoTap()">TAP</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Hit <b id="tempoHits">0</b></span><span class="deep-pill">Miss <b id="tempoMiss">0</b></span><span class="deep-pill">Streak <b id="tempoStreak">0</b></span></div>
-      <div class="tempo-lane" id="tempoLane"><div class="tempo-hit-zone"></div></div>
-      <div class="result-text" id="tempoResult">Wpadnij w strefę żółtą</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxBeatStart()">🎧 Start</button>
+      <button class="btn btn-green" style="width:100%;padding:13px" onclick="nxBeatTap()">TAP</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Hit <b id="bsHit">0</b></span><span class="nx-pill">Miss <b id="bsMiss">0</b></span><span class="nx-pill">Streak <b id="bsStreak">0</b></span></div>
+      <div style="width:min(360px,92vw);height:64px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);position:relative;overflow:hidden" id="bsLane">
+        <div style="position:absolute;right:18px;top:8px;bottom:8px;width:36px;border:2px dashed #fde047;border-radius:8px"></div>
+      </div>
+      <div class="result-text" id="bsResult">Wpadnij w żółtą strefę</div>
     </div>`;
   }
-  else if (id === 'mirror') {
+  else if (id === 'echoes') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Długość sekwencji</label>
-        <select id="mirrorLen"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select>
+      <div class="form-group"><label>Długość echa</label>
+        <select id="ecLen"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="deepMirrorStart()">🪞 Show</button>`;
-    vis.innerHTML = `<div class="deep-stage">
-      <div class="deep-hud"><span class="deep-pill">Step <b id="mirrorStep">0</b></span><span class="deep-pill">Len <b id="mirrorLenHud">5</b></span></div>
-      <div class="mirror-pad" id="mirrorPad"></div>
-      <div class="result-text" id="mirrorResult">Zapamiętaj i powtórz</div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="nxEchoStart()">🔮 Show</button>`;
+    vis.innerHTML = `<div class="nx-stage">
+      <div class="nx-hud"><span class="nx-pill">Step <b id="ecStep">0</b></span></div>
+      <div class="nx-grid" id="ecPad" style="grid-template-columns:repeat(3,1fr);width:min(260px,85vw)"></div>
+      <div class="result-text" id="ecResult">Zapamiętaj i powtórz</div>
     </div>`;
-    deepMirrorBuildPad();
+    nxEchoBuild();
   }
 
 
@@ -9068,6 +10024,1025 @@ async function deepMirrorTap(i) {
     document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--red)">Błąd · −' + s.bet.toFixed(2) + ' zł</span>';
     window._mirror = null;
     toast('Miss', 'error');
+  }
+}
+
+
+
+/* ===== NX GAME ENGINE v2 — full replacements ===== */
+function nxLog(id, m) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const d = document.createElement('div'); d.textContent = m; el.prepend(d);
+  while (el.children.length > 8) el.removeChild(el.lastChild);
+}
+function nxPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+async function nxCredit(game, bet, mult, meta) {
+  const payout = parseFloat((bet * mult).toFixed(2));
+  try {
+    if (window.ShuffleAPI && ShuffleAPI.settle) {
+      const data = await ShuffleAPI.settle(game, payout, payout * 2, meta || { mult: mult });
+      if (data && data.balance != null) { state.balance = Number(data.balance); saveState(); }
+      else { state.balance += payout; saveState(); }
+    } else { state.balance += payout; saveState(); }
+  } catch (e) { state.balance += payout; saveState(); }
+  return payout;
+}
+function nxStake(bet) {
+  bet = Number(bet);
+  if (!(bet > 0)) throw new Error('Zła stawka');
+  if (state.balance < bet) throw new Error('Za mało środków');
+  state.balance -= bet; saveState();
+  return bet;
+}
+
+/* SHADOW RUN */
+window._sr = null;
+function nxShadowStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const route = (document.getElementById('srRoute')||{}).value || 'rooftop';
+  const sectors = route === 'alley' ? 5 : (route === 'sewer' ? 7 : 6);
+  const lights = new Set();
+  while (lights.size < Math.floor(sectors * 0.35)) lights.add(Math.floor(Math.random()*sectors*2));
+  window._sr = { bet, sectors, step: 0, stealth: 100, mult: 1, lights, live: true };
+  document.getElementById('srCash').style.display = 'none';
+  document.getElementById('srSec').textContent = '0/' + sectors;
+  document.getElementById('srStealth').textContent = '100';
+  document.getElementById('srMult').textContent = '1.00x';
+  const path = document.getElementById('srPath'); path.innerHTML = '';
+  for (let i = 0; i < sectors * 2; i++) {
+    const c = document.createElement('div'); c.className = 'nx-cell'; c.textContent = '⬛';
+    c.onclick = () => nxShadowStep(i, c);
+    path.appendChild(c);
+  }
+  document.getElementById('srResult').textContent = 'Wybierz kolejny sektor';
+}
+async function nxShadowStep(i, el) {
+  const s = window._sr; if (!s || !s.live || el.classList.contains('good') || el.classList.contains('bad')) return;
+  if (s.lights.has(i)) {
+    el.classList.add('bad'); el.textContent = '💡';
+    s.stealth -= 35;
+    document.getElementById('srStealth').textContent = String(Math.max(0, s.stealth));
+    if (s.stealth <= 0) {
+      s.live = false; document.getElementById('srCash').style.display = 'none';
+      document.getElementById('srResult').innerHTML = '<span style="color:var(--red)">Wykryty · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Spotted', 'error'); return;
+    }
+  } else {
+    el.classList.add('good'); el.textContent = '🥷';
+    s.step++; s.mult = parseFloat((1 + s.step * 0.35).toFixed(2));
+    document.getElementById('srSec').textContent = s.step + '/' + s.sectors;
+    document.getElementById('srMult').textContent = s.mult.toFixed(2) + 'x';
+    document.getElementById('srCash').style.display = 'block';
+    document.getElementById('srCash').textContent = '💰 Wyjdź ' + (s.bet * s.mult).toFixed(2) + ' zł';
+    if (s.step >= s.sectors) { await nxShadowCash(); }
+  }
+}
+async function nxShadowCash() {
+  const s = window._sr; if (!s || !s.live || s.step <= 0) return;
+  s.live = false; document.getElementById('srCash').style.display = 'none';
+  const payout = await nxCredit('shadowrun', s.bet, s.mult, { step: s.step });
+  document.getElementById('srResult').innerHTML = '<span style="color:var(--green)">Escape ' + s.mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+  toast('Shadow +' + payout.toFixed(2) + ' zł', 'success');
+}
+
+/* IRON DUEL */
+window._iron = null;
+function nxIronStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  window._iron = { bet, hp: 20, foe: 20, rnd: 0, live: true };
+  document.getElementById('idActs').style.display = 'flex';
+  document.getElementById('idHp').textContent = '20';
+  document.getElementById('idFoe').textContent = '20';
+  document.getElementById('idLog').innerHTML = '';
+  document.getElementById('idResult').textContent = 'Wybierz akcję';
+}
+async function nxIronAct(act) {
+  const s = window._iron; if (!s || !s.live) return;
+  const foe = nxPick(['slash','parry','thrust']);
+  const beats = { slash: 'thrust', parry: 'slash', thrust: 'parry' };
+  s.rnd++; document.getElementById('idRnd').textContent = String(s.rnd);
+  let msg = act + ' vs ' + foe;
+  if (beats[act] === foe) { s.foe -= 6; msg += ' · HIT'; document.getElementById('idEnemy').textContent = '💥'; }
+  else if (beats[foe] === act) { s.hp -= 6; msg += ' · DAMAGE'; document.getElementById('idYou').textContent = '💥'; }
+  else { s.foe -= 2; s.hp -= 2; msg += ' · clash'; }
+  setTimeout(() => { document.getElementById('idYou').textContent = '🛡️'; document.getElementById('idEnemy').textContent = '🗡️'; }, 300);
+  document.getElementById('idHp').textContent = String(s.hp);
+  document.getElementById('idFoe').textContent = String(s.foe);
+  nxLog('idLog', msg);
+  if (s.hp <= 0 || s.foe <= 0) {
+    s.live = false; document.getElementById('idActs').style.display = 'none';
+    if (s.foe <= 0 && s.hp > 0) {
+      const payout = await nxCredit('ironduel', s.bet, 2.15, {});
+      document.getElementById('idResult').innerHTML = '<span style="color:var(--green)">Victory · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Duel +' + payout.toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('idResult').innerHTML = '<span style="color:var(--red)">Defeat · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Defeat', 'error');
+    }
+  }
+}
+
+/* BULLSEYE */
+window._bull = null; window._bullAim = { x: 0.5, y: 0.5 };
+function nxBullDraw(x, y, pin) {
+  const c = document.getElementById('beCanvas'); if (!c) return;
+  const ctx = c.getContext('2d'); const cx = 140, cy = 140;
+  ctx.clearRect(0,0,280,280);
+  const colors = ['#b91c1c','#f8fafc','#15803d','#0f172a','#b91c1c','#f8fafc','#fbbf24'];
+  for (let i = 6; i >= 0; i--) {
+    ctx.beginPath(); ctx.arc(cx, cy, 20 + i * 16, 0, Math.PI*2);
+    ctx.fillStyle = colors[i]; ctx.fill();
+  }
+  if (pin) {
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath(); ctx.arc(x * 280, y * 280, 6, 0, Math.PI*2); ctx.fill();
+  }
+}
+function nxBullAim(ev) {
+  const c = document.getElementById('beCanvas'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  window._bullAim = { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+  nxBullDraw(window._bullAim.x, window._bullAim.y, true);
+}
+function nxBullStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const series = parseInt((document.getElementById('beSeries')||{}).value || '5', 10);
+  window._bull = { bet, series, n: 0, pts: 0, goal: series * 16 };
+  document.getElementById('beThrow').textContent = '0/' + series;
+  document.getElementById('bePts').textContent = '0';
+  document.getElementById('beGoal').textContent = String(window._bull.goal);
+  document.getElementById('beResult').textContent = 'Seria rozpoczęta';
+}
+async function nxBullThrow() {
+  if (!window._bull) { nxBullStart(); if (!window._bull) return; }
+  const s = window._bull; if (s.n >= s.series) return;
+  const a = window._bullAim || { x: 0.5, y: 0.5 };
+  const dist = Math.sqrt(Math.pow(a.x - 0.5, 2) + Math.pow(a.y - 0.5, 2));
+  let pts = dist < 0.05 ? 50 : dist < 0.1 ? 25 : dist < 0.18 ? 15 : dist < 0.28 ? 8 : 2;
+  s.n++; s.pts += pts;
+  document.getElementById('beThrow').textContent = s.n + '/' + s.series;
+  document.getElementById('bePts').textContent = String(s.pts);
+  document.getElementById('beResult').textContent = '+' + pts + ' · łącznie ' + s.pts;
+  if (s.n >= s.series) {
+    const won = s.pts >= s.goal;
+    if (won) {
+      const mult = Math.min(5.5, 1.5 + (s.pts - s.goal) / 35);
+      const payout = await nxCredit('bullseye', s.bet, mult, { pts: s.pts });
+      document.getElementById('beResult').innerHTML = '<span style="color:var(--green)">' + s.pts + ' pkt · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Bullseye +' + payout.toFixed(2) + ' zł', 'success');
+    } else {
+      document.getElementById('beResult').innerHTML = '<span style="color:var(--red)">' + s.pts + '/' + s.goal + ' · −' + s.bet.toFixed(2) + ' zł</span>';
+      toast('Za mało pkt', 'error');
+    }
+    window._bull = null;
+  }
+}
+
+/* BLACKSMITH */
+function nxSmith(act) {
+  if (!window._smith) window._smith = { temp: 20, hard: 0, hits: 0 };
+  const s = window._smith;
+  if (act === 'heat') { s.temp = Math.min(100, s.temp + 14 + Math.random() * 8); document.getElementById('bsIcon').textContent = s.temp > 75 ? '🔥' : '🪨'; }
+  if (act === 'hammer') { s.hits++; s.hard += s.temp > 45 && s.temp < 85 ? 7 : 2; if (s.temp > 90) s.hard -= 4; document.getElementById('bsIcon').textContent = '🔨'; }
+  if (act === 'oil') { s.temp = Math.max(10, s.temp - 20); s.hard += 3; document.getElementById('bsIcon').textContent = '🛢️'; }
+  document.getElementById('bsTemp').textContent = String(Math.round(s.temp));
+  document.getElementById('bsHard').textContent = String(Math.round(s.hard));
+  document.getElementById('bsHits').textContent = String(s.hits);
+  document.getElementById('bsMeter').style.width = Math.min(100, s.temp) + '%';
+}
+async function nxSmithFinish() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const s = window._smith || { temp: 20, hard: 0, hits: 0 };
+  const ok = s.temp >= 55 && s.temp <= 80 && s.hard >= 25;
+  window._smith = { temp: 20, hard: 0, hits: 0 };
+  if (ok) {
+    const mult = Math.min(6, 1.6 + s.hard / 30);
+    const payout = await nxCredit('blacksmith', bet, mult, { hard: s.hard });
+    document.getElementById('bsIcon').textContent = '💎';
+    document.getElementById('bsResult').innerHTML = '<span style="color:var(--green)">Artifact ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+    toast('Smith +' + payout.toFixed(2) + ' zł', 'success');
+  } else {
+    document.getElementById('bsIcon').textContent = '💥';
+    document.getElementById('bsResult').innerHTML = '<span style="color:var(--red)">Pęknięcie · −' + bet.toFixed(2) + ' zł</span>';
+    toast('Fail', 'error');
+  }
+}
+
+/* TOMB */
+window._tomb = null;
+function nxTombStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const moves = parseInt((document.getElementById('trTorches')||{}).value||'8',10);
+  const relics = new Set(); const traps = new Set();
+  while (relics.size < 3) relics.add(Math.floor(Math.random()*25));
+  while (traps.size < 5) { const t = Math.floor(Math.random()*25); if (!relics.has(t)) traps.add(t); }
+  window._tomb = { bet, moves, relics, traps, found: 0 };
+  document.getElementById('trMoves').textContent = String(moves);
+  document.getElementById('trRelics').textContent = '0/3';
+  const g = document.getElementById('trGrid'); g.innerHTML = '';
+  for (let i = 0; i < 25; i++) {
+    const c = document.createElement('div'); c.className = 'nx-cell'; c.textContent = '⬛';
+    c.onclick = () => nxTombDig(i, c); g.appendChild(c);
+  }
+}
+async function nxTombDig(i, el) {
+  const s = window._tomb; if (!s || el.classList.contains('good') || el.classList.contains('bad')) return;
+  s.moves--; document.getElementById('trMoves').textContent = String(s.moves);
+  if (s.traps.has(i)) {
+    el.classList.add('bad'); el.textContent = '💀'; window._tomb = null;
+    document.getElementById('trResult').innerHTML = '<span style="color:var(--red)">Pułapka · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Trap', 'error'); return;
+  }
+  if (s.relics.has(i)) {
+    s.found++; el.classList.add('good'); el.textContent = '🏺';
+    document.getElementById('trRelics').textContent = s.found + '/3';
+    if (s.found >= 3) {
+      const mult = 2.3 + s.moves * 0.12;
+      const payout = await nxCredit('tombraider', s.bet, mult, {});
+      window._tomb = null;
+      document.getElementById('trResult').innerHTML = '<span style="color:var(--green)">Relics ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Tomb +' + payout.toFixed(2) + ' zł', 'success'); return;
+    }
+  } else el.textContent = '·';
+  if (s.moves <= 0) {
+    window._tomb = null;
+    document.getElementById('trResult').innerHTML = '<span style="color:var(--red)">Pochodnie 0 · −' + s.bet.toFixed(2) + ' zł</span>';
+    toast('Out', 'error');
+  }
+}
+
+/* NETRUNNER */
+window._net = null;
+function nxNetStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const ice = parseInt((document.getElementById('nrIce')||{}).value||'2',10);
+  const glyphs = ['A0','1F','B2','C7','E3','99','D4','70','3C','F1'];
+  const seq = Array.from({length: 2+ice}, () => nxPick(glyphs));
+  const pool = seq.slice(); while (pool.length < 12) pool.push(nxPick(glyphs));
+  for (let i = pool.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); const t = pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  window._net = { bet, seq, step: 0, trace: 0, ice };
+  document.getElementById('nrBuf').textContent = seq.join(' ');
+  document.getElementById('nrTrace').textContent = '0%';
+  document.getElementById('nrMeter').style.width = '0%';
+  const g = document.getElementById('nrGrid'); g.innerHTML = '';
+  pool.forEach(sym => {
+    const c = document.createElement('div'); c.className = 'nx-cell'; c.style.fontSize = '11px'; c.style.fontWeight = '800'; c.textContent = sym;
+    c.onclick = () => nxNetClick(sym, c); g.appendChild(c);
+  });
+  if (window._netT) clearInterval(window._netT);
+  window._netT = setInterval(() => {
+    if (!window._net) { clearInterval(window._netT); return; }
+    window._net.trace += 2 + ice;
+    document.getElementById('nrTrace').textContent = Math.min(100, window._net.trace) + '%';
+    document.getElementById('nrMeter').style.width = Math.min(100, window._net.trace) + '%';
+    if (window._net.trace >= 100) {
+      clearInterval(window._netT);
+      document.getElementById('nrResult').innerHTML = '<span style="color:var(--red)">Traced · −' + window._net.bet.toFixed(2) + ' zł</span>';
+      window._net = null; toast('Traced', 'error');
+    }
+  }, 380);
+}
+async function nxNetClick(sym, el) {
+  const s = window._net; if (!s) return;
+  if (sym === s.seq[s.step]) {
+    el.classList.add('good'); s.step++;
+    if (s.step >= s.seq.length) {
+      clearInterval(window._netT);
+      const mult = 1.9 + s.ice * 1.1 + Math.max(0, (100 - s.trace) / 60);
+      const payout = await nxCredit('netrunner', s.bet, mult, {});
+      window._net = null;
+      document.getElementById('nrResult').innerHTML = '<span style="color:var(--green)">BREACH ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
+      toast('Net +' + payout.toFixed(2) + ' zł', 'success');
+    }
+  } else { el.classList.add('bad'); s.trace += 18; }
+}
+
+/* ASTEROID */
+window._ast = null;
+function nxAstStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const target = Math.max(1.3, parseFloat((document.getElementById('asTarget')||{}).value)||2.6);
+  window._ast = { bet, target, vel: 1, hull: 100, live: true };
+  document.getElementById('asCash').style.display = 'block';
+  const c = document.getElementById('asCanvas'); const ctx = c.getContext('2d');
+  if (window._astRAF) cancelAnimationFrame(window._astRAF);
+  function frame() {
+    if (!window._ast || !window._ast.live) return;
+    const s = window._ast;
+    s.vel = parseFloat((s.vel + 0.035 + Math.random()*0.02).toFixed(2));
+    s.hull -= Math.random() < 0.1 ? 10 : 1.2;
+    document.getElementById('asVel').textContent = s.vel.toFixed(2)+'x';
+    document.getElementById('asHull').textContent = Math.max(0, Math.round(s.hull))+'%';
+    ctx.fillStyle = '#050814'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle = '#fff';
+    for (let i=0;i<18;i++) ctx.fillRect((i*53+s.vel*40)%c.width,(i*29)%c.height,2,2);
+    ctx.font = '28px sans-serif'; ctx.fillText('🚀', 30+Math.min(280,s.vel*22), 110);
+    if (s.hull <= 0) {
+      s.live = false; document.getElementById('asCash').style.display = 'none';
+      document.getElementById('asResult').innerHTML = '<span style="color:var(--red)">Hull fail · −'+s.bet.toFixed(2)+' zł</span>';
+      toast('Crash', 'error'); return;
+    }
+    window._astRAF = requestAnimationFrame(frame);
+  }
+  window._astRAF = requestAnimationFrame(frame);
+}
+async function nxAstCash() {
+  const s = window._ast; if (!s || !s.live) return;
+  s.live = false; document.getElementById('asCash').style.display = 'none';
+  if (s.vel < s.target) {
+    document.getElementById('asResult').innerHTML = '<span style="color:var(--red)">Za wcześnie</span>'; toast('Za nisko','error'); return;
+  }
+  const payout = await nxCredit('asteroid', s.bet, s.target, {});
+  document.getElementById('asResult').innerHTML = '<span style="color:var(--green)">Dock '+s.target.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+  toast('Asteroid +'+payout.toFixed(2)+' zł', 'success');
+}
+
+/* GEM RUSH match */
+window._gem = null;
+function nxGemStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const n = parseInt((document.getElementById('grSize')||{}).value||'5',10);
+  const gems = ['💎','💠','🔮','💚','💜'];
+  window._gem = { bet, n, board: Array.from({length:n*n},()=>nxPick(gems)), score:0, moves:14, combo:0, sel:-1 };
+  document.getElementById('grMoves').textContent = '14';
+  document.getElementById('grScore').textContent = '0';
+  document.getElementById('grCombo').textContent = '0';
+  nxGemRender();
+}
+function nxGemRender() {
+  const s = window._gem; if (!s) return;
+  const g = document.getElementById('grGrid'); g.style.gridTemplateColumns = 'repeat('+s.n+',1fr)'; g.innerHTML = '';
+  s.board.forEach((gem,i) => {
+    const c = document.createElement('div'); c.className = 'nx-cell'+(s.sel===i?' on':''); c.textContent = gem;
+    c.onclick = () => nxGemClick(i); g.appendChild(c);
+  });
+}
+function nxGemClick(i) {
+  const s = window._gem; if (!s || s.moves<=0) return;
+  if (s.sel < 0) { s.sel = i; nxGemRender(); return; }
+  if (s.sel === i) { s.sel = -1; nxGemRender(); return; }
+  const a=s.sel,b=i,n=s.n;
+  const ok = (Math.floor(a/n)===Math.floor(b/n)&&Math.abs(a-b)===1) || Math.abs(a-b)===n;
+  if (!ok) { s.sel=i; nxGemRender(); return; }
+  const t=s.board[a]; s.board[a]=s.board[b]; s.board[b]=t; s.sel=-1; s.moves--;
+  document.getElementById('grMoves').textContent = String(s.moves);
+  let gain=0;
+  for (let r=0;r<n;r++) for (let c=0;c<n-2;c++) { const i0=r*n+c; if (s.board[i0]===s.board[i0+1]&&s.board[i0]===s.board[i0+2]) gain+=10; }
+  for (let c=0;c<n;c++) for (let r=0;r<n-2;r++) { const i0=r*n+c; if (s.board[i0]===s.board[i0+n]&&s.board[i0]===s.board[i0+2*n]) gain+=10; }
+  if (gain>0){ s.combo++; s.score+=gain*s.combo; } else s.combo=0;
+  document.getElementById('grScore').textContent=String(s.score);
+  document.getElementById('grCombo').textContent=String(s.combo);
+  nxGemRender();
+  if (s.moves<=0) nxGemEnd();
+}
+async function nxGemEnd() {
+  const s = window._gem; if (!s) return;
+  const won = s.score >= 50;
+  window._gem = null;
+  if (won) {
+    const mult = Math.min(5, 1.5 + s.score/90);
+    const payout = await nxCredit('gemrush', s.bet, mult, { score: s.score });
+    document.getElementById('grResult').innerHTML = '<span style="color:var(--green)">Score '+s.score+' · +'+payout.toFixed(2)+' zł</span>';
+    toast('Gem +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('grResult').innerHTML = '<span style="color:var(--red)">Score '+s.score+' · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Low','error');
+  }
+}
+
+/* HOT WHEELS */
+window._hw = null;
+function nxWheelsStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const laps = parseInt((document.getElementById('hwLaps')||{}).value||'2',10);
+  window._hw = { bet, laps, lap:0, fuel:100, pos:0, live:true };
+  document.getElementById('hwLap').textContent = '0/'+laps;
+  document.getElementById('hwFuel').textContent = '100';
+  document.getElementById('hwCar').style.left = '4%';
+  if (window._hwInt) clearInterval(window._hwInt);
+  window._hwInt = setInterval(() => {
+    if (!window._hw || !window._hw.live) { clearInterval(window._hwInt); return; }
+    const s = window._hw;
+    s.pos = Math.min(92, s.pos + 1.2);
+    s.fuel = Math.max(0, s.fuel - 1.5);
+    document.getElementById('hwCar').style.left = s.pos + '%';
+    document.getElementById('hwFuel').textContent = String(Math.round(s.fuel));
+    document.getElementById('hwPos').textContent = Math.round(s.pos) + '%';
+    if (s.pos >= 92) {
+      s.lap++; s.pos = 4; document.getElementById('hwLap').textContent = s.lap+'/'+s.laps;
+      if (s.lap >= s.laps) nxWheelsFinish(true);
+    }
+    if (s.fuel <= 0) nxWheelsFinish(false);
+  }, 100);
+}
+function nxWheelsBoost() {
+  const s = window._hw; if (!s || !s.live) return;
+  if (s.fuel < 12) return;
+  s.fuel -= 12; s.pos = Math.min(92, s.pos + 10);
+  document.getElementById('hwFuel').textContent = String(Math.round(s.fuel));
+  document.getElementById('hwCar').style.left = s.pos + '%';
+}
+async function nxWheelsFinish(ok) {
+  const s = window._hw; if (!s || !s.live) return;
+  s.live = false; clearInterval(window._hwInt);
+  if (ok) {
+    const mult = 1.7 + s.laps * 0.4 + s.fuel / 80;
+    const payout = await nxCredit('hotwheels', s.bet, mult, {});
+    document.getElementById('hwResult').innerHTML = '<span style="color:var(--green)">Finish '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Wheels +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('hwResult').innerHTML = '<span style="color:var(--red)">DNF · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('DNF','error');
+  }
+}
+
+/* POKER HOLD */
+window._poker = null;
+function nxPokerDeal() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'], suits=['♠','♥','♦','♣'];
+  window._poker = { bet, cards: [0,1,2,3,4].map(()=>({r:nxPick(ranks),s:nxPick(suits),hold:false})) };
+  document.getElementById('phDraw').disabled = false;
+  nxPokerRender();
+}
+function nxPokerRender() {
+  const s = window._poker; if (!s) return;
+  const el = document.getElementById('phCards'); el.innerHTML = '';
+  let held = 0;
+  s.cards.forEach((c,i) => {
+    if (c.hold) held++;
+    const d = document.createElement('div');
+    d.className = 'playing-card' + ((c.s==='♥'||c.s==='♦')?' red':'');
+    d.style.outline = c.hold ? '2px solid #fde047' : '';
+    d.innerHTML = '<span class="rank">'+c.r+'</span><span class="suit">'+c.s+'</span>';
+    d.onclick = () => { c.hold=!c.hold; nxPokerRender(); };
+    el.appendChild(d);
+  });
+  document.getElementById('phHeld').textContent = String(held);
+}
+async function nxPokerDraw() {
+  const s = window._poker; if (!s) return;
+  document.getElementById('phDraw').disabled = true;
+  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'], suits=['♠','♥','♦','♣'];
+  s.cards.forEach(c => { if (!c.hold) { c.r=nxPick(ranks); c.s=nxPick(suits); } });
+  nxPokerRender();
+  const rs = s.cards.map(c=>c.r);
+  const counts = {}; rs.forEach(r => counts[r]=(counts[r]||0)+1);
+  const vals = Object.keys(counts).map(k=>counts[k]).sort((a,b)=>b-a);
+  let mult = 0, hand = 'High card';
+  if (vals[0]>=4) { mult=8; hand='Four'; }
+  else if (vals[0]>=3 && vals[1]>=2) { mult=6; hand='Full house'; }
+  else if (vals[0]>=3) { mult=3.2; hand='Three'; }
+  else if (vals[0]>=2 && vals[1]>=2) { mult=2.4; hand='Two pair'; }
+  else if (vals[0]>=2) { mult=1.6; hand='Pair'; }
+  document.getElementById('phHand').textContent = hand;
+  window._poker = null;
+  if (mult >= 1) {
+    const payout = await nxCredit('pokerhold', s.bet, mult, { hand });
+    document.getElementById('phResult').innerHTML = '<span style="color:var(--green)">'+hand+' '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Poker +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('phResult').innerHTML = '<span style="color:var(--red)">'+hand+' · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Miss','error');
+  }
+}
+
+/* CIRCUIT */
+window._ci = null;
+function nxCircuitStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const volt = parseInt((document.getElementById('ciVolt')||{}).value||'3',10);
+  window._ci = { bet, volt, charge:0, nodes:0, short:new Set() };
+  while (window._ci.short.size < 4) window._ci.short.add(Math.floor(Math.random()*25));
+  const g = document.getElementById('ciGrid'); g.innerHTML='';
+  for (let i=0;i<25;i++) {
+    const c=document.createElement('div'); c.className='nx-cell'; c.textContent='🔌';
+    c.onclick=()=>nxCircuitClick(i,c); g.appendChild(c);
+  }
+  document.getElementById('ciChg').textContent='0%';
+  document.getElementById('ciNodes').textContent='0';
+  document.getElementById('ciMeter').style.width='0%';
+}
+async function nxCircuitClick(i, el) {
+  const s = window._ci; if (!s) return;
+  if (s.short.has(i)) {
+    el.classList.add('bad'); el.textContent='💥'; window._ci=null;
+    document.getElementById('ciResult').innerHTML = '<span style="color:var(--red)">Short · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Short','error'); return;
+  }
+  el.classList.add('good'); el.textContent='⚡';
+  s.nodes++; s.charge = Math.min(100, s.charge + 11 + s.volt*2);
+  document.getElementById('ciNodes').textContent=String(s.nodes);
+  document.getElementById('ciChg').textContent=s.charge+'%';
+  document.getElementById('ciMeter').style.width=s.charge+'%';
+  if (s.charge >= 100) {
+    const mult = 1.7 + s.nodes*0.11 + s.volt*0.12;
+    const payout = await nxCredit('circuit', s.bet, mult, {});
+    window._ci=null;
+    document.getElementById('ciResult').innerHTML = '<span style="color:var(--green)">Charged '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Circuit +'+payout.toFixed(2)+' zł','success');
+  }
+}
+
+/* SKYDIVE */
+window._dive = null;
+function nxDiveJump() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const target = Math.max(1.3, parseFloat((document.getElementById('sdTarget')||{}).value)||2.4);
+  window._dive = { bet, target, fall:1, live:true, wind:nxPick(['N','E','S','W']) };
+  document.getElementById('sdOpen').style.display='block';
+  document.getElementById('sdWind').textContent=window._dive.wind;
+  if (window._diveInt) clearInterval(window._diveInt);
+  window._diveInt = setInterval(() => {
+    if (!window._dive || !window._dive.live) { clearInterval(window._diveInt); return; }
+    window._dive.fall = parseFloat((window._dive.fall + 0.05).toFixed(2));
+    document.getElementById('sdFall').textContent = window._dive.fall.toFixed(2)+'x';
+    document.getElementById('sdMeter').style.width = Math.min(100, window._dive.fall/5*100)+'%';
+    document.getElementById('sdIcon').style.transform = 'translateY('+Math.min(100, window._dive.fall*12)+'px)';
+    if (window._dive.fall > window._dive.target * 1.55) {
+      window._dive.live=false; document.getElementById('sdOpen').style.display='none';
+      document.getElementById('sdResult').innerHTML = '<span style="color:var(--red)">Za późno · −'+window._dive.bet.toFixed(2)+' zł</span>';
+      toast('Splat','error');
+    }
+  }, 80);
+}
+async function nxDiveOpen() {
+  const s = window._dive; if (!s || !s.live) return;
+  s.live=false; clearInterval(window._diveInt); document.getElementById('sdOpen').style.display='none';
+  if (s.fall >= s.target * 0.9) {
+    const payout = await nxCredit('skydive', s.bet, s.target, {});
+    document.getElementById('sdIcon').textContent='🪂✅';
+    document.getElementById('sdResult').innerHTML = '<span style="color:var(--green)">Open '+s.target.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Dive +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('sdIcon').textContent='🪂💨';
+    document.getElementById('sdResult').innerHTML = '<span style="color:var(--red)">Okno · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Miss','error');
+  }
+}
+
+/* WYRM */
+window._wyrm = null;
+function nxWyrmStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const agg = (document.getElementById('wrAgg')||{}).value||'raid';
+  window._wyrm = { bet, agg, room:0, loot:0, heat:0, live:true };
+  document.getElementById('wrLoot').textContent='0';
+  document.getElementById('wrHeat').textContent='0';
+  nxWyrmRoom();
+}
+function nxWyrmRoom() {
+  const s = window._wyrm; if (!s || !s.live) return;
+  s.room++; document.getElementById('wrRoom').textContent=String(s.room);
+  const events = [
+    {t:'🪙',loot:1,heat:6},{t:'💎',loot:2,heat:9},{t:'👑',loot:3,heat:12},{t:'🔥',loot:0,heat:28},{t:'📦',loot:1,heat:7}
+  ];
+  const ev = nxPick(events);
+  if (s.agg==='allin') ev.heat+=10; if (s.agg==='sneak') ev.heat=Math.max(0,ev.heat-6);
+  s.loot+=ev.loot; s.heat+=ev.heat;
+  document.getElementById('wrLoot').textContent=String(s.loot);
+  document.getElementById('wrHeat').textContent=String(s.heat);
+  document.getElementById('wrIcon').textContent='🐲 '+ev.t;
+  if (s.heat>=100) {
+    s.live=false;
+    document.getElementById('wrResult').innerHTML = '<span style="color:var(--red)">Wyrm · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Wyrm','error'); return;
+  }
+  if (s.room>=5 || s.loot>=6) nxWyrmEscape();
+  else { document.getElementById('wrResult').textContent='Room '+s.room; setTimeout(nxWyrmRoom, 480); }
+}
+async function nxWyrmEscape() {
+  const s = window._wyrm; if (!s || !s.live) return;
+  s.live=false;
+  const mult = 1.35 + s.loot * 0.42;
+  const payout = await nxCredit('wyrmraid', s.bet, mult, { loot: s.loot });
+  document.getElementById('wrResult').innerHTML = '<span style="color:var(--green)">Escape '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+  toast('Wyrm +'+payout.toFixed(2)+' zł','success');
+}
+
+/* MARKSMAN */
+window._mk = null;
+async function nxMarkShot() {
+  if (!requireLogin('grać')) return;
+  if (!window._mk || window._mk.ammo<=0) {
+    const bet = getBet(); if (!bet) return;
+    try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+    window._mk = { bet, ammo:6, score:0 };
+  }
+  const s = window._mk; s.ammo--;
+  document.getElementById('mkAmmo').textContent=String(s.ammo);
+  const dist = (document.getElementById('mkDist')||{}).value||'mid';
+  const p = dist==='near'?0.6:(dist==='far'?0.3:0.45);
+  const tgt = document.getElementById('mkTgt');
+  if (tgt) { tgt.style.left=(20+Math.random()*60)+'%'; tgt.style.top=(25+Math.random()*50)+'%'; }
+  if (Math.random()<p) {
+    s.score += dist==='far'?22:(dist==='near'?10:15);
+    document.getElementById('mkScore').textContent=String(s.score);
+    document.getElementById('mkResult').textContent='HIT · '+s.score;
+  } else document.getElementById('mkResult').textContent='MISS';
+  if (s.ammo<=0) {
+    const won = s.score >= 50;
+    if (won) {
+      const mult = Math.min(5, 1.5 + s.score/45);
+      const payout = await nxCredit('marksman', s.bet, mult, { score:s.score });
+      document.getElementById('mkResult').innerHTML = '<span style="color:var(--green)">Score '+s.score+' · +'+payout.toFixed(2)+' zł</span>';
+      toast('Mark +'+payout.toFixed(2)+' zł','success');
+    } else {
+      document.getElementById('mkResult').innerHTML = '<span style="color:var(--red)">Score '+s.score+' · −'+s.bet.toFixed(2)+' zł</span>';
+      toast('Low','error');
+    }
+    window._mk=null;
+  }
+}
+
+/* OVERCLOCK */
+function nxOC(act) {
+  if (!window._oc) window._oc = { load:0, temp:30 };
+  const s = window._oc;
+  if (act==='up') { s.load=Math.min(100,s.load+11); s.temp=Math.min(100,s.temp+9); }
+  if (act==='cool') { s.temp=Math.max(0,s.temp-14); s.load=Math.max(0,s.load-3); }
+  document.getElementById('ocLoad').textContent=Math.round(s.load)+'%';
+  document.getElementById('ocTemp').textContent=Math.round(s.temp)+'%';
+  document.getElementById('ocMeter').style.width=s.load+'%';
+  document.getElementById('ocIcon').textContent = s.temp>85 ? '🔥' : '⚙️';
+  if (act==='commit') nxOCCommit();
+}
+async function nxOCCommit() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const target = parseInt((document.getElementById('ocTarget')||{}).value||'65',10);
+  const s = window._oc || { load:0, temp:30 };
+  const ok = Math.abs(s.load-target)<=12 && s.temp<88;
+  window._oc = { load:0, temp:30 };
+  if (ok) {
+    const mult = 1.9 + (100-Math.abs(s.load-target))/45;
+    const payout = await nxCredit('overclock', bet, mult, {});
+    document.getElementById('ocResult').innerHTML = '<span style="color:var(--green)">Stable '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('OC +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('ocResult').innerHTML = '<span style="color:var(--red)">Thermal · −'+bet.toFixed(2)+' zł</span>';
+    toast('Thermal','error');
+  }
+}
+
+/* BANK JOB */
+window._bank = null;
+function nxBankStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  window._bank = { bet, loot:0, heat:0 };
+  document.getElementById('bjCash').style.display='block';
+  const map = document.getElementById('bjMap'); map.innerHTML='';
+  ['🚪','💼','🖥️','🔐','💰','📷','🧯','🧳','🗝️','📁','🪑','🪟'].forEach((ic,i)=>{
+    const n=document.createElement('div'); n.className='nx-cell'; n.textContent=ic;
+    n.onclick=()=>nxBankRoom(n); map.appendChild(n);
+  });
+  document.getElementById('bjLoot').textContent='0';
+  document.getElementById('bjHeat').textContent='0%';
+}
+function nxBankRoom(el) {
+  const s = window._bank; if (!s || el.classList.contains('good') || el.classList.contains('bad')) return;
+  const plan = (document.getElementById('bjPlan')||{}).value||'loud';
+  const risk = plan==='quiet'?0.12:(plan==='chaos'?0.38:0.22);
+  if (Math.random()<risk) {
+    el.classList.add('bad'); s.heat=100;
+    document.getElementById('bjHeat').textContent='100%';
+    document.getElementById('bjResult').innerHTML = '<span style="color:var(--red)">Alarm · −'+s.bet.toFixed(2)+' zł</span>';
+    document.getElementById('bjCash').style.display='none'; window._bank=null; toast('Alarm','error'); return;
+  }
+  el.classList.add('good'); s.loot+=1+Math.floor(Math.random()*2);
+  s.heat=Math.min(99,s.heat+7+Math.floor(Math.random()*9));
+  document.getElementById('bjLoot').textContent=String(s.loot);
+  document.getElementById('bjHeat').textContent=s.heat+'%';
+  document.getElementById('bjCash').textContent='💰 Escape '+(s.bet*(1.25+s.loot*0.32)).toFixed(2)+' zł';
+}
+async function nxBankCash() {
+  const s = window._bank; if (!s || s.loot<=0) return;
+  const mult = 1.25 + s.loot * 0.32;
+  const payout = await nxCredit('bankjob', s.bet, mult, { loot:s.loot });
+  window._bank=null; document.getElementById('bjCash').style.display='none';
+  document.getElementById('bjResult').innerHTML = '<span style="color:var(--green)">Escape '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+  toast('Bank +'+payout.toFixed(2)+' zł','success');
+}
+
+/* TSUNAMI */
+window._tsu = null;
+function nxTsuStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const target = Math.max(1.3, parseFloat((document.getElementById('tsTarget')||{}).value)||2.5);
+  window._tsu = { bet, target, spd:1, bal:100, live:true };
+  document.getElementById('tsCash').style.display='block';
+  if (window._tsuInt) clearInterval(window._tsuInt);
+  window._tsuInt = setInterval(() => {
+    if (!window._tsu || !window._tsu.live) { clearInterval(window._tsuInt); return; }
+    const s = window._tsu;
+    s.spd = parseFloat((s.spd+0.04).toFixed(2));
+    s.bal -= Math.random()<0.22 ? 11 : 2;
+    document.getElementById('tsSpd').textContent=s.spd.toFixed(2)+'x';
+    document.getElementById('tsBal').textContent=Math.max(0,Math.round(s.bal))+'%';
+    document.getElementById('tsRider').style.left = Math.min(85, 10+s.spd*12)+'%';
+    if (s.bal<=0) {
+      s.live=false; document.getElementById('tsCash').style.display='none';
+      document.getElementById('tsResult').innerHTML = '<span style="color:var(--red)">Wipeout · −'+s.bet.toFixed(2)+' zł</span>';
+      toast('Wipeout','error');
+    }
+  }, 110);
+}
+async function nxTsuCash() {
+  const s = window._tsu; if (!s || !s.live) return;
+  s.live=false; clearInterval(window._tsuInt); document.getElementById('tsCash').style.display='none';
+  if (s.spd < s.target) {
+    document.getElementById('tsResult').innerHTML = '<span style="color:var(--red)">Za wolno</span>'; toast('Za wolno','error'); return;
+  }
+  const payout = await nxCredit('tsunami', s.bet, s.target, {});
+  document.getElementById('tsResult').innerHTML = '<span style="color:var(--green)">Bail '+s.target.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+  toast('Tsunami +'+payout.toFixed(2)+' zł','success');
+}
+
+/* WITCH */
+window._witchSel = new Set();
+function nxWitchBuild() {
+  window._witchSel = new Set();
+  const ings = ['🌿','🍄','💎','🔥','❄️','⚡','🩸','🌙','🧪','🪨','🌸','☠️'];
+  const b = document.getElementById('wbBoard'); if (!b) return; b.innerHTML='';
+  ings.forEach((ic,i) => {
+    const c=document.createElement('div'); c.className='nx-cell'; c.textContent=ic;
+    c.onclick=()=>{ if(window._witchSel.has(i)){window._witchSel.delete(i);c.classList.remove('on');} else if(window._witchSel.size<3){window._witchSel.add(i);c.classList.add('on');}
+      document.getElementById('wbSel').textContent=window._witchSel.size+'/3'; };
+    b.appendChild(c);
+  });
+}
+async function nxWitchBrew() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  if (window._witchSel.size < 3) { toast('3 składniki','error'); return; }
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  document.getElementById('wbPot').textContent='🫧';
+  await new Promise(r=>setTimeout(r,450));
+  const key = Array.from(window._witchSel).sort((a,b)=>a-b).join(',');
+  const recipes = {'0,1,2':4.2,'3,4,5':5.0,'6,7,8':3.6,'1,5,9':5.8,'2,4,7':3.1};
+  let mult = recipes[key] || (Math.random()<0.22 ? 1.7 : 0);
+  if (mult>=1) {
+    const payout = await nxCredit('witchbrew', bet, mult, { key });
+    document.getElementById('wbPot').textContent='💎';
+    document.getElementById('wbResult').innerHTML = '<span style="color:var(--green)">Brew '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Brew +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('wbPot').textContent='💨';
+    document.getElementById('wbResult').innerHTML = '<span style="color:var(--red)">Boom · −'+bet.toFixed(2)+' zł</span>';
+    toast('Boom','error');
+  }
+  nxWitchBuild();
+}
+
+/* COLOSSEUM */
+window._colo = null;
+function nxColoStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  window._colo = { bet, hp:28, foe:28, rnd:0 };
+  document.getElementById('coHp').textContent='28';
+  document.getElementById('coFoe').textContent='28';
+  document.getElementById('coLog').innerHTML='';
+}
+function nxColo(act) {
+  const s = window._colo; if (!s) { nxColoStart(); return; }
+  const foe = nxPick(['strike','block','special']);
+  const beats = { strike:'special', block:'strike', special:'block' };
+  s.rnd++; document.getElementById('coRnd').textContent=String(s.rnd);
+  let msg = act+' vs '+foe;
+  if (beats[act]===foe) { s.foe-=7; msg+=' · HIT'; }
+  else if (beats[foe]===act) { s.hp-=7; msg+=' · DAMAGE'; }
+  else { s.foe-=2; s.hp-=2; msg+=' · clash'; }
+  document.getElementById('coHp').textContent=String(s.hp);
+  document.getElementById('coFoe').textContent=String(s.foe);
+  nxLog('coLog', msg);
+  if (s.hp<=0 || s.foe<=0) nxColoEnd();
+}
+async function nxColoEnd() {
+  const s = window._colo; if (!s) return;
+  const won = s.foe<=0 && s.hp>0; window._colo=null;
+  if (won) {
+    const payout = await nxCredit('colosseum', s.bet, 2.25, {});
+    document.getElementById('coResult').innerHTML = '<span style="color:var(--green)">Victory · +'+payout.toFixed(2)+' zł</span>';
+    toast('Colo +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('coResult').innerHTML = '<span style="color:var(--red)">Defeat · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Defeat','error');
+  }
+}
+
+/* PULSAR */
+window._pu = null;
+function nxPulsarStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const target = Math.max(1.4, parseFloat((document.getElementById('puTarget')||{}).value)||3);
+  window._pu = { bet, target, mult:1, fuel:8, live:true };
+  document.getElementById('puCash').style.display='block';
+  if (window._puInt) clearInterval(window._puInt);
+  window._puInt = setInterval(() => {
+    if (!window._pu || !window._pu.live) { clearInterval(window._puInt); return; }
+    const s = window._pu;
+    s.mult = parseFloat((s.mult+0.05).toFixed(2));
+    s.fuel -= 0.14;
+    document.getElementById('puMult').textContent=s.mult.toFixed(2)+'x';
+    document.getElementById('puFuel').textContent=String(Math.max(0,s.fuel.toFixed(1)));
+    const c=document.getElementById('puCanvas'); if(c){ const ctx=c.getContext('2d'); ctx.fillStyle='#050510'; ctx.fillRect(0,0,260,260);
+      ctx.strokeStyle='#a78bfa'; ctx.beginPath(); ctx.arc(130,130,60,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(130,130,18,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#e9d5ff'; ctx.font='900 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.mult.toFixed(2)+'x',130,136);
+    }
+    if (s.fuel<=0) {
+      s.live=false; document.getElementById('puCash').style.display='none';
+      document.getElementById('puResult').innerHTML = '<span style="color:var(--red)">Fuel · −'+s.bet.toFixed(2)+' zł</span>';
+      toast('Fuel out','error');
+    }
+  }, 100);
+}
+async function nxPulsarCash() {
+  const s = window._pu; if (!s || !s.live) return;
+  s.live=false; clearInterval(window._puInt); document.getElementById('puCash').style.display='none';
+  if (s.mult < s.target) { document.getElementById('puResult').innerHTML = '<span style="color:var(--red)">Za nisko</span>'; toast('Za nisko','error'); return; }
+  const payout = await nxCredit('pulsar', s.bet, s.target, {});
+  document.getElementById('puResult').innerHTML = '<span style="color:var(--green)">Dock '+s.target.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+  toast('Pulsar +'+payout.toFixed(2)+' zł','success');
+}
+
+/* RELIC DIG */
+window._relic = null;
+function nxRelicStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const diff = (document.getElementById('rdDiff')||{}).value||'med';
+  const traps = diff==='easy'?4:(diff==='hard'?10:7);
+  const gold=new Set(), bomb=new Set();
+  while(gold.size<3) gold.add(Math.floor(Math.random()*25));
+  while(bomb.size<traps){ const t=Math.floor(Math.random()*25); if(!gold.has(t)) bomb.add(t); }
+  window._relic = { bet, gold, bomb, found:0 };
+  document.getElementById('rdFound').textContent='0/3';
+  const b=document.getElementById('rdBoard'); b.innerHTML='';
+  for(let i=0;i<25;i++){ const c=document.createElement('div'); c.className='nx-cell'; c.textContent='⬜';
+    c.onclick=()=>nxRelicDig(i,c); b.appendChild(c); }
+}
+async function nxRelicDig(i, el) {
+  const s = window._relic; if (!s || el.classList.contains('good')||el.classList.contains('bad')) return;
+  if (s.bomb.has(i)) {
+    el.classList.add('bad'); el.textContent='💣'; window._relic=null;
+    document.getElementById('rdResult').innerHTML = '<span style="color:var(--red)">Bomb · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Bomb','error'); return;
+  }
+  if (s.gold.has(i)) {
+    s.found++; el.classList.add('good'); el.textContent='⛏️';
+    document.getElementById('rdFound').textContent=s.found+'/3';
+    if (s.found>=3) {
+      const payout = await nxCredit('relicdig', s.bet, 2.9, {});
+      window._relic=null;
+      document.getElementById('rdResult').innerHTML = '<span style="color:var(--green)">All relics · +'+payout.toFixed(2)+' zł</span>';
+      toast('Relic +'+payout.toFixed(2)+' zł','success');
+    }
+  } else el.textContent='·';
+}
+
+/* BEAT STREET */
+window._beat = null;
+function nxBeatStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const bpm = (document.getElementById('bsBpm')||{}).value||'mid';
+  const speed = bpm==='slow'?1.2:(bpm==='fast'?2.2:1.6);
+  window._beat = { bet, hits:0, miss:0, streak:0, speed, live:true };
+  document.getElementById('bsHit').textContent='0';
+  document.getElementById('bsMiss').textContent='0';
+  document.getElementById('bsStreak').textContent='0';
+  const lane = document.getElementById('bsLane');
+  function spawn() {
+    if (!window._beat || !window._beat.live) return;
+    const n=document.createElement('div');
+    n.style.cssText='position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#7c3aed);box-shadow:0 0 12px rgba(124,58,237,.6);left:0';
+    lane.appendChild(n);
+    const start=performance.now();
+    function move(now){
+      if(!n.parentNode) return;
+      const p=(now-start)/(1800/speed);
+      n.style.left=(p*100)+'%'; n._p=p;
+      if(p>1.05){ n.remove(); if(window._beat&&window._beat.live){ window._beat.miss++; window._beat.streak=0;
+        document.getElementById('bsMiss').textContent=String(window._beat.miss);
+        if(window._beat.miss>=3) nxBeatEnd(false);} return; }
+      requestAnimationFrame(move);
+    }
+    requestAnimationFrame(move);
+    setTimeout(spawn, 700/speed);
+  }
+  spawn();
+  setTimeout(()=>{ if(window._beat&&window._beat.live) nxBeatEnd(true); }, 9000);
+}
+function nxBeatTap() {
+  const s = window._beat; if (!s || !s.live) return;
+  const notes = document.querySelectorAll('#bsLane > div');
+  let hit=false;
+  notes.forEach(n => { const p=n._p||0; if(p>0.72&&p<0.92){ hit=true; n.remove(); } });
+  if (hit) { s.hits++; s.streak++; document.getElementById('bsHit').textContent=String(s.hits); document.getElementById('bsStreak').textContent=String(s.streak); }
+  else { s.miss++; s.streak=0; document.getElementById('bsMiss').textContent=String(s.miss); }
+}
+async function nxBeatEnd() {
+  const s = window._beat; if (!s) return;
+  s.live=false; window._beat=null;
+  const won = s.hits>=8 && s.miss<3;
+  if (won) {
+    const mult = 1.8 + Math.min(3, s.streak*0.15);
+    const payout = await nxCredit('beatstreet', s.bet, mult, { hits:s.hits });
+    document.getElementById('bsResult').innerHTML = '<span style="color:var(--green)">Rhythm '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+    toast('Beat +'+payout.toFixed(2)+' zł','success');
+  } else {
+    document.getElementById('bsResult').innerHTML = '<span style="color:var(--red)">Off-beat · −'+s.bet.toFixed(2)+' zł</span>';
+    toast('Off-beat','error');
+  }
+}
+
+/* ECHOES */
+window._echo = null;
+function nxEchoBuild() {
+  const pad = document.getElementById('ecPad'); if (!pad) return;
+  const cols = ['#ef4444','#22c55e','#3b82f6','#eab308','#a855f7','#06b6d4','#f97316','#ec4899','#14b8a6'];
+  pad.innerHTML='';
+  cols.forEach((col,i)=>{
+    const c=document.createElement('div'); c.className='nx-cell'; c.style.background=col;
+    c.onclick=()=>nxEchoTap(i); pad.appendChild(c);
+  });
+}
+function nxEchoStart() {
+  if (!requireLogin('grać')) return;
+  const bet = getBet(); if (!bet) return;
+  try { nxStake(bet); } catch(e){ toast(e.message,'error'); return; }
+  const len = parseInt((document.getElementById('ecLen')||{}).value||'5',10);
+  const seq = Array.from({length:len},()=>Math.floor(Math.random()*9));
+  window._echo = { bet, seq, step:0, show:true };
+  document.getElementById('ecStep').textContent='0';
+  document.getElementById('ecResult').textContent='Patrz...';
+  nxEchoBuild();
+  (async()=>{
+    const cells=document.querySelectorAll('#ecPad .nx-cell');
+    for (let i=0;i<seq.length;i++){
+      await new Promise(r=>setTimeout(r,320));
+      const c=cells[seq[i]]; if(c){ c.classList.add('on'); setTimeout(()=>c.classList.remove('on'),260); }
+    }
+    window._echo.show=false;
+    document.getElementById('ecResult').textContent='Powtórz';
+  })();
+}
+async function nxEchoTap(i) {
+  const s = window._echo; if (!s || s.show) return;
+  const cells=document.querySelectorAll('#ecPad .nx-cell');
+  if (i===s.seq[s.step]) {
+    if (cells[i]) cells[i].classList.add('good');
+    s.step++; document.getElementById('ecStep').textContent=String(s.step);
+    if (s.step>=s.seq.length) {
+      const mult = 1.7 + s.seq.length*0.35;
+      const payout = await nxCredit('echoes', s.bet, mult, {});
+      window._echo=null;
+      document.getElementById('ecResult').innerHTML = '<span style="color:var(--green)">Perfect '+mult.toFixed(2)+'x · +'+payout.toFixed(2)+' zł</span>';
+      toast('Echo +'+payout.toFixed(2)+' zł','success');
+    }
+  } else {
+    if (cells[i]) cells[i].classList.add('bad');
+    document.getElementById('ecResult').innerHTML = '<span style="color:var(--red)">Błąd · −'+s.bet.toFixed(2)+' zł</span>';
+    window._echo=null; toast('Miss','error');
   }
 }
 
