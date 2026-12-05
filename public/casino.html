@@ -2331,6 +2331,423 @@ function updateUI() {
   const pb = document.getElementById('promoBtn'); if (pb) pb.disabled = !logged;
   document.querySelectorAll('.game-card').forEach(c => c.classList.toggle('locked', !logged));
 }
+
+/* ===== LOCAL ShuffleAPI FALLBACK (works without backend) ===== */
+(function() {
+  function ensureApi() {
+    if (!window.ShuffleAPI) window.ShuffleAPI = {};
+    const API = window.ShuffleAPI;
+    const gmult = () => (typeof getGlobalMult === 'function' ? getGlobalMult() : 1);
+
+    function bal() { return Number(state.balance) || 0; }
+    function setBal(v) { state.balance = Math.max(0, parseFloat(Number(v).toFixed(2))); if (typeof saveState === 'function') saveState(); return state.balance; }
+    function take(bet) {
+      bet = Number(bet);
+      if (!(bet > 0)) throw new Error('Zła stawka');
+      if (bal() < bet) throw new Error('Za mało środków');
+      setBal(bal() - bet);
+      return bet;
+    }
+    function pay(amount) {
+      setBal(bal() + Number(amount));
+      return Number(amount);
+    }
+    function ok(extra, payout, won) {
+      return { balance: bal(), payout: Number(payout) || 0, won: !!won, extra: extra || {}, mult: extra && extra.mult, status: won ? 'won' : 'lost' };
+    }
+
+    // generic play used by most games
+    if (typeof API.play !== 'function') {
+      API.play = async function(game, bet, opts) {
+        opts = opts || {};
+        bet = take(bet);
+        const R = Math.random;
+        let won = false, payout = 0, extra = {};
+
+        if (game === 'kosci') {
+          const d1 = 1 + Math.floor(R() * 6), d2 = 1 + Math.floor(R() * 6);
+          const sum = d1 + d2, target = Number(opts.target) || 7;
+          won = sum >= target;
+          const mult = won ? (1 + (12 - target) * 0.18) : 0;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { d1, d2, sum, mult };
+        } else if (game === 'coinflip') {
+          const res = R() < 0.5 ? 'orzeł' : 'reszka';
+          won = res === opts.pick;
+          payout = won ? bet * 1.96 * gmult() : 0;
+          extra = { res };
+        } else if (game === 'keno') {
+          const picks = opts.picks || [];
+          const drawn = [];
+          while (drawn.length < 10) {
+            const n = 1 + Math.floor(R() * 40);
+            if (!drawn.includes(n)) drawn.push(n);
+          }
+          const hits = picks.filter(p => drawn.includes(p)).length;
+          const multTable = { 0:0,1:0,2:0.5,3:1.2,4:2.5,5:5,6:12,7:25,8:50,9:100,10:200 };
+          const mult = multTable[hits] || 0;
+          won = mult >= 1;
+          payout = bet * mult * gmult();
+          extra = { drawn, hits, mult };
+        } else if (game === 'plinko') {
+          const risk = opts.risk || 'low';
+          const tables = {
+            low:  [16,3.2,1.5,1.1,0.7,0.7,1.1,1.5,3.2,16],
+            med:  [33,8,2.1,1.0,0.5,0.5,1.0,2.1,8,33],
+            high: [120,45,15,5,0.4,0.4,5,15,45,120]
+          };
+          const m = tables[risk] || tables.low;
+          // bias toward center
+          let bin = Math.floor(m.length / 2);
+          for (let i = 0; i < 8; i++) bin += R() < 0.5 ? -1 : 1;
+          bin = Math.max(0, Math.min(m.length - 1, bin));
+          const mult = m[bin];
+          won = mult >= 1;
+          payout = bet * mult * gmult();
+          extra = { bin, mult };
+        } else if (game === 'limbo') {
+          const target = Number(opts.target) || 2;
+          const res = Math.max(1.01, Math.pow(R(), -0.55));
+          won = res >= target;
+          payout = won ? bet * target * gmult() : 0;
+          extra = { res };
+        } else if (game === 'slide') {
+          const target = Number(opts.target) || 2;
+          const res = Math.max(1.01, Math.pow(R(), -0.5));
+          won = res >= target;
+          payout = won ? bet * target * gmult() : 0;
+          extra = { res };
+        } else if (game === 'stonks') {
+          const lev = Number(opts.lev) || 5;
+          const pct = (R() - 0.48) * (4 + lev * 0.6);
+          won = (opts.dir === 'up' && pct > 0) || (opts.dir === 'down' && pct < 0);
+          const mult = 1 + Math.abs(pct) / 100 * lev;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { pct };
+        } else if (game === 'floor') {
+          const diff = opts.diff || 'med';
+          const p = diff === 'easy' ? 0.55 : (diff === 'hard' ? 0.28 : 0.4);
+          const mult = diff === 'easy' ? 1.8 : (diff === 'hard' ? 3.6 : 2.4);
+          won = R() < p;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { mult };
+        } else if (game === 'blitz') {
+          const target = Number(opts.target) || 10;
+          const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+          const suits = ['♠','♥','♦','♣'];
+          const cards = Array.from({length: 8}, () => ({ r: ranks[Math.floor(R()*13)], s: suits[Math.floor(R()*4)] }));
+          const uniq = new Set(cards.map(c => c.r + c.s)).size;
+          won = uniq >= target;
+          const mult = 1.5 + Math.max(0, uniq - target) * 0.4;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { cards, uniq };
+        } else if (game === 'ruletka') {
+          const res = Math.floor(R() * 37);
+          const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+          let win = 0;
+          const nums = opts.numbers || [];
+          const outside = opts.outside || [];
+          const per = Number(opts.perBet) || (bet / Math.max(1, nums.length + outside.length));
+          nums.forEach(n => { if (Number(n) === res) win += per * 36; });
+          outside.forEach(t => {
+            if (t === 'red' && reds.has(res)) win += per * 2;
+            if (t === 'black' && res !== 0 && !reds.has(res)) win += per * 2;
+            if (t === 'even' && res !== 0 && res % 2 === 0) win += per * 2;
+            if (t === 'odd' && res % 2 === 1) win += per * 2;
+            if (t === 'low' && res >= 1 && res <= 18) win += per * 2;
+            if (t === 'high' && res >= 19 && res <= 36) win += per * 2;
+            if (t === 'd1' && res >= 1 && res <= 12) win += per * 3;
+            if (t === 'd2' && res >= 13 && res <= 24) win += per * 3;
+            if (t === 'd3' && res >= 25 && res <= 36) win += per * 3;
+            if (t === 'col1' && res >= 1 && (res - 1) % 3 === 0) win += per * 3;
+            if (t === 'col2' && res >= 1 && (res - 2) % 3 === 0) win += per * 3;
+            if (t === 'col3' && res >= 1 && res % 3 === 0) win += per * 3;
+          });
+          won = win > 0;
+          payout = win * gmult();
+          extra = { res };
+        } else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].includes(game) || (opts && opts.mode)) {
+          const mult = R() < 0.32 ? (1.2 + R() * 8) : (R() < 0.12 ? (0.5 + R()) : 0);
+          won = mult >= 1;
+          payout = bet * mult * gmult();
+          extra = { mult, bonus: mult >= 5 ? 'BIG WIN' : '' };
+        } else if (game === 'hilo') {
+          const ranks = [1,2,3,4,5,6,7,8,9,10,11,12,13];
+          const cur = ranks[Math.floor(R()*13)];
+          const next = ranks[Math.floor(R()*13)];
+          const pick = opts.pick || 'hi';
+          won = (pick === 'hi' && next > cur) || (pick === 'lo' && next < cur) || (pick === 'same' && next === cur);
+          const mult = pick === 'same' ? 10 : 1.9;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { cur, next, mult };
+        } else if (game === 'wheel') {
+          const risk = opts.risk || 'low';
+          const pools = {
+            low: [0,1.2,1.5,1.8,2,3],
+            med: [0,0,1.5,2,4,8],
+            high: [0,0,0,2,5,20]
+          };
+          const pool = pools[risk] || pools.low;
+          const mult = pool[Math.floor(R()*pool.length)];
+          won = mult >= 1;
+          payout = bet * mult * gmult();
+          extra = { mult };
+        } else if (game === 'dragon_duel' || game === 'lightning_grid' || game === 'fortune_orb' || game === 'dice_war' || game === 'pulse_crash' || game === 'color_storm') {
+          const mult = 1.8 + R() * 2;
+          won = R() < 0.42;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = {
+            mult,
+            dragon: 1 + Math.floor(R()*13), tiger: 1 + Math.floor(R()*13),
+            struck: [Math.floor(R()*16), Math.floor(R()*16)],
+            you: 1+Math.floor(R()*6), dealer: 1+Math.floor(R()*6),
+            peak: 1 + R() * 4,
+            counts: { purple: 3+Math.floor(R()*4), pink: 2+Math.floor(R()*4), cyan: 2+Math.floor(R()*3), gold: 1+Math.floor(R()*3) }
+          };
+        } else {
+          // default 45% at 1.95x
+          won = R() < 0.45;
+          const mult = 1.95;
+          payout = won ? bet * mult * gmult() : 0;
+          extra = { mult };
+        }
+
+        if (payout > 0) pay(payout);
+        return ok(extra, payout, won);
+      };
+    }
+
+    // Mines session
+    if (typeof API.startMines !== 'function') {
+      API._mines = null;
+      API.startMines = async function(bet, count) {
+        bet = take(bet);
+        count = Number(count) || 5;
+        const cells = 25;
+        const mines = new Set();
+        while (mines.size < Math.min(count, 24)) mines.add(Math.floor(Math.random() * cells));
+        const mult = 1.0;
+        API._mines = { bet, mines, revealed: new Set(), mult: 1.0, active: true, count };
+        return { balance: bal(), mult: 1.0, status: 'playing' };
+      };
+      API.clickMines = async function(idx) {
+        const s = API._mines;
+        if (!s || !s.active) throw new Error('Brak aktywnej gry');
+        idx = Number(idx);
+        if (s.mines.has(idx)) {
+          s.active = false;
+          return { balance: bal(), hit: 'mine', bomb: true, mines: Array.from(s.mines), status: 'lost', payout: 0 };
+        }
+        s.revealed.add(idx);
+        const safeLeft = 25 - s.count - s.revealed.size + 1;
+        s.mult = parseFloat((s.mult * (1 + s.count * 0.12 / Math.max(1, safeLeft))).toFixed(3));
+        return { balance: bal(), hit: false, bomb: false, revealed: s.revealed.size, mult: s.mult, status: 'playing', payout: 0 };
+      };
+      API.cashoutMines = async function() {
+        const s = API._mines;
+        if (!s || !s.active) throw new Error('Brak aktywnej gry');
+        s.active = false;
+        const payout = s.bet * s.mult * gmult();
+        pay(payout);
+        return { balance: bal(), payout, mult: s.mult, status: 'won', won: true };
+      };
+    }
+
+    // Chicken
+    if (typeof API.startChicken !== 'function') {
+      API._chicken = null;
+      API.startChicken = async function(bet, diff) {
+        bet = take(bet);
+        API._chicken = { bet, step: 0, active: true, mult: 1.1 };
+        return { balance: bal(), mult: 1.1, status: 'playing' };
+      };
+      API.stepChicken = async function() {
+        const s = API._chicken;
+        if (!s || !s.active) throw new Error('Brak gry');
+        if (Math.random() < 0.18 + s.step * 0.04) {
+          s.active = false;
+          return { balance: bal(), dead: true, status: 'lost', payout: 0 };
+        }
+        s.step++;
+        s.mult = parseFloat((1.1 * Math.pow(1.22, s.step)).toFixed(2));
+        return { balance: bal(), dead: false, step: s.step, mult: s.mult, status: 'playing' };
+      };
+      API.cashChicken = async function() {
+        const s = API._chicken;
+        if (!s || !s.active) throw new Error('Brak gry');
+        s.active = false;
+        const payout = s.bet * s.mult * gmult();
+        pay(payout);
+        return { balance: bal(), payout, mult: s.mult, status: 'won', won: true };
+      };
+    }
+
+    // Crash
+    if (typeof API.startCrash !== 'function') {
+      API._crash = null;
+      API.startCrash = async function(bet) {
+        bet = take(bet);
+        const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.5));
+        API._crash = { bet, crashAt, active: true };
+        return { balance: bal(), crashAt, status: 'playing' };
+      };
+      API.cashCrash = async function(mult) {
+        const s = API._crash;
+        if (!s || !s.active) throw new Error('Brak gry');
+        s.active = false;
+        mult = Number(mult) || 1;
+        if (mult >= s.crashAt) return { balance: bal(), payout: 0, status: 'lost', won: false };
+        const payout = s.bet * mult * gmult();
+        pay(payout);
+        return { balance: bal(), payout, status: 'won', won: true };
+      };
+    }
+
+    // Tower
+    if (typeof API.startTower !== 'function') {
+      API._tower = null;
+      API.startTower = async function(bet, diff) {
+        bet = take(bet);
+        API._tower = { bet, row: 0, active: true, mult: 1.2 };
+        return { balance: bal(), mult: 1.2, status: 'playing' };
+      };
+      API.stepTower = async function(col) {
+        const s = API._tower;
+        if (!s || !s.active) throw new Error('Brak gry');
+        if (Math.random() < 0.25) {
+          s.active = false;
+          return { balance: bal(), trap: true, status: 'lost', payout: 0 };
+        }
+        s.row++;
+        s.mult = parseFloat((1.2 * Math.pow(1.35, s.row)).toFixed(2));
+        return { balance: bal(), trap: false, row: s.row, mult: s.mult, status: 'playing' };
+      };
+      API.cashTower = async function() {
+        const s = API._tower;
+        if (!s || !s.active) throw new Error('Brak gry');
+        s.active = false;
+        const payout = s.bet * s.mult * gmult();
+        pay(payout);
+        return { balance: bal(), payout, mult: s.mult, status: 'won', won: true };
+      };
+    }
+
+    // Blackjack
+    if (typeof API.startBJ !== 'function') {
+      function card() {
+        const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+        const suits = ['♠','♥','♦','♣'];
+        return { r: ranks[Math.floor(Math.random()*13)], s: suits[Math.floor(Math.random()*4)] };
+      }
+      function score(hand) {
+        let sum = 0, aces = 0;
+        hand.forEach(c => {
+          if (c.r === 'A') { sum += 11; aces++; }
+          else if (['K','Q','J','10'].includes(c.r)) sum += 10;
+          else sum += parseInt(c.r, 10);
+        });
+        while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+        return sum;
+      }
+      API._bj = null;
+      API.startBJ = async function(bet) {
+        bet = take(bet);
+        const player = [card(), card()];
+        const dealer = [card(), card()];
+        let status = 'playing';
+        let payout = 0;
+        const ps = score(player);
+        if (ps === 21) {
+          status = 'won';
+          payout = bet * 2.5 * gmult();
+          pay(payout);
+        }
+        API._bj = { bet, player, dealer, active: status === 'playing' };
+        return { balance: bal(), player, dealer, status, payout };
+      };
+      API.actionBJ = async function(act) {
+        const s = API._bj;
+        if (!s || !s.active) throw new Error('Brak gry BJ');
+        if (act === 'hit') {
+          s.player.push(card());
+          const ps = score(s.player);
+          if (ps > 21) {
+            s.active = false;
+            return { balance: bal(), player: s.player, dealer: s.dealer, status: 'lost', payout: 0 };
+          }
+          return { balance: bal(), player: s.player, dealer: s.dealer, status: 'playing' };
+        }
+        if (act === 'double') {
+          take(s.bet);
+          s.bet *= 2;
+          s.player.push(card());
+          if (score(s.player) > 21) {
+            s.active = false;
+            return { balance: bal(), player: s.player, dealer: s.dealer, status: 'lost', payout: 0 };
+          }
+          act = 'stand';
+        }
+        // stand — dealer draws
+        while (score(s.dealer) < 17) s.dealer.push(card());
+        s.active = false;
+        const ps = score(s.player), ds = score(s.dealer);
+        let status = 'lost', payout = 0;
+        if (ps > 21) status = 'lost';
+        else if (ds > 21 || ps > ds) { status = 'won'; payout = s.bet * 2 * gmult(); pay(payout); }
+        else if (ps === ds) { status = 'push'; payout = s.bet; pay(payout); }
+        return { balance: bal(), player: s.player, dealer: s.dealer, status, payout };
+      };
+    }
+
+    // Auth stubs if missing (no-op safe)
+    if (typeof API.login !== 'function') {
+      API.login = async function(user, pass) {
+        return { user: user || 'guest', balance: bal(), role: 'user' };
+      };
+    }
+    if (typeof API.register !== 'function') {
+      API.register = async function(user, pass) {
+        return { user: user || 'guest', balance: 1000, role: 'user' };
+      };
+    }
+    if (typeof API.me !== 'function') {
+      API.me = async function() { return { user: state.user, balance: bal(), role: state.role || 'user' }; };
+    }
+    if (typeof API.logout !== 'function') {
+      API.logout = async function() { return { ok: true }; };
+    }
+    if (typeof API.listUsers !== 'function') {
+      API.listUsers = async function() { return []; };
+    }
+    if (typeof API.adminSetBalance !== 'function') {
+      API.adminSetBalance = async function(user, amount) {
+        setBal(amount);
+        return { balance: bal() };
+      };
+    }
+    if (typeof API.redeem !== 'function') {
+      API.redeem = async function(code) { throw new Error('Brak kodu'); };
+    }
+    if (typeof API.listPromo !== 'function') {
+      API.listPromo = async function() { return []; };
+    }
+    if (typeof API.settle !== 'function') {
+      API.settle = async function() { return { balance: bal() }; };
+    }
+  }
+
+  // install immediately and also after DOM ready in case external script overwrites partially
+  ensureApi();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureApi);
+  } else {
+    setTimeout(ensureApi, 0);
+  }
+  // re-assert missing methods after a tick (domain script may load late)
+  setTimeout(ensureApi, 50);
+  setTimeout(ensureApi, 300);
+})();
+
 function requireLogin(a) {
   if (!state.user) { toast('Musisz się zalogować, żeby ' + a, 'error'); openLogin(); return false; }
   const banInfo = cmdState.bans[getUserKey(state.user)];
