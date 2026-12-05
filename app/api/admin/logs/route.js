@@ -1,6 +1,7 @@
-const { query } = require('../../../../lib/db');
-const { getSession } = require('../../../../lib/auth');
-const { json, err } = require('../../../../lib/api');
+// app/api/admin/logs/route.js
+const { query } = require('../.../.../lib/db');
+const { getSession } = require('../.../.../lib/auth');
+const { json, err } = require('../.../.../lib/api');
 
 export async function GET() {
   try {
@@ -13,16 +14,16 @@ export async function GET() {
     if (me.banned) return err('Konto zbanowane', 403);
     if (me.role !== 'admin') return err('Brak uprawnień administratora', 403);
 
-    const res = await query(
-      `SELECT a.id, a.action, a.target_id, a.meta, a.created_at,
-              u.username AS admin_username,
-              t.username AS target_username
-       FROM admin_actions a
-       LEFT JOIN users u ON u.id = a.admin_id
-       LEFT JOIN users t ON t.id = a.target_id
-       ORDER BY a.created_at DESC
-       LIMIT 100`
-    );
+    const res = await query(`
+      SELECT a.id, a.action, a.target_id, a.meta, a.created_at,
+             u.username AS admin_username,
+             t.username AS target_username
+      FROM admin_actions a
+      LEFT JOIN users u ON u.id = a.target_id
+      LEFT JOIN users t ON t.id = a.target_id
+      ORDER BY a.created_at DESC
+      LIMIT 100
+    `);
 
     return json({
       logs: res.rows.map((r) => ({
