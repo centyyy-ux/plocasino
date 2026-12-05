@@ -127,5 +127,53 @@
       if (!res.ok) throw new Error(data.error || 'Błąd logów');
       return data.logs || [];
     },
+
+    /* ===== GLOBAL CONFIG (mnożnik / event / maintenance) ===== */
+    async getConfig() {
+      const res = await fetch(API + '/api/config', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Config failed');
+      return data.config || data;
+    },
+    async adminSetConfig(cfg) {
+      const res = await fetch(API + '/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(cfg || {}),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Set config failed');
+      return data.config || data;
+    },
+    async setConfig(cfg) {
+      return this.adminSetConfig(cfg);
+    },
+
+    /* ===== GLOBAL CHAT ===== */
+    async chatFetch(afterId) {
+      const q = afterId ? ('?after=' + encodeURIComponent(String(afterId))) : '';
+      const res = await fetch(API + '/api/chat' + q, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Chat fetch failed');
+      return data;
+    },
+    async chatSend(text) {
+      const res = await fetch(API + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ text: String(text || '').slice(0, 200) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Chat send failed');
+      return data;
+    },
   };
 })();
