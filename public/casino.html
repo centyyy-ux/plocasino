@@ -29432,22 +29432,38 @@ function nxLog(id, m) {
 }
 function nxPick(a){ return a[Math.floor(Math.random()*a.length)]; }
 async function nxCredit(game, bet, mult, meta) {
-  /* single-game gate: 30% chance the win actually pays */
-  if (Math.random() >= 0.30) {
-    return 0;
-  }
-  /* UHC: squash custom-game multipliers hard */
-  mult = Math.max(1.01, Number(mult) || 1);
-  mult = 1 + (mult - 1) * 0.48;
-  if (mult > 6) mult = 6;
-  const payout = parseFloat((bet * mult).toFixed(2));
+  // nxStake already deducted bet locally for UX; settle reconciles on server:
+  // server does balance -= bet; balance += payout (payout = full return = bet*mult*gm)
+  bet = Number(bet) || 0;
+  mult = Number(mult);
+  if (!isFinite(mult) || mult <= 0) mult = 1;
+  var gm = 1;
   try {
-    if (window.ShuffleAPI && ShuffleAPI.settle) {
-      const data = await ShuffleAPI.settle(game, payout, payout * 2, meta || { mult: mult });
-      if (data && data.balance != null) { state.balance = Number(data.balance); saveState(); }
-      else { state.balance += payout; saveState(); }
-    } else { state.balance += payout; saveState(); }
-  } catch (e) { state.balance += payout; saveState(); }
+    if (typeof getGlobalMult === 'function') {
+      gm = Number(getGlobalMult());
+      if (!isFinite(gm) || gm <= 0) gm = 1;
+    }
+  } catch (e) { gm = 1; }
+  if (mult > 50) mult = 50;
+  const payout = parseFloat((bet * mult * gm).toFixed(2));
+  if (!(payout >= 0) || !isFinite(payout)) return 0;
+  try {
+    if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
+      const data = await ShuffleAPI.settle(game, bet, payout, Object.assign({ mult: mult, gm: gm }, meta || {}));
+      if (data && data.balance != null) {
+        state.balance = Number(data.balance);
+        saveState();
+        return payout;
+      }
+    }
+    // offline / no bridge: local already lost bet in nxStake → add full return
+    state.balance = Number(state.balance) + payout;
+    saveState();
+  } catch (e) {
+    // server rejected — still credit locally so win is not eaten
+    state.balance = Number(state.balance) + payout;
+    saveState();
+  }
   return payout;
 }
 function nxStake(bet) {
@@ -31735,19 +31751,3 @@ initNexusChat();
 
 <div class="chat-dock collapsed" id="chatDock">
   <button type="button" class="chat-toggle" id="chatToggleBtn" onclick="toggleChatDock()">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">0</span></button>
-  <div class="chat-panel" id="chatPanel">
-    <div class="chat-head">
-      <b>NEXUS CHAT</b>
-      <span class="chat-online"><i></i><span id="chatOnlineCount">0</span> online</span>
-    </div>
-    <div class="chat-log" id="chatLog"></div>
-    <div id="chatGuest" class="chat-login-hint">Zaloguj się, żeby pisać na czacie.</div>
-    <form class="chat-form" id="chatForm" style="display:none" onsubmit="return sendChatMsg(event)">
-      <input id="chatInput" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość…">
-      <button type="submit" class="btn btn-purple">➤</button>
-    </form>
-  </div>
-</div>
-
-</body>
-</html>
