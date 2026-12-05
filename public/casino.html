@@ -22307,8 +22307,11 @@ function updateUI() {
 /* ===== GAME ENGINE: local RNG + ShuffleAPI.settle (domain balance) ===== */
 (function () {
   function gmult() {
-    try { return (typeof getGlobalMult === 'function' && Number(getGlobalMult()) > 0) ? Number(getGlobalMult()) : 1; }
-    catch (e) { return 1; }
+    try {
+      var v = (typeof getGlobalMult === 'function') ? Number(getGlobalMult()) : 1;
+      if (!isFinite(v) || v <= 0) v = 1;
+      return v;
+    } catch (e) { return 1; }
   }
   function syncBal(v) {
     if (typeof state !== 'undefined' && state) {
@@ -22321,8 +22324,10 @@ function updateUI() {
     }
   }
   async function settle(game, bet, payout, meta) {
-    bet = Number(bet) || 0;
-    payout = Number(payout) || 0;
+    bet = Number(bet);
+    payout = Number(payout);
+    if (!isFinite(bet) || bet < 0) bet = 0;
+    if (!isFinite(payout) || payout < 0) payout = 0;
     /* UHC economy: wins are rare and small — 10k is serious bank */
     if (payout > 0 && bet > 0) {
       const HOUSE = 0.52; // keep ~52% of theoretical win
@@ -22642,8 +22647,8 @@ function updateUI() {
     if (typeof window !== 'undefined') window._chickenAlive = false;
     const mult = s.pos > 0 ? (Number(s.steps[s.pos - 1]) || 1) : 1;
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('chicken_cash', payout, payout * 2, { mult: mult, pos: s.pos, credit: true });
-    return { balance: settled.balance, payout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
+    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, credit: true });
+    return { balance: settled.balance, payout: payout, cashout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
   };
 
   // ---- Crash ----
@@ -22692,21 +22697,22 @@ function updateUI() {
     }
     s.row += 1;
     s.mult = parseFloat((Math.pow(s.cfg.base, s.row)).toFixed(2));
+    const cashout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
     if (s.row >= s.cfg.rows) {
       s.active = false;
-      const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
-      const settled = await settle('tower_cash', payout, payout * 2, { mult: s.mult, credit: true });
-      return { balance: settled.balance, hit: null, row: s.row, mult: s.mult, payout: payout, status: 'won', won: true };
+      const payout = cashout;
+      const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true });
+      return { balance: settled.balance, hit: null, row: s.row, mult: s.mult, cashout: payout, payout: payout, status: 'won', won: true };
     }
-    return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, trap: false, row: s.row, mult: s.mult, status: 'playing' };
+    return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, trap: false, row: s.row, mult: s.mult, cashout: cashout, status: 'playing' };
   };
   API.cashTower = async function() {
     const s = API._tower;
     if (!s || !s.active) throw new Error('Brak gry');
     s.active = false;
     const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
-    const settled = await settle('tower_cash', payout, payout * 2, { mult: s.mult, credit: true });
-    return { balance: settled.balance, payout: payout, mult: s.mult, status: 'won', won: true };
+    const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true });
+    return { balance: settled.balance, payout: payout, cashout: payout, mult: s.mult, status: 'won', won: true };
   };
 
   // ---- Blackjack ----
@@ -25315,7 +25321,7 @@ async function pickTower(r, c) {
         document.querySelectorAll(`.tower-cell[data-r="${towerState.curRow}"]`).forEach(x => { x.classList.remove('disabled'); x.classList.add('current-row'); });
         const cb = document.getElementById('towerCash');
         cb.style.display = 'block';
-        cb.textContent = 'Wypłać (' + Number(data.cashout).toFixed(2) + ' zł)';
+        cb.textContent = 'Wypłać (' + safeCashAmount(towerState.bet, towerState.mult, data && data.cashout).toFixed(2) + ' zł)';
       }
     }
   } catch (e) {
@@ -26252,6 +26258,16 @@ function getGlobalMult() {
   const v = Number(cmdState && cmdState.winMultiplier);
   return (isFinite(v) && v > 0) ? v : 1;
 }
+function safeCashAmount(bet, mult, cashout) {
+  const c = Number(cashout);
+  if (isFinite(c) && c >= 0) return parseFloat(c.toFixed(2));
+  const b = Number(bet), m = Number(mult);
+  if (isFinite(b) && isFinite(m) && b >= 0 && m >= 0) return parseFloat((b * m).toFixed(2));
+  return 0;
+}
+function fmtCashoutLabel(prefix, bet, mult, cashout) {
+  return String(prefix || 'Wypłać ') + safeCashAmount(bet, mult, cashout).toFixed(2) + ' zł';
+}
 function spawnWinBurst(anchorEl) {
   const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 40, height: 40 };
   const cx = rect.left + rect.width / 2;
@@ -26771,7 +26787,7 @@ async function pickChestV2(idx) {
     return;
   }
 
-  const cashVal = (_chestsState.bet * mult * getGlobalMult()).toFixed(2);
+  const cashVal = safeCashAmount(_chestsState.bet, mult, _chestsState.bet * mult * getGlobalMult()).toFixed(2);
   document.getElementById('chestsCashBtn').style.display = 'block';
   document.getElementById('chestsCashBtn').textContent = `💰 Wypłać ${cashVal} zł`;
   document.getElementById('chestResult').innerHTML = `<span style="color:var(--green)">Etap ${_chestsState.stage}/4 zaliczony (${mult.toFixed(2)}x)!</span> Ryzykujesz dalej czy wypłacasz?`;
@@ -26870,7 +26886,7 @@ async function pickLaserLaneV2(laneIdx) {
     return;
   }
 
-  const cashVal = (_laserState.bet * mult * getGlobalMult()).toFixed(2);
+  const cashVal = safeCashAmount(_laserState.bet, mult, _laserState.bet * mult * getGlobalMult()).toFixed(2);
   document.getElementById('laserCashBtn').style.display = 'block';
   document.getElementById('laserCashBtn').textContent = `💰 Wypłać ${cashVal} zł`;
   document.getElementById('laserResult').innerHTML = `<span style="color:var(--green)">Fala ${_laserState.wave}/4 ominięta (${mult.toFixed(2)}x)!</span> Idziesz na falę ${_laserState.wave + 1}?`;
