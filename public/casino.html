@@ -917,11 +917,13 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   border-radius:50%;box-shadow:0 0 8px rgba(255,255,255,.55);transform:translate(-50%,-50%);
 }
 .plinko-ball{
-  position:absolute;width:17px;height:17px;
+  position:absolute;width:18px;height:18px;
   background:radial-gradient(circle at 35% 30%,#fef3c7,#f59e0b 60%,#d97706);
   border-radius:50%;box-shadow:0 0 20px rgba(245,158,11,.95),0 0 5px #fff;
-  z-index:5;transform:translate(-50%,-50%);will-change:left,top;
+  z-index:5;transform:translate(-50%,-50%);will-change:left,top,transform;
 }
+.peg{transition:transform .12s ease,box-shadow .12s ease}
+
 .plinko-trail{position:absolute;width:8px;height:8px;border-radius:50%;background:rgba(245,158,11,.45);pointer-events:none;z-index:4;transform:translate(-50%,-50%)}
 .plinko-bins{position:absolute;bottom:0;left:0;right:0;display:flex;height:46px;gap:2px;padding:0 3px 3px}
 .plinko-bin{
@@ -997,6 +999,51 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   box-shadow:0 0 24px rgba(34,197,94,0.45);transform:scale(1.05);
 }
 .live-option.loser{opacity:0.35;filter:grayscale(0.4)}
+
+/* LIVE unique stages */
+.lobby-wheel{
+  width:min(220px,70vw);height:min(220px,70vw);border-radius:50%;
+  background:conic-gradient(#ef4444 0deg 170deg,#1f2937 170deg 340deg,#22c55e 340deg 360deg);
+  box-shadow:0 0 0 8px #14141d,0 0 40px rgba(124,58,237,.35);
+  position:relative;margin:8px auto;
+}
+.lobby-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:48px;height:48px;border-radius:50%;background:#0d0d12;border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;
+}
+.lobby-ball{
+  position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;
+  border-radius:50%;background:#ef4444;box-shadow:0 0 10px #fff;z-index:2;
+}
+.live-roulette-num{
+  font-size:72px;font-weight:900;text-align:center;min-height:90px;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(255,255,255,0.25);
+  letter-spacing:-2px;
+}
+.crazy-wheel{position:relative;width:min(240px,72vw);height:min(240px,72vw);margin:8px auto}
+.crazy-pointer{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;
+  width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;
+  border-top:22px solid #fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
+}
+.crazy-disk{
+  width:100%;height:100%;border-radius:50%;
+  background:conic-gradient(
+    #22c55e 0deg 45deg,#3b82f6 45deg 90deg,#f59e0b 90deg 135deg,#ef4444 135deg 180deg,
+    #a855f7 180deg 225deg,#ec4899 225deg 270deg,#14b8a6 270deg 315deg,#eab308 315deg 360deg
+  );
+  box-shadow:0 0 0 8px #14141d,0 0 40px rgba(245,158,11,.35);
+  transition:transform 3.2s cubic-bezier(.12,.75,.2,1);
+}
+.mono-dice{display:flex;gap:18px;justify-content:center;margin:12px 0}
+.mono-die{
+  width:72px;height:72px;border-radius:14px;background:linear-gradient(145deg,#272736,#14141d);
+  border:2px solid rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.5);
+}
+.mono-die.rolling{animation:roll .55s ease}
+.mono-board-strip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:320px}
 
 /* BLACKJACK */
 .bj-stage{display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -2501,51 +2548,146 @@ function openGame(id, name, icon) {
       </div>`;
     initSlotReels();
   }
-  else if (['lobby','baccarat','roulette','blackjack_live','crazytime','monopoly'].includes(id)) {
-    // LIVE-STYLE mini games
+  else if (id === 'lobby') {
     ctrl.innerHTML = betHTML + `
-      <div class="form-group"><label>Twój wybór</label>
+      <div class="form-group"><label>Kolor</label>
         <div class="risk-btns" id="livePick">
-          <button class="btn btn-outline active" data-p="a">A</button>
-          <button class="btn btn-outline" data-p="b">B</button>
-          <button class="btn btn-outline" data-p="c">C</button>
+          <button class="btn btn-outline active" data-p="red" style="border-color:#ef4444">Czerwone 1:1</button>
+          <button class="btn btn-outline" data-p="black">Czarne 1:1</button>
+          <button class="btn btn-outline" data-p="green" style="border-color:#22c55e">Zielone 14:1</button>
         </div>
       </div>
-      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLiveTable('${id}')">Dołącz do stołu</button>`;
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLiveLobby()">Losuj kulkę</button>`;
     vis.innerHTML = `
       <div class="live-table-stage">
-        <div class="live-dealer">
-          <div class="live-avatar">🎥</div>
-          <div class="live-name">Live Dealer · ${name}</div>
-          <div class="live-status"><span class="live-pulse"></span> NA ŻYWO</div>
+        <div class="live-dealer"><div class="live-avatar">🏛️</div><div class="live-name">Shuffle Lobby</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="lobby-wheel" id="lobbyWheel">
+          <div class="lobby-ball" id="lobbyBall"></div>
+          <div class="lobby-center">SPIN</div>
         </div>
-        <div class="live-board" id="liveBoard">
-          <div class="live-option" data-p="a">A</div>
-          <div class="live-option" data-p="b">B</div>
-          <div class="live-option" data-p="c">C</div>
-        </div>
-        <div class="result-text" id="liveResult">Wybierz pole i dołącz</div>
+        <div class="result-text" id="liveResult">Wybierz kolor</div>
       </div>`;
-    const picks = {
-      lobby: ['Czerwone','Czarne','Zielone'],
-      baccarat: ['Gracz','Remis','Bankier'],
-      roulette: ['1–12','13–24','25–36'],
-      blackjack_live: ['Hit zone','Stand','Double'],
-      crazytime: ['1','2','Cash Hunt'],
-      monopoly: ['Roll','Chance','Community']
-    };
-    const labels = picks[id] || ['A','B','C'];
-    document.querySelectorAll('#livePick button').forEach(function(b, i) {
-      b.textContent = labels[i] || b.dataset.p;
+    document.querySelectorAll('#livePick button').forEach(function(b) {
       b.onclick = function() {
         document.querySelectorAll('#livePick button').forEach(function(x){ x.classList.remove('active'); });
         b.classList.add('active');
       };
     });
-    document.querySelectorAll('#liveBoard .live-option').forEach(function(el, i) {
-      el.textContent = labels[i] || el.dataset.p;
+  }
+  else if (id === 'baccarat') {
+    ctrl.innerHTML = betHTML + `
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('player')">Gracz 1:1</button>
+        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('tie')">Remis 8:1</button>
+        <button class="btn btn-outline" style="flex:1" onclick="playLiveBac('banker')">Bankier 0.95</button>
+      </div>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">🎴</div><div class="live-name">Baccarat Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="bac-table">
+          <div class="bac-side"><h3>GRACZ</h3><div class="bac-cards" id="livePCards"></div></div>
+          <div class="bac-side"><h3>BANKIER</h3><div class="bac-cards" id="liveBCards"></div></div>
+        </div>
+        <div class="result-text" id="liveResult">Postaw na stronę</div>
+      </div>`;
+  }
+  else if (id === 'roulette') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Zakład</label>
+        <div class="risk-btns" id="livePick">
+          <button class="btn btn-outline active" data-p="red">Czerwone</button>
+          <button class="btn btn-outline" data-p="black">Czarne</button>
+          <button class="btn btn-outline" data-p="odd">Nieparzyste</button>
+          <button class="btn btn-outline" data-p="even">Parzyste</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playLiveRoulette()">Zakręć</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">🎡</div><div class="live-name">Roulette Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="live-roulette-num" id="liveRouNum">?</div>
+        <div class="result-text" id="liveResult">Wybierz zakład</div>
+      </div>`;
+    document.querySelectorAll('#livePick button').forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll('#livePick button').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+      };
     });
   }
+  else if (id === 'blackjack_live') {
+    ctrl.innerHTML = betHTML + `
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline" style="flex:1" id="lbjHit" disabled onclick="liveBj('hit')">Dobierz</button>
+        <button class="btn btn-outline" style="flex:1" id="lbjStand" disabled onclick="liveBj('stand')">Pass</button>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px;margin-top:4px" id="lbjDeal" onclick="liveBjDeal()">Rozdaj</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">♠️</div><div class="live-name">Blackjack Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="bj-stage">
+          <div><div class="bj-label">KRUPIER</div><div class="bj-hand" id="lbjDealer"></div></div>
+          <div><div class="bj-label">TY</div><div class="bj-hand" id="lbjPlayer"></div></div>
+        </div>
+        <div class="result-text" id="liveResult">Rozdaj karty</div>
+      </div>`;
+  }
+  else if (id === 'crazytime') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Sektor</label>
+        <div class="risk-btns" id="livePick">
+          <button class="btn btn-outline active" data-p="1">1×</button>
+          <button class="btn btn-outline" data-p="2">2×</button>
+          <button class="btn btn-outline" data-p="5">5×</button>
+          <button class="btn btn-outline" data-p="10">10×</button>
+          <button class="btn btn-outline" data-p="cash">Cash Hunt</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playCrazyTime()">Zakręć kołem</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">🎡</div><div class="live-name">Crazy Time</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="crazy-wheel" id="crazyWheel">
+          <div class="crazy-pointer"></div>
+          <div class="crazy-disk" id="crazyDisk"></div>
+        </div>
+        <div class="result-text" id="liveResult">Wybierz sektor</div>
+      </div>`;
+    document.querySelectorAll('#livePick button').forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll('#livePick button').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+      };
+    });
+  }
+  else if (id === 'monopoly') {
+    ctrl.innerHTML = betHTML + `
+      <div class="form-group"><label>Pole</label>
+        <div class="risk-btns" id="livePick">
+          <button class="btn btn-outline active" data-p="roll">Rzut 1:1</button>
+          <button class="btn btn-outline" data-p="chance">Szansa 3:1</button>
+          <button class="btn btn-outline" data-p="comm">Kasa 5:1</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:13px" onclick="playMonopolyLive()">Rzuć kostkami</button>`;
+    vis.innerHTML = `
+      <div class="live-table-stage">
+        <div class="live-dealer"><div class="live-avatar">🏠</div><div class="live-name">Monopoly Live</div><div class="live-status"><span class="live-pulse"></span> LIVE</div></div>
+        <div class="mono-dice" id="monoDice">
+          <div class="mono-die" id="monoD1">?</div>
+          <div class="mono-die" id="monoD2">?</div>
+        </div>
+        <div class="mono-board-strip" id="monoStrip"></div>
+        <div class="result-text" id="liveResult">Wybierz pole i rzuć</div>
+      </div>`;
+    document.querySelectorAll('#livePick button').forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll('#livePick button').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+      };
+    });
+  }
+
   else {
     ctrl.innerHTML = betHTML + `<button class="btn btn-purple" style="width:100%;padding:13px;margin-top:4px" onclick="playGeneric('${icon}')">Graj</button>`;
     vis.innerHTML = `<div style="font-size:78px;margin:24px 0;animation:diamondFloat 2.5s ease-in-out infinite">${icon}</div><div class="result-text" id="genericResult">—</div>`;
@@ -3607,70 +3749,139 @@ function playPlinko() {
 
   const board = document.getElementById('plinkoBoard');
   if (!board) { window._plinkoBusy = false; return; }
-  board.querySelectorAll('.plinko-ball,.plinko-trail').forEach(function(e){ e.remove(); });
+  board.querySelectorAll('.plinko-ball,.plinko-trail,.peg-hit').forEach(function(e){ e.remove(); });
   document.querySelectorAll('.plinko-bin.hit').forEach(function(b){ b.classList.remove('hit'); });
+  document.querySelectorAll('.peg').forEach(function(p){ p.style.transform = ''; p.style.boxShadow = ''; });
 
   const mults = window._plinkoMults || [1];
   const rowGaps = window._plinkoRowGaps || [];
   const rows = rowGaps.length || 10;
   const binCount = mults.length;
 
-  // decide path: start near center, at each row go L or R
-  let slot = Math.floor(binCount / 2);
-  const path = [{ x: 50, y: 2 }];
+  // build organic path — random walk with momentum bias
+  let slot = Math.floor(binCount / 2) + (Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? -1 : 1));
+  slot = Math.max(0, Math.min(binCount - 1, slot));
+  const path = [{ x: 50 + (Math.random() - 0.5) * 4, y: 1.5 }];
+  let momentum = 0;
   for (let r = 0; r < rows; r++) {
     const gaps = rowGaps[r];
-    // bias toward edges slightly less for more middle hits
-    const goRight = Math.random() < 0.5;
+    // momentum makes consecutive same-side moves more likely early, then settles
+    const bias = 0.5 + momentum * 0.12;
+    const goRight = Math.random() < bias;
+    momentum = goRight ? Math.min(2, momentum + 0.7) : Math.max(-2, momentum - 0.7);
     if (goRight) slot = Math.min(slot + 1, gaps.length - 1);
     else slot = Math.max(slot - 1, 0);
-    // clamp slot into this row's gaps
     const gi = Math.min(slot, gaps.length - 1);
     const g = gaps[gi];
-    // slight horizontal jitter for organic feel
     path.push({
-      x: g.x + (Math.random() - 0.5) * 1.2,
-      y: g.y
+      x: g.x + (Math.random() - 0.5) * 2.2,
+      y: g.y + (Math.random() - 0.5) * 0.8
     });
   }
-  // final bin position
   const finalSlot = Math.min(Math.max(0, Math.round((path[path.length - 1].x / 100) * (binCount - 1))), binCount - 1);
-  path.push({ x: ((finalSlot + 0.5) / binCount) * 100, y: 93 });
+  path.push({ x: ((finalSlot + 0.5) / binCount) * 100, y: 94 });
+
+  // variable segment durations — faster near top, slower near bottom (gravity feel)
+  const durs = path.slice(0, -1).map(function(_, i) {
+    return 95 + i * 18 + Math.random() * 35;
+  });
 
   const ball = document.createElement('div');
   ball.className = 'plinko-ball';
   ball.style.left = path[0].x + '%';
   ball.style.top = path[0].y + '%';
+  ball.style.transition = 'none';
   board.appendChild(ball);
 
-  let seg = 0;
   let t0 = null;
-  const segDur = 140; // ms per row — snappy
+  let lastTrail = 0;
+  let lastSeg = -1;
 
-  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function easeOutBounce(t) {
+    const n1 = 7.5625, d1 = 2.75;
+    if (t < 1 / d1) return n1 * t * t;
+    if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
+    if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
+    return n1 * (t -= 2.625 / d1) * t + 0.984375;
+  }
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
 
   function frame(now) {
     if (!t0) t0 = now;
     const elapsed = now - t0;
+    // find current segment from cumulative duration
+    let acc = 0, si = 0, local = 0;
     const totalSegs = path.length - 1;
-    const raw = elapsed / segDur;
-    const si = Math.min(Math.floor(raw), totalSegs - 1);
-    const local = Math.min(1, raw - si);
-    const e = ease(local);
+    for (let i = 0; i < totalSegs; i++) {
+      if (elapsed < acc + durs[i]) {
+        si = i;
+        local = (elapsed - acc) / durs[i];
+        break;
+      }
+      acc += durs[i];
+      if (i === totalSegs - 1) {
+        si = totalSegs - 1;
+        local = 1;
+      }
+    }
+    local = Math.min(1, Math.max(0, local));
+    const e = easeInOut(local);
     const a = path[si];
     const b = path[si + 1];
-    const x = a.x + (b.x - a.x) * e;
-    // bounce arc between pegs
-    const arc = Math.sin(local * Math.PI) * 1.8;
+    // natural arc — higher bounce early, flatter later
+    const bounceH = 2.4 * (1 - si / totalSegs);
+    const arc = Math.sin(local * Math.PI) * bounceH;
+    // slight horizontal wobble after each peg
+    const wobble = Math.sin(local * Math.PI * 2) * 0.35 * (1 - local);
+    const x = a.x + (b.x - a.x) * e + wobble;
     const y = a.y + (b.y - a.y) * e - arc;
+
+    // squash/stretch on bounce
+    const stretch = 1 + Math.sin(local * Math.PI) * 0.12;
     ball.style.left = x + '%';
     ball.style.top = y + '%';
+    ball.style.transform = 'translate(-50%,-50%) scale(' + (2 - stretch) + ',' + stretch + ')';
 
-    if (raw < totalSegs) {
+    // flash nearest peg when entering a segment
+    if (si !== lastSeg && si > 0 && si < rows) {
+      lastSeg = si;
+      const pegs = board.querySelectorAll('.peg');
+      // flash a couple nearby pegs
+      pegs.forEach(function(p) {
+        const px = parseFloat(p.style.left);
+        const py = parseFloat(p.style.top);
+        if (Math.abs(px - x) < 8 && Math.abs(py - y) < 6) {
+          p.style.transform = 'translate(-50%,-50%) scale(1.35)';
+          p.style.boxShadow = '0 0 14px rgba(255,255,255,0.9)';
+          setTimeout(function() {
+            p.style.transform = '';
+            p.style.boxShadow = '';
+          }, 120);
+        }
+      });
+    }
+
+    // trail
+    if (now - lastTrail > 42) {
+      const tr = document.createElement('div');
+      tr.className = 'plinko-trail';
+      tr.style.left = x + '%';
+      tr.style.top = y + '%';
+      board.appendChild(tr);
+      setTimeout(function(){ tr.remove(); }, 280);
+      lastTrail = now;
+    }
+
+    const totalDur = durs.reduce(function(s, d){ return s + d; }, 0);
+    if (elapsed < totalDur) {
       requestAnimationFrame(frame);
     } else {
+      // settle into bin with small bounce
       ball.style.left = path[path.length - 1].x + '%';
-      ball.style.top = '93%';
+      ball.style.top = '94%';
+      ball.style.transform = 'translate(-50%,-50%) scale(1,1)';
       const mult = Number(mults[finalSlot]) || 0;
       const binsEl = document.querySelectorAll('.plinko-bin');
       if (binsEl[finalSlot]) binsEl[finalSlot].classList.add('hit');
@@ -3691,11 +3902,12 @@ function playPlinko() {
           toast('−' + bet.toFixed(2) + ' zł', 'error');
         }
         window._plinkoBusy = false;
-      }, 200);
+      }, 220);
     }
   }
   requestAnimationFrame(frame);
 }
+
 
 
 
@@ -3904,56 +4116,244 @@ function spinSlot() {
   });
 }
 
-/* LIVE TABLE */
-function playLiveTable(id) {
+/* LIVE — unique tables */
+function playLiveLobby() {
   const bet = takeBet();
   if (bet === null) return;
   const active = document.querySelector('#livePick button.active');
-  const pick = active ? active.dataset.p : 'a';
-  const opts = document.querySelectorAll('#liveBoard .live-option');
-  opts.forEach(function(o){ o.classList.remove('winner','loser'); });
-  const resEl = document.getElementById('liveResult');
-  if (resEl) { resEl.textContent = 'Losowanie...'; resEl.style.color = 'var(--muted)'; }
-
-  // dramatic reveal
-  let ticks = 0;
-  const iv = setInterval(function() {
-    opts.forEach(function(o){ o.style.transform = 'scale(1)'; o.style.opacity = '0.5'; });
-    const r = Math.floor(Math.random() * 3);
-    if (opts[r]) { opts[r].style.transform = 'scale(1.06)'; opts[r].style.opacity = '1'; }
-    ticks++;
-    if (ticks > 12) {
-      clearInterval(iv);
-      const winnerIdx = Math.floor(Math.random() * 3);
-      const map = ['a','b','c'];
-      const winKey = map[winnerIdx];
-      opts.forEach(function(o, i) {
-        o.style.transform = '';
-        o.style.opacity = '';
-        if (i === winnerIdx) o.classList.add('winner');
-        else o.classList.add('loser');
-      });
-      if (pick === winKey) {
-        const mult = (id === 'baccarat' && pick === 'b') ? 8 : (id === 'crazytime' ? 3.5 : 1.95);
-        const w = bet * mult;
-        pay(w);
-        if (resEl) {
-          resEl.textContent = 'Wygrana ×' + mult.toFixed(2);
-          resEl.style.color = 'var(--green)';
-        }
-        toast('+' + w.toFixed(2) + ' zł', 'success');
-      } else {
-        if (resEl) {
-          resEl.textContent = 'Pudło';
-          resEl.style.color = 'var(--red)';
-        }
-        try { syncLoss(); } catch (e) {}
-        window._lastBet = null;
-        toast('−' + bet.toFixed(2) + ' zł', 'error');
-      }
+  const pick = active ? active.dataset.p : 'red';
+  const res = Math.random();
+  let color = 'black';
+  if (res < 0.05) color = 'green';
+  else if (res < 0.525) color = 'red';
+  const wheel = document.getElementById('lobbyWheel');
+  const ball = document.getElementById('lobbyBall');
+  if (wheel) {
+    wheel.style.transition = 'none';
+    wheel.style.transform = 'rotate(0deg)';
+    void wheel.offsetWidth;
+    const spins = 4 + Math.random() * 3;
+    wheel.style.transition = 'transform 2.8s cubic-bezier(.12,.8,.2,1)';
+    wheel.style.transform = 'rotate(' + (spins * 360) + 'deg)';
+  }
+  if (ball) {
+    ball.style.background = color === 'red' ? '#ef4444' : color === 'green' ? '#22c55e' : '#1f2937';
+  }
+  setTimeout(function() {
+    const resEl = document.getElementById('liveResult');
+    const win = pick === color;
+    const mult = color === 'green' ? 14 : 2;
+    if (resEl) {
+      resEl.textContent = color.toUpperCase() + (win ? ' · TRAFIONE' : ' · PUDŁO');
+      resEl.style.color = win ? 'var(--green)' : 'var(--red)';
     }
-  }, 90);
+    if (win) {
+      const w = bet * mult;
+      pay(w);
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 2900);
 }
+function playLiveBac(side) {
+  const bet = takeBet();
+  if (bet === null) return;
+  const pCards = [randomCard(), randomCard()];
+  const bCards = [randomCard(), randomCard()];
+  let p = (cardValue(pCards[0]) + cardValue(pCards[1])) % 10;
+  let b = (cardValue(bCards[0]) + cardValue(bCards[1])) % 10;
+  document.getElementById('livePCards').innerHTML = pCards.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
+  document.getElementById('liveBCards').innerHTML = bCards.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
+  let win = false, mult = 1;
+  if (side === 'player' && p > b) { win = true; mult = 2; }
+  else if (side === 'banker' && b > p) { win = true; mult = 1.95; }
+  else if (side === 'tie' && p === b) { win = true; mult = 8; }
+  const el = document.getElementById('liveResult');
+  if (el) {
+    el.textContent = win ? ('Wygrana ×' + mult + '  G:' + p + ' B:' + b) : ('Przegrana  G:' + p + ' B:' + b);
+    el.style.color = win ? 'var(--green)' : 'var(--red)';
+  }
+  if (win) { const w = bet * mult; pay(w); toast('+' + w.toFixed(2) + ' zł', 'success'); }
+  else { try { syncLoss(); } catch (e) {} window._lastBet = null; toast('−' + bet.toFixed(2) + ' zł', 'error'); }
+}
+function playLiveRoulette() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const active = document.querySelector('#livePick button.active');
+  const pick = active ? active.dataset.p : 'red';
+  const n = Math.floor(Math.random() * 37);
+  const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+  const isRed = reds.has(n);
+  const isBlack = n !== 0 && !isRed;
+  const el = document.getElementById('liveRouNum');
+  if (el) {
+    el.textContent = '?';
+    el.style.color = '#fff';
+    let t = 0;
+    const iv = setInterval(function() {
+      el.textContent = Math.floor(Math.random() * 37);
+      t++;
+      if (t > 14) {
+        clearInterval(iv);
+        el.textContent = n;
+        el.style.color = n === 0 ? '#22c55e' : (isRed ? '#ef4444' : '#e5e7eb');
+        let win = false;
+        if (pick === 'red' && isRed) win = true;
+        if (pick === 'black' && isBlack) win = true;
+        if (pick === 'odd' && n % 2 === 1) win = true;
+        if (pick === 'even' && n !== 0 && n % 2 === 0) win = true;
+        const resEl = document.getElementById('liveResult');
+        if (win) {
+          const w = bet * 2;
+          pay(w);
+          if (resEl) { resEl.textContent = n + ' · TRAFIONE'; resEl.style.color = 'var(--green)'; }
+          toast('+' + w.toFixed(2) + ' zł', 'success');
+        } else {
+          if (resEl) { resEl.textContent = n + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
+          try { syncLoss(); } catch (e) {}
+          window._lastBet = null;
+          toast('−' + bet.toFixed(2) + ' zł', 'error');
+        }
+      }
+    }, 70);
+  }
+}
+window._lbj = null;
+function liveBjDeal() {
+  const bet = takeBet();
+  if (bet === null) return;
+  window._lbj = {
+    bet: bet,
+    player: [randomCard(), randomCard()],
+    dealer: [randomCard(), randomCard()],
+    done: false
+  };
+  renderLiveBj(true);
+  document.getElementById('lbjHit').disabled = false;
+  document.getElementById('lbjStand').disabled = false;
+  document.getElementById('lbjDeal').disabled = true;
+  document.getElementById('liveResult').textContent = '';
+  if (handValue(window._lbj.player) === 21) liveBjFinish();
+}
+function renderLiveBj(hide) {
+  if (!window._lbj) return;
+  document.getElementById('lbjPlayer').innerHTML = window._lbj.player.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
+  if (hide && !window._lbj.done) {
+    document.getElementById('lbjDealer').innerHTML = cardHTML(window._lbj.dealer[0].rank, window._lbj.dealer[0].suit) + '<div class="playing-card back"></div>';
+  } else {
+    document.getElementById('lbjDealer').innerHTML = window._lbj.dealer.map(function(c){ return cardHTML(c.rank, c.suit); }).join('');
+  }
+}
+function liveBj(act) {
+  if (!window._lbj || window._lbj.done) return;
+  if (act === 'hit') {
+    window._lbj.player.push(randomCard());
+    renderLiveBj(true);
+    if (handValue(window._lbj.player) > 21) liveBjFinish();
+  } else {
+    liveBjFinish();
+  }
+}
+function liveBjFinish() {
+  if (!window._lbj) return;
+  window._lbj.done = true;
+  while (handValue(window._lbj.dealer) < 17) window._lbj.dealer.push(randomCard());
+  renderLiveBj(false);
+  const p = handValue(window._lbj.player);
+  const d = handValue(window._lbj.dealer);
+  const resEl = document.getElementById('liveResult');
+  if (p > 21) {
+    if (resEl) { resEl.textContent = 'Bust'; resEl.style.color = 'var(--red)'; }
+    try { syncLoss(); } catch (e) {}
+    window._lastBet = null;
+    toast('−' + window._lbj.bet.toFixed(2) + ' zł', 'error');
+  } else if (d > 21 || p > d) {
+    pay(window._lbj.bet * 2);
+    if (resEl) { resEl.textContent = 'Wygrana (Ty ' + p + ' · Krupier ' + d + ')'; resEl.style.color = 'var(--green)'; }
+    toast('+' + (window._lbj.bet * 2).toFixed(2) + ' zł', 'success');
+  } else if (p === d) {
+    pay(window._lbj.bet);
+    if (resEl) { resEl.textContent = 'Remis'; resEl.style.color = 'var(--gold)'; }
+  } else {
+    if (resEl) { resEl.textContent = 'Przegrana (Ty ' + p + ' · Krupier ' + d + ')'; resEl.style.color = 'var(--red)'; }
+    try { syncLoss(); } catch (e) {}
+    window._lastBet = null;
+    toast('−' + window._lbj.bet.toFixed(2) + ' zł', 'error');
+  }
+  document.getElementById('lbjHit').disabled = true;
+  document.getElementById('lbjStand').disabled = true;
+  document.getElementById('lbjDeal').disabled = false;
+}
+function playCrazyTime() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const active = document.querySelector('#livePick button.active');
+  const pick = active ? active.dataset.p : '1';
+  const sectors = ['1','1','1','2','2','5','10','cash'];
+  const land = sectors[Math.floor(Math.random() * sectors.length)];
+  const disk = document.getElementById('crazyDisk');
+  if (disk) {
+    disk.style.transition = 'none';
+    disk.style.transform = 'rotate(0deg)';
+    void disk.offsetWidth;
+    disk.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.2,1)';
+    disk.style.transform = 'rotate(' + (1080 + Math.random() * 360) + 'deg)';
+  }
+  setTimeout(function() {
+    const resEl = document.getElementById('liveResult');
+    const win = pick === land || (pick === 'cash' && land === 'cash');
+    if (win) {
+      const mult = land === 'cash' ? 12 : Number(land);
+      const w = bet * mult;
+      pay(w);
+      if (resEl) { resEl.textContent = land.toUpperCase() + ' · +' + w.toFixed(2) + ' zł'; resEl.style.color = 'var(--green)'; }
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      if (resEl) { resEl.textContent = 'Wylosowano: ' + land + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 3300);
+}
+function playMonopolyLive() {
+  const bet = takeBet();
+  if (bet === null) return;
+  const active = document.querySelector('#livePick button.active');
+  const pick = active ? active.dataset.p : 'roll';
+  const d1 = 1 + Math.floor(Math.random() * 6);
+  const d2 = 1 + Math.floor(Math.random() * 6);
+  const el1 = document.getElementById('monoD1');
+  const el2 = document.getElementById('monoD2');
+  if (el1) { el1.classList.add('rolling'); el1.textContent = '🎲'; }
+  if (el2) { el2.classList.add('rolling'); el2.textContent = '🎲'; }
+  setTimeout(function() {
+    if (el1) { el1.classList.remove('rolling'); el1.textContent = d1; }
+    if (el2) { el2.classList.remove('rolling'); el2.textContent = d2; }
+    const sum = d1 + d2;
+    // roll wins on 7+, chance on doubles, community on 2 or 12
+    let hit = false, mult = 1;
+    if (pick === 'roll' && sum >= 7) { hit = true; mult = 2; }
+    if (pick === 'chance' && d1 === d2) { hit = true; mult = 4; }
+    if (pick === 'comm' && (sum === 2 || sum === 12)) { hit = true; mult = 6; }
+    const resEl = document.getElementById('liveResult');
+    if (hit) {
+      const w = bet * mult;
+      pay(w);
+      if (resEl) { resEl.textContent = d1 + '+' + d2 + ' · TRAFIONE ×' + mult; resEl.style.color = 'var(--green)'; }
+      toast('+' + w.toFixed(2) + ' zł', 'success');
+    } else {
+      if (resEl) { resEl.textContent = d1 + '+' + d2 + ' · PUDŁO'; resEl.style.color = 'var(--red)'; }
+      try { syncLoss(); } catch (e) {}
+      window._lastBet = null;
+      toast('−' + bet.toFixed(2) + ' zł', 'error');
+    }
+  }, 700);
+}
+
 
 function playGeneric(icon) {
   const bet = takeBet();
