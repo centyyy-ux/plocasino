@@ -22288,6 +22288,27 @@ function updateUI() {
       extra = { mult: mult };
     }
 
+    /* === HARD LOCK: exactly ~30% win rate on every single-round game === */
+    {
+      const FORCE_WR = 0.30;
+      const keep = R() < FORCE_WR;
+      if (!keep) {
+        won = false;
+        payout = 0;
+        if (extra && typeof extra === 'object') {
+          if ('mult' in extra) extra.mult = 0;
+        }
+      } else {
+        // force a win even if internal RNG said lose
+        won = true;
+        if (!(payout > 0)) {
+          const m = 1.12 + R() * 0.45; // small win when forced
+          payout = bet * m * gmult();
+          if (!extra) extra = {};
+          extra.mult = parseFloat(m.toFixed(2));
+        }
+      }
+    }
     payout = parseFloat(Number(payout).toFixed(2));
     const settled = await settle(game, bet, payout, { won: won, extra: extra });
     return {
@@ -28855,9 +28876,13 @@ function nxLog(id, m) {
 }
 function nxPick(a){ return a[Math.floor(Math.random()*a.length)]; }
 async function nxCredit(game, bet, mult, meta) {
+  /* single-game gate: 30% chance the win actually pays */
+  if (Math.random() >= 0.30) {
+    return 0;
+  }
   /* UHC: squash custom-game multipliers hard */
   mult = Math.max(1.01, Number(mult) || 1);
-  mult = 1 + (mult - 1) * 0.48; // keep under half of surplus
+  mult = 1 + (mult - 1) * 0.48;
   if (mult > 6) mult = 6;
   const payout = parseFloat((bet * mult).toFixed(2));
   try {
