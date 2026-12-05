@@ -1,7 +1,7 @@
 // app/api/admin/logs/route.js
-const { query } = require('../.../.../lib/db');
-const { getSession } = require('../.../.../lib/auth');
-const { json, err } = require('../.../.../lib/api');
+const { query } = require('../../../../lib/db');
+const { getSession } = require('../../../../lib/auth');
+const { json, err } = require('../../../../lib/api');
 
 export async function GET() {
   try {
@@ -19,7 +19,7 @@ export async function GET() {
              u.username AS admin_username,
              t.username AS target_username
       FROM admin_actions a
-      LEFT JOIN users u ON u.id = a.target_id
+      LEFT JOIN users u ON u.id = a.admin_id
       LEFT JOIN users t ON t.id = a.target_id
       ORDER BY a.created_at DESC
       LIMIT 100
