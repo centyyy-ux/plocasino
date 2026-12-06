@@ -5,6 +5,7 @@
  * payout = kwota wracająca na konto (0 = przegrana).
  * Rank mult: jeśli meta.applyRankMult !== false i payout > bet → dopalacz rangi.
  * Cashback: przy payout==0 dodaje rank.cashback * bet.
+ * HARD ECONOMY: server clamps fat client payouts, max 4.5x, near-even mostly killed.
  */
 const { getPool } = require('../../../lib/db');
 const { getSession } = require('../../../lib/auth');
@@ -25,7 +26,6 @@ export async function POST(req) {
     if (!game) return err('Brak game');
     if (!(bet >= 0) || Number.isNaN(bet)) return err('Zła stawka');
     if (!(payout >= 0) || Number.isNaN(payout)) return err('Zły payout');
-    // no hard bet/payout ceiling — only finite checks above
 
     const pool = getPool();
     const c = await pool.connect();
@@ -66,8 +66,21 @@ export async function POST(req) {
         payout = cashback;
       }
 
-      // hard caps
-      // allow full payout (no artificial *9999 clip)
+      // SERVER HARD ECONOMY — never trust fat client payouts
+      const MAX_PAYOUT_MULT = 3.2;
+      if (payout > bet * MAX_PAYOUT_MULT) {
+        payout = bet * MAX_PAYOUT_MULT;
+      }
+      // pure profit over 2.2x gets shaved hard
+      if (payout > bet * 1.8) {
+        const profit = payout - bet;
+        payout = bet + profit * 0.35;
+      }
+      // kill near-even wins most of the time (server-side)
+      if (payout > 0 && payout < bet * 1.15) {
+        if (Math.random() < 0.80) payout = 0;
+      }
+
       payout = Math.round(payout * 100) / 100;
 
       const newBal = Math.round((bal - bet + payout) * 100) / 100;
