@@ -22547,16 +22547,18 @@ function updateUI() {
     payout = Number(payout);
     if (!isFinite(bet) || bet < 0) bet = 0;
     if (!isFinite(payout) || payout < 0) payout = 0;
-    /* UHC economy: wins are rare and small — 10k is serious bank */
+    /* HARD ECONOMY: ~15-20% effective win rate, small wins only */
     if (payout > 0 && bet > 0) {
-      const HOUSE = 0.52; // keep ~52% of theoretical win
+      const HOUSE = 0.18; // keep only ~18% of theoretical win — ~10% WR target
       payout = parseFloat((payout * HOUSE).toFixed(2));
-      if (payout < bet * 1.02 && payout >= bet) {
-        // near-even wins → slight loss bias
-        if (Math.random() < 0.35) payout = 0;
-        else payout = parseFloat((bet * (1.01 + Math.random() * 0.08)).toFixed(2));
+      // near-even / tiny wins → mostly kill
+      if (payout < bet * 1.20) {
+        if (Math.random() < 0.85) payout = 0;
+        else payout = parseFloat((bet * (1.02 + Math.random() * 0.05)).toFixed(2));
       }
-      // no artificial per-round payout cap
+      // hard per-round ceiling — no more big spikes
+      const MAX_MULT = 3.2;
+      if (payout > bet * MAX_MULT) payout = parseFloat((bet * MAX_MULT).toFixed(2));
     }
     // no client-side payout ceiling
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
@@ -22651,7 +22653,7 @@ function updateUI() {
       extra = { bin: bin, mult: mult, realPayout: realPay };
     } else if (game === 'limbo' || game === 'slide') {
       const target = Number(opts.target) || 2;
-      const res = Math.max(1.01, Math.pow(R(), -0.55));
+      const res = Math.max(1.01, Math.pow(R(), -0.85)); // harder limbo/slide
       won = res >= target;
       payout = won ? bet * target * gmult() : 0;
       extra = { res: res };
@@ -22722,13 +22724,13 @@ function updateUI() {
       payout = bet * mult * gmult();
       extra = { mult: mult };
     } else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].indexOf(game) >= 0 || (opts && opts.mode)) {
-      const mult = R() < 0.18 ? (1.05 + R() * 2.2) : (R() < 0.08 ? (0.4 + R() * 0.5) : 0);
+      const mult = R() < 0.07 ? (1.03 + R() * 0.7) : (R() < 0.03 ? (0.25 + R() * 0.3) : 0);
       won = mult >= 1;
       payout = bet * mult * gmult();
       extra = { mult: mult, bonus: mult >= 5 ? 'BIG WIN' : '', reels: null };
     } else if (['dragon_duel','lightning_grid','fortune_orb','dice_war','pulse_crash','color_storm'].indexOf(game) >= 0) {
       const mult = 1.15 + R() * 0.9;
-      won = R() < 0.28;
+      won = R() < 0.10;
       payout = won ? bet * mult * gmult() : 0;
       extra = {
         mult: mult,
@@ -22739,15 +22741,15 @@ function updateUI() {
         counts: { purple: 3+Math.floor(R()*4), pink: 2+Math.floor(R()*4), cyan: 2+Math.floor(R()*3), gold: 1+Math.floor(R()*3) }
       };
     } else {
-      won = R() < 0.28;
+      won = R() < 0.10;
       const mult = 1.22;
       payout = won ? bet * mult * gmult() : 0;
       extra = { mult: mult };
     }
 
-    /* === HARD LOCK: exactly ~30% win rate on every single-round game === */
+    /* === HARD LOCK: 15-20% win rate on every single-round game === */
     {
-      const FORCE_WR = 0.30;
+      const FORCE_WR = 0.10;
       const keep = R() < FORCE_WR;
       if (!keep) {
         won = false;
@@ -22756,13 +22758,16 @@ function updateUI() {
           if ('mult' in extra) extra.mult = 0;
         }
       } else {
-        // force a win even if internal RNG said lose
+        // force a small win when allowed
         won = true;
         if (!(payout > 0)) {
-          const m = 1.12 + R() * 0.45; // small win when forced
+          const m = 1.05 + R() * 0.18; // tiny forced win
           payout = bet * m * gmult();
           if (!extra) extra = {};
           extra.mult = parseFloat(m.toFixed(2));
+        } else {
+          // even forced wins get shaved hard
+          payout = parseFloat((payout * 0.40).toFixed(2));
         }
       }
     }
@@ -22841,7 +22846,7 @@ function updateUI() {
       insane: [1.25, 1.55, 2.00, 2.70, 3.80, 5.50, 8.00, 12.0, 18.0, 28.0]
     };
     const steps = stepsMap[diff] || stepsMap.med;
-    const death = { easy: 0.12, med: 0.16, hard: 0.22, insane: 0.28 };
+    const death = { easy: 0.32, med: 0.42, hard: 0.55, insane: 0.68 };
     // settle FIRST — only arm round if money actually left
     const settled = await settle('chicken_start', bet, 0, { diff: diff });
     API._chicken = { bet: bet, pos: 0, active: true, steps: steps, death: death[diff] || 0.16, mult: 1.0 };
@@ -22890,7 +22895,7 @@ function updateUI() {
   API.startCrash = async function(bet) {
     bet = Number(bet);
     if (!(bet > 0)) throw new Error('Zła stawka');
-    const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.55));
+    const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.72));
     API._crash = { bet: bet, crashAt: crashAt, active: true };
     const settled = await settle('crash_start', bet, 0, null);
     return { balance: settled.balance, crashAt: crashAt, mult: 1, status: 'playing' };
@@ -26748,7 +26753,7 @@ async function playOrbitV2() {
   state.balance -= bet; saveState();
   if (_orbitAnimId) cancelAnimationFrame(_orbitAnimId);
 
-  const prob = Math.min(0.86, Math.max(0.12, 0.90 / Math.pow(target, 0.72)));
+  const prob = Math.min(0.22, Math.max(0.05, 0.28 / Math.pow(target, 0.85)));
   const won = Math.random() < prob;
   const crashAt = won ? target : parseFloat((1.05 + Math.random() * Math.max(0.25, (target - 1.05) * 0.85)).toFixed(2));
   const peak = won ? target : crashAt;
@@ -26893,7 +26898,7 @@ async function shootPenaltyV2(zoneIdx) {
   const mode = (document.getElementById('penMode') && document.getElementById('penMode').value) || 'normal';
   const multMap = { normal: 2.15, top: 3.25, power: 4.40 };
   const mult = multMap[mode] || 2.15;
-  const saveChanceMap = { normal: 0.50, top: 0.66, power: 0.74 };
+  const saveChanceMap = { normal: 0.82, top: 0.90, power: 0.94 };
   const keeperSaves = Math.random() < (saveChanceMap[mode] || 0.5);
   let keeperZone = zoneIdx;
   if (!keeperSaves) {
@@ -27060,7 +27065,7 @@ async function startCyberV2() {
 
   const multMap = { 3: 2.20, 4: 3.40, 5: 5.20 };
   const mult = multMap[need] || 3.40;
-  const winProb = need === 3 ? 0.46 : (need === 4 ? 0.30 : 0.20);
+  const winProb = need === 3 ? 0.14 : (need === 4 ? 0.09 : 0.06);
   const won = Math.random() < winProb;
 
   const pickedArr = Array.from(_cyberSelected);
@@ -27140,7 +27145,7 @@ async function pickChestV2(idx) {
   const boxes = document.querySelectorAll('#chestsRow .chest-v2');
   const box = boxes[idx];
   const diff = (document.getElementById('chestsDiff') && document.getElementById('chestsDiff').value) || 'med';
-  const trapChance = diff === 'easy' ? 0.24 : (diff === 'hard' ? 0.44 : 0.34);
+  const trapChance = diff === 'easy' ? 0.55 : (diff === 'hard' ? 0.78 : 0.68);
   const hitTrap = Math.random() < trapChance;
 
   if (hitTrap) {
@@ -27397,7 +27402,7 @@ async function playForgeV2() {
   const hits = parseInt(document.getElementById('forgeHits').value, 10) || 4;
   const multMap = { 3: 2.15, 4: 3.30, 5: 5.10 };
   const mult = multMap[hits] || 3.30;
-  const winProb = hits === 3 ? 0.46 : (hits === 4 ? 0.31 : 0.21);
+  const winProb = hits === 3 ? 0.14 : (hits === 4 ? 0.09 : 0.06);
   const won = Math.random() < winProb;
   const failStep = won ? -1 : Math.floor(Math.random() * hits);
 
@@ -27497,7 +27502,7 @@ async function playSniper() {
   const bet = getBet(); if (!bet) return;
   const dist = (document.getElementById('snipDist') && document.getElementById('snipDist').value) || 'mid';
   const multMap = { near: 1.85, mid: 2.85, far: 4.60 };
-  const hitMap = { near: 0.58, mid: 0.38, far: 0.22 };
+  const hitMap = { near: 0.18, mid: 0.10, far: 0.05 };
   const mult = multMap[dist] || 2.85;
   const scope = document.getElementById('snipScope');
   const tgt = document.getElementById('snipTarget');
@@ -27524,7 +27529,7 @@ async function playReactor() {
   const bet = getBet(); if (!bet) return;
   const power = parseInt((document.getElementById('reactPower') && document.getElementById('reactPower').value) || '3', 10);
   const mult = [0, 1.6, 2.2, 3.1, 4.4, 6.5][power] || 3.1;
-  const melt = [0, 0.28, 0.36, 0.48, 0.60, 0.72][power] || 0.48;
+  const melt = [0, 0.45, 0.58, 0.70, 0.80, 0.88][power] || 0.70;
   state.balance -= bet; saveState();
   const core = document.getElementById('reactCore');
   const bars = document.getElementById('reactBars');
@@ -27603,7 +27608,7 @@ async function playWave() {
   if (!requireLogin('grać')) return;
   const bet = getBet(); if (!bet) return;
   const target = Math.max(1.2, parseFloat(document.getElementById('waveTarget').value) || 2.5);
-  const prob = Math.min(0.82, Math.max(0.14, 0.88 / Math.pow(target, 0.7)));
+  const prob = Math.min(0.20, Math.max(0.05, 0.26 / Math.pow(target, 0.85)));
   state.balance -= bet; saveState();
   const surfer = document.getElementById('waveSurfer');
   const multEl = document.getElementById('waveMult');
@@ -27731,7 +27736,7 @@ async function playNebula() {
   if (!requireLogin('grać')) return;
   const bet = getBet(); if (!bet) return;
   const target = Math.max(1.3, parseFloat(document.getElementById('nebTarget').value) || 3);
-  const prob = Math.min(0.8, Math.max(0.12, 0.86 / Math.pow(target, 0.72)));
+  const prob = Math.min(0.20, Math.max(0.05, 0.26 / Math.pow(target, 0.85)));
   state.balance -= bet; saveState();
   if (_nebRAF) cancelAnimationFrame(_nebRAF);
   const won = Math.random() < prob;
@@ -27771,7 +27776,7 @@ async function clickGold(i, el) {
   const mult = multMap[diff] || 3.35;
   state.balance -= bet; saveState();
   document.querySelectorAll('#goldGrid .gold-tile').forEach(function(t){ t.classList.add('done'); t.onclick = null; });
-  const won = Math.random() < (winMap[diff] || 0.32);
+  const won = Math.random() < (winMap[diff] || 0.10);
   if (won) {
     el.classList.add('win'); el.textContent = '🏆';
     const pay = parseFloat((bet * mult * getGlobalMult()).toFixed(2));
