@@ -1,6 +1,8 @@
+// app/api/auth/login/route.js
 const { query } = require('../../../../lib/db');
 const { verifyPassword, signToken, setSessionCookie } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
+const { normalizeRank, getRankDef } = require('../../../../lib/ranks');
 
 export async function POST(req) {
   try {
@@ -26,10 +28,11 @@ export async function POST(req) {
 
     await query('UPDATE users SET last_seen_at = NOW() WHERE id = $1', [user.id]);
 
+    const rankId = normalizeRank(user.role);
     const token = await signToken({
       sub: user.id,
       username: user.username,
-      role: user.role,
+      role: rankId,
     });
     setSessionCookie(token);
 
@@ -38,7 +41,9 @@ export async function POST(req) {
         id: user.id,
         username: user.username,
         balance: Number(user.balance),
-        role: user.role,
+        role: rankId,
+        rank: rankId,
+        rankMeta: getRankDef(rankId),
       },
     });
   } catch (e) {
