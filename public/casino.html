@@ -28987,7 +28987,8 @@ function buildRoulette() {
   const numsEl = document.getElementById('rouletteNums');
   if (numsEl) {
     numsEl.innerHTML = wheelOrder.map(function (num, i) {
-      const mid = -90 + i * step + step / 2; // match conic from -90deg (0 at top)
+      // 0deg = top, clockwise — same as conic-gradient(from -90deg) stop space
+      const mid = i * step + step / 2;
       return '<div class="roulette-num-label" style="transform:rotate(' + mid + 'deg) translateY(-' + radiusPx + 'px) rotate(' + (-mid) + 'deg)">' + num + '</div>';
     }).join('');
   }
@@ -29109,21 +29110,20 @@ async function playRoulette() {
     const step = 360 / wheelOrder.length;
     // conic is from -90deg so pocket 0 center sits at top when wheel rot = 0
     // mid of pocket idx in "from -90" space, then we rotate wheel so that mid lands at top (pointer)
-    const pocketMidFromTop = (idx * step + step / 2) % 360;
+    // pocket center angle clockwise from top on the disk (matches label mid)
+    const pocketMid = (idx * step + step / 2) % 360;
 
     const wheel = document.getElementById('rouletteWheel');
     let arm = document.getElementById('rouletteBallArm');
     if (!arm) arm = document.querySelector('.roulette-ball-arm');
 
-    // wheel lands so winning pocket center is at top (under pointer)
+    // rotate wheel so pocketMid lands at top (0°) under the pointer
     const wheelTurns = 6 + Math.floor(Math.random() * 3);
-    const targetWheel = -pocketMidFromTop - wheelTurns * 360;
-    rWheelRot = targetWheel;
+    rWheelRot = -pocketMid - wheelTurns * 360;
 
-    // ball spins opposite; final absolute angle = same top (0) so it sits ON the winning pocket
-    // (pocket is under pointer at top after wheel stops)
+    // ball opposite direction, ends at top (0°) = on the winning pocket
     const ballTurns = 9 + Math.floor(Math.random() * 3);
-    rBallRot = ballTurns * 360; // ends at 0deg = top = winning field
+    rBallRot = ballTurns * 360;
 
     // Guaranteed visible spin via rAF (CSS transitions were being killed by other rules)
     function rafSpin(el, fromAng, toAng, ms, easeOut) {
@@ -29159,8 +29159,15 @@ async function playRoulette() {
     var prevW = (window._nxLastWheel || 0);
     var prevB = (window._nxLastBall || 0);
     // ensure we always travel a long visible arc even if targets wrap
-    if (Math.abs(rWheelRot - prevW) < 720) rWheelRot = prevW - (6 + Math.floor(Math.random() * 3)) * 360 - pocketMidFromTop;
-    if (Math.abs(rBallRot - prevB) < 720) rBallRot = prevB + (9 + Math.floor(Math.random() * 3)) * 360;
+    // always travel a long arc so the spin is obvious
+    if (Math.abs(rWheelRot - prevW) < 720) {
+      rWheelRot = prevW - (6 + Math.floor(Math.random() * 3)) * 360 - pocketMid;
+    }
+    if (Math.abs(rBallRot - prevB) < 720) {
+      rBallRot = prevB + (9 + Math.floor(Math.random() * 3)) * 360;
+    }
+    // normalize ball end to exact 0° (top) so it sits on the winning field
+    rBallRot = Math.round(rBallRot / 360) * 360;
 
     var wheelMs = 5500;
     var ballMs = 6000;
