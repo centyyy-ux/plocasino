@@ -26426,29 +26426,40 @@ function nxSetStatus(id, text, kind){
     } else if (game === 'ruletka') {
       const res = Math.floor(R() * 37);
       const reds = {1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+      const isRed = !!reds[res];
+      const isBlack = res !== 0 && !isRed;
       let win = 0;
       const numBets = opts.numBets || null;
-      const outBets = opts.outBets || null;
+      const outBets = (opts.outBets && typeof opts.outBets === 'object') ? opts.outBets : {};
       const nums = opts.numbers || [];
       const outside = opts.outside || [];
       const per = Number(opts.perBet) || (bet / Math.max(1, (nums.length + outside.length) || 1));
-      if (numBets && typeof numBets === 'object') {
+      // straight numbers — 35:1 profit → return 36x stake
+      if (numBets && typeof numBets === 'object' && Object.keys(numBets).length) {
         const amt = Number(numBets[String(res)] != null ? numBets[String(res)] : numBets[res]) || 0;
         if (amt > 0) win += amt * 36;
       } else {
         nums.forEach(function(n){ if (Number(n) === res) win += per * 36; });
       }
+      function outAmt(t) {
+        var a = Number(outBets[t]);
+        if (!(a > 0)) a = Number(outBets[String(t)]);
+        if (!(a > 0) && outside.map(String).indexOf(String(t)) >= 0) a = per;
+        return a > 0 ? a : 0;
+      }
       function outPay(t, mult) {
-        let a = per;
-        if (outBets && typeof outBets === 'object') a = Number(outBets[t]) || 0;
+        var a = outAmt(t);
         if (a > 0) win += a * mult;
       }
-      const outs = (outBets && typeof outBets === 'object') ? Object.keys(outBets) : outside;
-      outs.forEach(function(t){
-        if (t === 'red' && reds[res]) outPay(t, 2);
-        if (t === 'black' && res !== 0 && !reds[res]) outPay(t, 2);
+      // union of keys from outBets + outside list
+      var outs = {};
+      Object.keys(outBets).forEach(function(k){ outs[k] = 1; });
+      (outside || []).forEach(function(k){ outs[String(k)] = 1; });
+      Object.keys(outs).forEach(function(t){
+        if (t === 'red' && isRed) outPay(t, 2);
+        if (t === 'black' && isBlack) outPay(t, 2);
         if (t === 'even' && res !== 0 && res % 2 === 0) outPay(t, 2);
-        if (t === 'odd' && res % 2 === 1) outPay(t, 2);
+        if (t === 'odd' && res !== 0 && res % 2 === 1) outPay(t, 2);
         if (t === 'low' && res >= 1 && res <= 18) outPay(t, 2);
         if (t === 'high' && res >= 19 && res <= 36) outPay(t, 2);
         if (t === 'd1' && res >= 1 && res <= 12) outPay(t, 3);
@@ -26460,7 +26471,7 @@ function nxSetStatus(id, text, kind){
       });
       won = win > 0;
       payout = win * gmult();
-      extra = { res: res };
+      extra = { res: res, isRed: isRed, isBlack: isBlack, winRaw: win };
     } else if (game === 'hilo') {
       const rankLabels = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
       const suitLabels = ['♠','♥','♦','♣'];
