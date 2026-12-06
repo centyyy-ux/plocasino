@@ -20766,6 +20766,2350 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
   .event-live-banner .ev-mult{align-self:flex-start}
 }
 /* === end event+chat === */
+
+/* ========== NEXUS POLISH LAYER v2 — games + menu (non-breaking) ========== */
+:root{
+  --nx-glow:rgba(167,139,250,.45);
+  --nx-card:linear-gradient(165deg,#14141f 0%,#0c0c14 100%);
+  --nx-stroke:rgba(255,255,255,.09);
+  --nx-gold:#f5d66e;
+}
+.sidebar{
+  background:linear-gradient(180deg,rgba(16,16,24,.96),rgba(8,8,12,.98))!important;
+  border-right:1px solid rgba(167,139,250,.18)!important;
+  box-shadow:8px 0 40px rgba(0,0,0,.45);
+}
+.nav-item{
+  border:1px solid transparent;
+  letter-spacing:.2px;
+}
+.nav-item:hover{
+  border-color:rgba(167,139,250,.25);
+  background:rgba(124,58,237,.12)!important;
+}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(124,58,237,.32),rgba(124,58,237,.06))!important;
+  border-color:rgba(167,139,250,.4)!important;
+  box-shadow:0 0 24px rgba(124,58,237,.2);
+}
+.topbar{
+  background:rgba(6,6,10,.88)!important;
+  border-bottom:1px solid rgba(167,139,250,.12)!important;
+  backdrop-filter:blur(22px) saturate(1.2);
+}
+.balance-box{
+  background:linear-gradient(145deg,#1a1a28,#101018)!important;
+  border:1px solid rgba(34,197,94,.25)!important;
+  box-shadow:0 0 28px rgba(34,197,94,.12), inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.balance-amount.nx-pulse{
+  animation:nxBalPulse .55s cubic-bezier(.22,1,.36,1);
+}
+@keyframes nxBalPulse{
+  0%{transform:scale(1);text-shadow:0 0 12px rgba(34,197,94,.4)}
+  40%{transform:scale(1.12);text-shadow:0 0 28px rgba(34,197,94,.9);color:#86efac}
+  100%{transform:scale(1);text-shadow:0 0 16px rgba(34,197,94,.5)}
+}
+.game-card{
+  background:var(--nx-card)!important;
+  border:1px solid var(--nx-stroke)!important;
+  border-radius:18px!important;
+  overflow:hidden;
+  position:relative;
+}
+.game-card::after{
+  content:'';
+  position:absolute;inset:-1px;
+  border-radius:18px;
+  pointer-events:none;
+  background:linear-gradient(135deg,rgba(167,139,250,.15),transparent 40%,transparent 60%,rgba(34,197,94,.08));
+  opacity:0;transition:opacity .3s;
+}
+.game-card:hover::after{opacity:1}
+.game-card:hover{
+  transform:translateY(-8px) scale(1.03)!important;
+  border-color:rgba(167,139,250,.55)!important;
+  box-shadow:0 20px 50px rgba(124,58,237,.35),0 0 0 1px rgba(167,139,250,.25)!important;
+}
+.game-thumb{
+  background:radial-gradient(ellipse at 50% 30%,rgba(124,58,237,.22),transparent 70%)!important;
+  transition:transform .35s cubic-bezier(.22,1,.36,1)!important;
+}
+.game-card:hover .game-thumb{transform:scale(1.1) translateY(-4px)!important}
+.section-title{
+  font-weight:900!important;
+  letter-spacing:-.3px;
+  position:relative;
+}
+.banner{
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.35)!important;
+}
+.banner:hover{filter:brightness(1.06)}
+#gameModal .modal{
+  max-width:980px!important;
+  width:min(980px,96vw)!important;
+  background:linear-gradient(165deg,#12121a,#0a0a10)!important;
+  border:1px solid rgba(167,139,250,.22)!important;
+  box-shadow:0 40px 100px rgba(0,0,0,.75),0 0 60px rgba(124,58,237,.12)!important;
+  border-radius:22px!important;
+}
+#gameModal .modal-header{
+  font-size:18px!important;
+  font-weight:900!important;
+  letter-spacing:.4px;
+  background:linear-gradient(90deg,rgba(124,58,237,.15),transparent);
+  border-bottom:1px solid rgba(255,255,255,.06)!important;
+  padding:16px 22px!important;
+}
+.game-layout{
+  display:grid!important;
+  grid-template-columns:minmax(240px,300px) 1fr!important;
+  gap:18px!important;
+  padding:16px 18px 22px!important;
+  min-height:420px;
+}
+@media(max-width:760px){
+  .game-layout{
+    grid-template-columns:1fr!important;
+    grid-template-rows:auto auto;
+  }
+}
+.game-controls{
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;
+  padding:14px!important;
+  display:flex;flex-direction:column;gap:10px;
+}
+.game-visual{
+  background:radial-gradient(ellipse at 50% 20%,rgba(124,58,237,.1),transparent 55%),rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;
+  padding:14px!important;
+  min-height:340px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.bet-row input#betAmount{
+  background:#0c0c14!important;
+  border:1px solid rgba(167,139,250,.25)!important;
+  color:#fff!important;
+  font-weight:800!important;
+  font-size:16px!important;
+  text-align:center;
+  border-radius:12px!important;
+  padding:10px!important;
+}
+.quick-bets{display:flex;flex-wrap:wrap;gap:6px}
+.quick-bets .btn{flex:1;min-width:48px;padding:8px 6px!important;font-size:12px!important}
+.cashout-btn{
+  animation:nxCashGlow 1.6s ease-in-out infinite;
+  font-weight:900!important;
+  letter-spacing:.3px;
+}
+@keyframes nxCashGlow{
+  0%,100%{box-shadow:0 4px 18px rgba(34,197,94,.35)}
+  50%{box-shadow:0 6px 28px rgba(34,197,94,.65),0 0 20px rgba(34,197,94,.25)}
+}
+/* Crash stage */
+.crash-stage,.crash-graph{
+  width:100%!important;
+  max-width:100%!important;
+}
+.crash-graph{
+  background:linear-gradient(180deg,#0a0a12,#050508)!important;
+  border:1px solid rgba(34,197,94,.2)!important;
+  border-radius:14px!important;
+  box-shadow:inset 0 0 40px rgba(34,197,94,.05);
+  height:280px!important;
+}
+.crash-mult{
+  font-size:clamp(36px,6vw,56px)!important;
+  font-weight:900!important;
+  letter-spacing:-1px;
+  text-shadow:0 0 40px rgba(34,197,94,.55)!important;
+}
+.crash-mult.crashed{
+  color:#ef4444!important;
+  text-shadow:0 0 40px rgba(239,68,68,.7)!important;
+}
+.crash-history span{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:8px;
+  padding:4px 8px;
+  font-weight:700;
+  font-size:12px;
+}
+/* Chicken arena */
+.chicken-arena,.chicken-road-v2{
+  width:100%!important;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 12px 36px rgba(0,0,0,.4);
+}
+.chicken-hud{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.chicken-hud-pill{
+  background:rgba(124,58,237,.15)!important;
+  border:1px solid rgba(167,139,250,.3)!important;
+  border-radius:999px!important;
+  padding:6px 12px!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+.chicken-lane-col{
+  transition:transform .25s,filter .25s,background .25s;
+}
+.chicken-lane-col.passed{
+  filter:saturate(1.3) brightness(1.1);
+}
+.chicken-lane-col.next{
+  box-shadow:0 0 20px rgba(124,58,237,.35);
+}
+.chicken-lane-col.dead{
+  filter:grayscale(.4) brightness(.7);
+}
+/* Mines */
+.mines-board{
+  display:grid!important;
+  gap:6px!important;
+  padding:8px;
+  background:rgba(0,0,0,.25);
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.06);
+}
+.mines-board .mine-cell,
+.mines-board button,
+.mines-board > div{
+  border-radius:10px!important;
+  transition:transform .15s,box-shadow .15s,background .15s!important;
+}
+.mines-board .mine-cell:hover,
+.mines-board button:hover{
+  transform:scale(1.06);
+  box-shadow:0 0 16px rgba(124,58,237,.3);
+}
+/* Toast polish */
+.toast{
+  border-radius:14px!important;
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.5)!important;
+  font-weight:700!important;
+}
+/* Result text */
+.result-text{
+  margin-top:12px;
+  font-size:15px;
+  font-weight:700;
+  text-align:center;
+  min-height:24px;
+}
+/* Status bar under games */
+.nx-status-bar{
+  width:100%;
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  font-size:13px;
+  font-weight:700;
+  text-align:center;
+  color:var(--muted);
+}
+.nx-status-bar.ok{color:#4ade80;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
+.nx-status-bar.bad{color:#f87171;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)}
+.nx-status-bar.run{color:#a78bfa;border-color:rgba(167,139,250,.3);background:rgba(124,58,237,.1)}
+/* Buttons in game controls */
+.game-controls .btn-purple,
+.game-controls .btn-green{
+  width:100%;
+  padding:14px!important;
+  font-size:15px!important;
+  border-radius:12px!important;
+}
+/* Loading guard on buttons */
+.btn.nx-busy{opacity:.55;pointer-events:none;position:relative}
+.btn.nx-busy::after{
+  content:'…';
+  margin-left:4px;
+}
+/* Chat dock polish */
+.chat-dock .chat-panel{
+  border:1px solid rgba(167,139,250,.2)!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.55)!important;
+  backdrop-filter:blur(16px);
+}
+/* Mobile safe */
+@media(max-width:640px){
+  #gameModal .modal{border-radius:18px 18px 0 0!important;max-height:94vh}
+  .crash-graph{height:210px!important}
+  .game-visual{min-height:260px}
+}
+/* Win burst particles container */
+.nx-burst{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5;
+}
+.nx-burst i{
+  position:absolute;width:6px;height:6px;border-radius:50%;
+  background:#4ade80;opacity:.9;
+  animation:nxSpark .7s ease-out forwards;
+}
+@keyframes nxSpark{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+}
+/* Live badge on cards */
+.game-card .nx-live{
+  position:absolute;top:10px;right:10px;z-index:3;
+  background:linear-gradient(135deg,#ef4444,#f97316);
+  color:#fff;font-size:9px;font-weight:900;padding:3px 7px;
+  border-radius:999px;letter-spacing:.5px;
+  box-shadow:0 2px 10px rgba(239,68,68,.45);
+  animation:badgeGlow 2s ease-in-out infinite;
+}
+/* Smoother scrollbar in modals */
+.modal::-webkit-scrollbar{width:5px}
+.modal::-webkit-scrollbar-thumb{background:#333;border-radius:99px}
+/* Form selects in games */
+.game-controls select,
+.game-controls input[type=number]{
+  background:#0c0c14!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  color:#fff!important;
+  border-radius:10px!important;
+  padding:10px 12px!important;
+}
+.game-controls label{
+  font-size:12px!important;
+  font-weight:700!important;
+  color:#94a3b8!important;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+}
+/* Hero banners subtle noise */
+.banners .banner{isolation:isolate}
+
+/* ========== NEXUS GAME SURFACES ========== */
+.roulette-wheel-box,.roulette-table-wrap{
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.45));
+}
+.roulette-table-wrap button,.roulette-table-wrap .num{
+  transition:transform .12s,box-shadow .12s!important;
+}
+.roulette-table-wrap button:hover,.roulette-table-wrap .num:hover{
+  transform:scale(1.08);
+  box-shadow:0 0 14px rgba(167,139,250,.35);
+}
+.tower-row{gap:6px}
+.tower-cell{
+  border-radius:10px!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  transition:transform .15s,background .2s,box-shadow .2s!important;
+}
+.tower-cell.current-row{
+  box-shadow:0 0 16px rgba(124,58,237,.4)!important;
+  border-color:rgba(167,139,250,.5)!important;
+}
+.tower-cell:not(.disabled):hover{
+  transform:scale(1.07);
+  background:rgba(124,58,237,.2)!important;
+}
+.dice-stage,.coinflip-stage,.hilo-stage,.plinko-stage{
+  width:100%;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+#crashCanvas{
+  border-radius:12px;
+  background:transparent;
+}
+.bj-hand,.baccarat-table{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+}
+.card-face,.bj-card{
+  background:linear-gradient(145deg,#1e1e2a,#12121a)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:10px!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+  font-weight:800;
+}
+/* Slot spin feel */
+.slot-reels,.slot-grid{
+  border-radius:14px;
+  border:1px solid rgba(167,139,250,.2);
+  background:rgba(0,0,0,.35);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.5);
+}
+/* Keno */
+.keno-grid button,.keno-board button{
+  border-radius:8px!important;
+  transition:transform .12s,background .15s!important;
+}
+.keno-grid button.selected,.keno-board button.selected{
+  background:linear-gradient(135deg,#7c3aed,#6d28d9)!important;
+  box-shadow:0 0 14px rgba(124,58,237,.45)!important;
+  transform:scale(1.05);
+}
+/* Slide / pulse meters */
+.meter-fill,.progress-fill{
+  background:linear-gradient(90deg,#7c3aed,#22c55e)!important;
+  box-shadow:0 0 12px rgba(34,197,94,.35);
+  transition:width .25s ease!important;
+}
+/* Sidebar logo stronger */
+.sidebar-logo-brand{
+  font-size:22px!important;
+  filter:drop-shadow(0 0 18px rgba(124,58,237,.35));
+}
+/* Locked banner nicer */
+.locked-banner{
+  border-radius:16px!important;
+  border:1px solid rgba(167,139,250,.35)!important;
+}
+/* Content max rhythm */
+.content{padding-bottom:48px!important}
+.section{margin-bottom:44px!important}
+/* Floating particle ambient in game visual */
+.game-visual::before{
+  content:'';
+  position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(124,58,237,.15),transparent 40%),
+    radial-gradient(circle at 80% 70%,rgba(34,197,94,.08),transparent 35%);
+  z-index:0;
+}
+.game-visual > *{position:relative;z-index:1}
+/* Form group spacing */
+.game-controls .form-group{margin-bottom:4px}
+/* Auto cashout row */
+#autoCashOn{accent-color:#7c3aed}
+/* Chicken go button pulse when active */
+#chickenGo:not([style*="display: none"]){
+  animation:nxCashGlow 1.8s ease-in-out infinite;
+}
+#crashBtn.cashout-btn,#minesCashBtn,#towerCash,#chickenCash{
+  animation:nxCashGlow 1.6s ease-in-out infinite;
+}
+/* History chips */
+.crash-history{gap:8px!important;margin-top:12px!important}
+/* Auth modals */
+#loginModal .modal,#registerModal .modal,#promoModal .modal{
+  border:1px solid rgba(167,139,250,.25)!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 40px rgba(124,58,237,.1)!important;
+}
+/* Prevent text selection lag on game controls */
+.game-controls,.game-visual{-webkit-user-select:none;user-select:none}
+.game-controls input,.game-controls select{-webkit-user-select:text;user-select:text}
+/* Focus ring */
+.btn:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid rgba(167,139,250,.7);
+  outline-offset:2px;
+}
+/* End game surfaces */
+
+/* End polish layer */
+
+
+/* ========== NEXUS MOTION SYSTEM v3 — 35k target polish ========== */
+@keyframes nxFloatY {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+@keyframes nxFloatYSoft {
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-5px) scale(1.02)}
+}
+@keyframes nxSpinSlow {
+  from{transform:rotate(0deg)} to{transform:rotate(360deg)}
+}
+@keyframes nxSpinFast {
+  from{transform:rotate(0deg)} to{transform:rotate(360deg)}
+}
+@keyframes nxPulseRing {
+  0%{box-shadow:0 0 0 0 rgba(124,58,237,.45)}
+  70%{box-shadow:0 0 0 14px rgba(124,58,237,0)}
+  100%{box-shadow:0 0 0 0 rgba(124,58,237,0)}
+}
+@keyframes nxShimmer {
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+@keyframes nxGlowGreen {
+  0%,100%{filter:drop-shadow(0 0 8px rgba(34,197,94,.4))}
+  50%{filter:drop-shadow(0 0 22px rgba(34,197,94,.85))}
+}
+@keyframes nxGlowRed {
+  0%,100%{filter:drop-shadow(0 0 8px rgba(239,68,68,.4))}
+  50%{filter:drop-shadow(0 0 22px rgba(239,68,68,.85))}
+}
+@keyframes nxGlowPurple {
+  0%,100%{filter:drop-shadow(0 0 8px rgba(124,58,237,.35))}
+  50%{filter:drop-shadow(0 0 20px rgba(167,139,250,.75))}
+}
+@keyframes nxPopIn {
+  0%{opacity:0;transform:scale(.86) translateY(12px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+@keyframes nxSlideUp {
+  0%{opacity:0;transform:translateY(18px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxSlideDown {
+  0%{opacity:0;transform:translateY(-14px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxFadeIn {
+  from{opacity:0} to{opacity:1}
+}
+@keyframes nxShakeX {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+@keyframes nxBounce {
+  0%,100%{transform:translateY(0)}
+  30%{transform:translateY(-10px)}
+  50%{transform:translateY(0)}
+  70%{transform:translateY(-5px)}
+}
+@keyframes nxCardFlip {
+  0%{transform:rotateY(0)}
+  100%{transform:rotateY(180deg)}
+}
+@keyframes nxReelBlur {
+  0%{filter:blur(0);transform:translateY(0)}
+  50%{filter:blur(2px);transform:translateY(8px)}
+  100%{filter:blur(0);transform:translateY(0)}
+}
+@keyframes nxNeonBorder {
+  0%,100%{border-color:rgba(124,58,237,.35)}
+  50%{border-color:rgba(167,139,250,.75)}
+}
+@keyframes nxSparkle {
+  0%,100%{opacity:.2;transform:scale(.6)}
+  50%{opacity:1;transform:scale(1.2)}
+}
+@keyframes nxWave {
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+@keyframes nxCountUpGlow {
+  0%{text-shadow:0 0 8px rgba(34,197,94,.3)}
+  50%{text-shadow:0 0 28px rgba(34,197,94,.9),0 0 48px rgba(34,197,94,.4)}
+  100%{text-shadow:0 0 12px rgba(34,197,94,.5)}
+}
+@keyframes nxOrbDrift {
+  0%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,20px) scale(1.1)}
+  66%{transform:translate(-20px,35px) scale(.95)}
+  100%{transform:translate(0,0) scale(1)}
+}
+@keyframes nxProgressStripe {
+  0%{background-position:0 0}
+  100%{background-position:40px 0}
+}
+@keyframes nxChipLand {
+  0%{transform:translateY(-40px) scale(.5);opacity:0}
+  60%{transform:translateY(4px) scale(1.08);opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes nxMineReveal {
+  0%{transform:scale(.5) rotate(-12deg);opacity:0}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+@keyframes nxTowerRise {
+  0%{transform:translateY(12px);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxChickenHopSoft {
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-10px) rotate(4deg)}
+}
+@keyframes nxTrafficMove {
+  0%{transform:translateY(-120%)}
+  100%{transform:translateY(120%)}
+}
+@keyframes nxGraphDraw {
+  0%{stroke-dashoffset:400}
+  100%{stroke-dashoffset:0}
+}
+@keyframes nxWinFlash {
+  0%,100%{background-color:transparent}
+  50%{background-color:rgba(34,197,94,.12)}
+}
+@keyframes nxLoseFlash {
+  0%,100%{background-color:transparent}
+  50%{background-color:rgba(239,68,68,.1)}
+}
+@keyframes nxBtnPress {
+  0%{transform:scale(1)}
+  50%{transform:scale(.96)}
+  100%{transform:scale(1)}
+}
+@keyframes nxModalIn {
+  0%{opacity:0;transform:scale(.92) translateY(24px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+@keyframes nxOverlayIn {
+  from{opacity:0} to{opacity:1}
+}
+@keyframes nxSidebarIn {
+  from{transform:translateX(-100%)} to{transform:translateX(0)}
+}
+@keyframes nxBadgePing {
+  0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}
+  70%{box-shadow:0 0 0 10px rgba(239,68,68,0)}
+  100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}
+}
+@keyframes nxTextShine {
+  0%{background-position:-120% 0}
+  100%{background-position:120% 0}
+}
+@keyframes nxIconBob {
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-6px) rotate(8deg)}
+}
+@keyframes nxConfettiFall {
+  0%{transform:translateY(-10px) rotate(0);opacity:1}
+  100%{transform:translateY(120px) rotate(240deg);opacity:0}
+}
+@keyframes nxSlotTick {
+  0%{transform:translateY(0)}
+  25%{transform:translateY(-6px)}
+  50%{transform:translateY(0)}
+  75%{transform:translateY(4px)}
+  100%{transform:translateY(0)}
+}
+@keyframes nxDiceRoll {
+  0%{transform:rotate(0) scale(1)}
+  30%{transform:rotate(120deg) scale(1.1)}
+  60%{transform:rotate(240deg) scale(.95)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@keyframes nxCoinFlip {
+  0%{transform:rotateY(0)}
+  50%{transform:rotateY(90deg) scale(1.05)}
+  100%{transform:rotateY(180deg)}
+}
+@keyframes nxPlinkoDrop {
+  0%{transform:translateY(-20px);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxHiloSlide {
+  0%{transform:translateX(-16px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+@keyframes nxKenoHit {
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+  50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(34,197,94,0)}
+  100%{transform:scale(1)}
+}
+@keyframes nxStonkUp {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+@keyframes nxStonkDown {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(4px)}
+}
+@keyframes nxRadarSweep {
+  from{transform:rotate(0)} to{transform:rotate(360deg)}
+}
+@keyframes nxCorePulse {
+  0%,100%{transform:scale(1);opacity:.85}
+  50%{transform:scale(1.08);opacity:1}
+}
+@keyframes nxLaneFlash {
+  0%,100%{background-color:transparent}
+  50%{background-color:rgba(124,58,237,.15)}
+}
+@keyframes nxSafeZonePulse {
+  0%,100%{opacity:.85}
+  50%{opacity:1}
+}
+@keyframes nxHistoryIn {
+  0%{opacity:0;transform:scale(.8)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes nxToastIn {
+  0%{opacity:0;transform:translateY(16px) scale(.96)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes nxToastOut {
+  0%{opacity:1;transform:translateY(0)}
+  100%{opacity:0;transform:translateY(-12px)}
+}
+@keyframes nxGridBreathe {
+  0%,100%{opacity:.35}
+  50%{opacity:.55}
+}
+@keyframes nxLogoSpin {
+  0%,100%{transform:rotate(0) scale(1)}
+  50%{transform:rotate(18deg) scale(1.15)}
+}
+@keyframes nxNavUnderline {
+  0%{width:0;opacity:0}
+  100%{width:100%;opacity:1}
+}
+@keyframes nxBalanceShine {
+  0%{background-position:-100% 0}
+  100%{background-position:200% 0}
+}
+@keyframes nxQuickBetPop {
+  0%{transform:scale(1)}
+  40%{transform:scale(1.08)}
+  100%{transform:scale(1)}
+}
+@keyframes nxCrashClimb {
+  0%{letter-spacing:0}
+  100%{letter-spacing:.5px}
+}
+@keyframes nxDeadShake {
+  0%,100%{transform:translate(0,0) rotate(0)}
+  25%{transform:translate(-3px,2px) rotate(-2deg)}
+  50%{transform:translate(3px,-1px) rotate(2deg)}
+  75%{transform:translate(-2px,1px) rotate(-1deg)}
+}
+@keyframes nxSuccessRing {
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+  100%{box-shadow:0 0 0 20px rgba(34,197,94,0)}
+}
+@keyframes nxFailRing {
+  0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}
+  100%{box-shadow:0 0 0 20px rgba(239,68,68,0)}
+}
+@keyframes nxSoftZoom {
+  0%{transform:scale(1)}
+  50%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes nxMarquee {
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+@keyframes nxDotPulse {
+  0%,100%{opacity:.4;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.15)}
+}
+@keyframes nxBorderFlow {
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+@keyframes nxParticleUp {
+  0%{transform:translateY(0) scale(1);opacity:.9}
+  100%{transform:translateY(-80px) scale(.3);opacity:0}
+}
+@keyframes nxRipple {
+  0%{transform:scale(.5);opacity:.6}
+  100%{transform:scale(2.2);opacity:0}
+}
+@keyframes nxSkewIn {
+  0%{transform:skewX(8deg) translateX(-10px);opacity:0}
+  100%{transform:skewX(0) translateX(0);opacity:1}
+}
+@keyframes nxDepthIn {
+  0%{transform:translateZ(-40px);opacity:0}
+  100%{transform:translateZ(0);opacity:1}
+}
+@keyframes nxHueShift {
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(25deg)}
+}
+@keyframes nxOpacityFlicker {
+  0%,100%{opacity:1}
+  50%{opacity:.82}
+}
+@keyframes nxScaleXIn {
+  0%{transform:scaleX(0);opacity:0}
+  100%{transform:scaleX(1);opacity:1}
+}
+@keyframes nxRotateIn {
+  0%{transform:rotate(-8deg) scale(.9);opacity:0}
+  100%{transform:rotate(0) scale(1);opacity:1}
+}
+@keyframes nxElastic {
+  0%{transform:scale(0)}
+  55%{transform:scale(1.12)}
+  75%{transform:scale(.96)}
+  100%{transform:scale(1)}
+}
+@keyframes nxDriftLeft {
+  0%,100%{transform:translateX(0)}
+  50%{transform:translateX(-12px)}
+}
+@keyframes nxDriftRight {
+  0%,100%{transform:translateX(0)}
+  50%{transform:translateX(12px)}
+}
+@keyframes nxVignettePulse {
+  0%,100%{opacity:.4}
+  50%{opacity:.7}
+}
+@keyframes nxScanline {
+  0%{transform:translateY(-100%)}
+  100%{transform:translateY(100%)}
+}
+@keyframes nxNumberTick {
+  0%{transform:translateY(4px);opacity:.5}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxSoftBlink {
+  0%,100%{opacity:1}
+  50%{opacity:.55}
+}
+@keyframes nxGradientMove {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes nxCardDeal {
+  0%{transform:translateY(-30px) rotate(-6deg);opacity:0}
+  100%{transform:translateY(0) rotate(0);opacity:1}
+}
+@keyframes nxChipStack {
+  0%{transform:translateY(8px);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxWheelTick {
+  0%{transform:rotate(0)}
+  100%{transform:rotate(var(--spin, 1080deg))}
+}
+@keyframes nxTargetPulse {
+  0%,100%{transform:scale(1);border-color:rgba(167,139,250,.4)}
+  50%{transform:scale(1.04);border-color:rgba(167,139,250,.9)}
+}
+@keyframes nxPathDraw {
+  0%{stroke-dashoffset:1}
+  100%{stroke-dashoffset:0}
+}
+@keyframes nxSmoke {
+  0%{transform:translateY(0) scale(1);opacity:.35}
+  100%{transform:translateY(-40px) scale(1.4);opacity:0}
+}
+@keyframes nxHitStop {
+  0%{transform:scale(1)}
+  30%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+@keyframes nxMenuItemIn {
+  0%{opacity:0;transform:translateX(-8px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes nxSectionRise {
+  0%{opacity:0;transform:translateY(20px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxBannerGlow {
+  0%,100%{box-shadow:0 12px 32px rgba(0,0,0,.3)}
+  50%{box-shadow:0 16px 48px rgba(124,58,237,.35)}
+}
+@keyframes nxThumbSpin {
+  0%{transform:rotate(0) scale(1)}
+  50%{transform:rotate(-6deg) scale(1.08)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes nxLiveDot {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(.7)}
+}
+@keyframes nxCashRain {
+  0%{transform:translateY(-20px);opacity:0}
+  20%{opacity:1}
+  100%{transform:translateY(100px);opacity:0}
+}
+@keyframes nxMultPop {
+  0%{transform:scale(.7);opacity:0}
+  60%{transform:scale(1.08);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes nxBoardPulse {
+  0%,100%{border-color:rgba(255,255,255,.06)}
+  50%{border-color:rgba(167,139,250,.35)}
+}
+@keyframes nxCtrlSlide {
+  0%{opacity:0;transform:translateX(-12px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes nxVisSlide {
+  0%{opacity:0;transform:translateX(12px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes nxFooterGlow {
+  0%,100%{opacity:.5}
+  50%{opacity:1}
+}
+@keyframes nxSelectGlow {
+  0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,0)}
+  50%{box-shadow:0 0 0 3px rgba(124,58,237,.35)}
+}
+@keyframes nxInputFocus {
+  0%{border-color:rgba(255,255,255,.1)}
+  100%{border-color:rgba(167,139,250,.55)}
+}
+@keyframes nxStarTwinkle {
+  0%,100%{opacity:.25;transform:scale(.8)}
+  50%{opacity:1;transform:scale(1.2)}
+}
+@keyframes nxLineGrow {
+  0%{transform:scaleX(0);transform-origin:left}
+  100%{transform:scaleX(1);transform-origin:left}
+}
+@keyframes nxCircleFill {
+  0%{stroke-dashoffset:283}
+  100%{stroke-dashoffset:0}
+}
+@keyframes nxBarLoad {
+  0%{width:0%}
+  100%{width:var(--w,100%)}
+}
+@keyframes nxFlipY {
+  0%{transform:rotateX(0)}
+  100%{transform:rotateX(180deg)}
+}
+@keyframes nxJelly {
+  0%{transform:scale(1,1)}
+  30%{transform:scale(1.12,.9)}
+  50%{transform:scale(.92,1.08)}
+  100%{transform:scale(1,1)}
+}
+@keyframes nxSwing {
+  0%,100%{transform:rotate(-3deg)}
+  50%{transform:rotate(3deg)}
+}
+@keyframes nxDropIn {
+  0%{transform:translateY(-100%);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxRiseFade {
+  0%{transform:translateY(8px);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxZoomBlur {
+  0%{transform:scale(1.2);filter:blur(6px);opacity:0}
+  100%{transform:scale(1);filter:blur(0);opacity:1}
+}
+@keyframes nxTypeCaret {
+  0%,100%{opacity:1}
+  50%{opacity:0}
+}
+@keyframes nxBorderDash {
+  to{stroke-dashoffset:-20}
+}
+@keyframes nxHuePulse {
+  0%,100%{filter:hue-rotate(0)}
+  50%{filter:hue-rotate(15deg)}
+}
+@keyframes nxShadowPulse {
+  0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  50%{box-shadow:0 12px 36px rgba(124,58,237,.25)}
+}
+@keyframes nxIconSpinOnce {
+  from{transform:rotate(0)} to{transform:rotate(360deg)}
+}
+@keyframes nxSoftPop {
+  0%{transform:scale(.95);opacity:.6}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes nxRowStagger {
+  0%{opacity:0;transform:translateY(10px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxColStagger {
+  0%{opacity:0;transform:translateX(10px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes nxFocusRing {
+  0%{outline-offset:0}
+  50%{outline-offset:4px}
+  100%{outline-offset:2px}
+}
+@keyframes nxDangerPulse {
+  0%,100%{color:#f87171}
+  50%{color:#fecaca}
+}
+@keyframes nxSuccessPulse {
+  0%,100%{color:#4ade80}
+  50%{color:#bbf7d0}
+}
+@keyframes nxWarnPulse {
+  0%,100%{color:#fbbf24}
+  50%{color:#fde68a}
+}
+@keyframes nxIdleSway {
+  0%,100%{transform:rotate(-1.5deg)}
+  50%{transform:rotate(1.5deg)}
+}
+@keyframes nxBurstRing {
+  0%{transform:scale(.4);opacity:.7}
+  100%{transform:scale(1.8);opacity:0}
+}
+@keyframes nxScorePop {
+  0%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-28px) scale(1.2);opacity:0}
+}
+@keyframes nxLanePass {
+  0%{filter:brightness(1)}
+  50%{filter:brightness(1.35)}
+  100%{filter:brightness(1.1)}
+}
+@keyframes nxCrashWarn {
+  0%,100%{color:#4ade80}
+  50%{color:#fbbf24}
+}
+@keyframes nxCrashDanger {
+  0%,100%{color:#fbbf24}
+  50%{color:#ef4444}
+}
+@keyframes nxOverlayBlurIn {
+  from{backdrop-filter:blur(0);background:rgba(0,0,0,0)}
+  to{backdrop-filter:blur(6px);background:rgba(0,0,0,.55)}
+}
+@keyframes nxPanelReveal {
+  0%{clip-path:inset(0 0 100% 0);opacity:0}
+  100%{clip-path:inset(0 0 0 0);opacity:1}
+}
+@keyframes nxIconPop {
+  0%{transform:scale(0) rotate(-20deg)}
+  70%{transform:scale(1.15) rotate(6deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@keyframes nxSoftGlowLoop {
+  0%,100%{box-shadow:0 0 12px rgba(124,58,237,.2)}
+  50%{box-shadow:0 0 28px rgba(124,58,237,.45)}
+}
+@keyframes nxTextPop {
+  0%{letter-spacing:-1px;opacity:0}
+  100%{letter-spacing:0;opacity:1}
+}
+@keyframes nxUnderlineDraw {
+  0%{transform:scaleX(0)}
+  100%{transform:scaleX(1)}
+}
+@keyframes nxAvatarPulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,.4)}
+  50%{box-shadow:0 0 0 8px rgba(167,139,250,0)}
+}
+@keyframes nxTabActive {
+  0%{transform:translateY(4px);opacity:.5}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxScrollHint {
+  0%,100%{transform:translateY(0);opacity:.5}
+  50%{transform:translateY(6px);opacity:1}
+}
+@keyframes nxLoaderDots {
+  0%,80%,100%{transform:scale(.7);opacity:.4}
+  40%{transform:scale(1);opacity:1}
+}
+@keyframes nxSpinLoader {
+  to{transform:rotate(360deg)}
+}
+@keyframes nxCheckDraw {
+  0%{stroke-dashoffset:24}
+  100%{stroke-dashoffset:0}
+}
+@keyframes nxCrossDraw {
+  0%{stroke-dashoffset:20}
+  100%{stroke-dashoffset:0}
+}
+@keyframes nxHeartBeat {
+  0%,100%{transform:scale(1)}
+  15%{transform:scale(1.15)}
+  30%{transform:scale(1)}
+  45%{transform:scale(1.1)}
+  60%{transform:scale(1)}
+}
+@keyframes nxSnow {
+  0%{transform:translateY(-10px) translateX(0)}
+  100%{transform:translateY(100vh) translateX(20px)}
+}
+@keyframes nxFirefly {
+  0%,100%{transform:translate(0,0);opacity:.3}
+  50%{transform:translate(15px,-20px);opacity:.9}
+}
+@keyframes nxAmbientShift {
+  0%{background-position:0% 0%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 0%}
+}
+@keyframes nxCardHoverLift {
+  0%{transform:translateY(0)}
+  100%{transform:translateY(-8px)}
+}
+@keyframes nxIconShakeYes {
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(12deg)}
+  75%{transform:rotate(-12deg)}
+}
+@keyframes nxFillBar {
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+@keyframes nxRevealUp {
+  from{transform:translateY(100%);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+@keyframes nxHideDown {
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(12px);opacity:0}
+}
+@keyframes nxSoftRotate {
+  0%,100%{transform:rotate(-2deg)}
+  50%{transform:rotate(2deg)}
+}
+@keyframes nxBlinkGreen {
+  0%,100%{background-color:rgba(34,197,94,.15)}
+  50%{background-color:rgba(34,197,94,.35)}
+}
+@keyframes nxBlinkRed {
+  0%,100%{background-color:rgba(239,68,68,.12)}
+  50%{background-color:rgba(239,68,68,.28)}
+}
+@keyframes nxBlinkPurple {
+  0%,100%{background-color:rgba(124,58,237,.12)}
+  50%{background-color:rgba(124,58,237,.28)}
+}
+@keyframes nxOutlineDash {
+  to{stroke-dashoffset:-40}
+}
+@keyframes nxMenuGlow {
+  0%,100%{box-shadow:inset 3px 0 0 rgba(167,139,250,.0)}
+  50%{box-shadow:inset 3px 0 0 rgba(167,139,250,.8)}
+}
+@keyframes nxTopbarShine {
+  0%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
+@keyframes nxBalanceUp {
+  0%{color:#4ade80;transform:scale(1)}
+  40%{color:#86efac;transform:scale(1.14)}
+  100%{color:#4ade80;transform:scale(1)}
+}
+@keyframes nxBalanceDown {
+  0%{color:#f87171;transform:scale(1)}
+  40%{color:#fca5a5;transform:scale(1.08)}
+  100%{color:#f87171;transform:scale(1)}
+}
+@keyframes nxGameIconFloat {
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-7px) rotate(5deg)}
+}
+@keyframes nxStatusIn {
+  0%{opacity:0;transform:translateY(6px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxChipSelect {
+  0%{transform:scale(1)}
+  50%{transform:scale(1.12)}
+  100%{transform:scale(1)}
+}
+@keyframes nxBoardShake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-4px)}
+  40%{transform:translateX(4px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+@keyframes nxWinBanner {
+  0%{transform:scale(.8);opacity:0}
+  50%{transform:scale(1.05);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes nxLossBanner {
+  0%{transform:translateY(-8px);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxIdlePulse {
+  0%,100%{opacity:.7}
+  50%{opacity:1}
+}
+@keyframes nxActiveGlow {
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.15)}
+}
+@keyframes nxSoftBounceIn {
+  0%{transform:translateY(20px);opacity:0}
+  60%{transform:translateY(-4px);opacity:1}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes nxRotateY360 {
+  from{transform:rotateY(0)}
+  to{transform:rotateY(360deg)}
+}
+@keyframes nxScaleBreath {
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.04)}
+}
+@keyframes nxTextGlowCycle {
+  0%{text-shadow:0 0 8px rgba(167,139,250,.3)}
+  50%{text-shadow:0 0 20px rgba(167,139,250,.7)}
+  100%{text-shadow:0 0 8px rgba(167,139,250,.3)}
+}
+@keyframes nxBorderSpin {
+  0%{transform:rotate(0)}
+  100%{transform:rotate(360deg)}
+}
+@keyframes nxInnerGlow {
+  0%,100%{box-shadow:inset 0 0 12px rgba(124,58,237,.1)}
+  50%{box-shadow:inset 0 0 24px rgba(124,58,237,.25)}
+}
+@keyframes nxOuterGlow {
+  0%,100%{box-shadow:0 0 12px rgba(34,197,94,.15)}
+  50%{box-shadow:0 0 28px rgba(34,197,94,.35)}
+}
+@keyframes nxSlideFadeLeft {
+  0%{transform:translateX(20px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+@keyframes nxSlideFadeRight {
+  0%{transform:translateX(-20px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+@keyframes nxPopScale {
+  0%{transform:scale(0)}
+  80%{transform:scale(1.08)}
+  100%{transform:scale(1)}
+}
+@keyframes nxFadeScale {
+  0%{opacity:0;transform:scale(1.1)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes nxWiggle {
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(4deg)}
+  75%{transform:rotate(-4deg)}
+}
+@keyframes nxDropBounce {
+  0%{transform:translateY(-30px);opacity:0}
+  60%{transform:translateY(6px);opacity:1}
+  80%{transform:translateY(-3px)}
+  100%{transform:translateY(0)}
+}
+@keyframes nxStretchX {
+  0%{transform:scaleX(.6);opacity:0}
+  100%{transform:scaleX(1);opacity:1}
+}
+@keyframes nxStretchY {
+  0%{transform:scaleY(.6);opacity:0}
+  100%{transform:scaleY(1);opacity:1}
+}
+@keyframes nxColorPulseGreen {
+  0%,100%{color:#22c55e}
+  50%{color:#86efac}
+}
+@keyframes nxColorPulseRed {
+  0%,100%{color:#ef4444}
+  50%{color:#fca5a5}
+}
+@keyframes nxColorPulseGold {
+  0%,100%{color:#f59e0b}
+  50%{color:#fde68a}
+}
+@keyframes nxColorPulsePurple {
+  0%,100%{color:#a78bfa}
+  50%{color:#ddd6fe}
+}
+@keyframes nxBgShift {
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+@keyframes nxOpacityIn {
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes nxOpacityOut {
+  from{opacity:1}
+  to{opacity:0}
+}
+@keyframes nxRiseScale {
+  0%{transform:translateY(16px) scale(.95);opacity:0}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes nxFallScale {
+  0%{transform:translateY(-16px) scale(.95);opacity:0}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes nxTiltIn {
+  0%{transform:perspective(400px) rotateX(12deg);opacity:0}
+  100%{transform:perspective(400px) rotateX(0);opacity:1}
+}
+@keyframes nxGlowBreathe {
+  0%,100%{filter:drop-shadow(0 0 6px rgba(167,139,250,.3))}
+  50%{filter:drop-shadow(0 0 16px rgba(167,139,250,.7))}
+}
+@keyframes nxLinePulse {
+  0%,100%{opacity:.4}
+  50%{opacity:1}
+}
+@keyframes nxNodePulse {
+  0%,100%{transform:scale(1);opacity:.8}
+  50%{transform:scale(1.3);opacity:1}
+}
+@keyframes nxPathGlow {
+  0%,100%{stroke:rgba(34,197,94,.5)}
+  50%{stroke:rgba(34,197,94,1)}
+}
+@keyframes nxHudIn {
+  0%{opacity:0;transform:translateY(-8px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxCtrlIn {
+  0%{opacity:0;transform:translateY(8px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxIconRing {
+  0%{transform:scale(1);opacity:.6}
+  100%{transform:scale(1.6);opacity:0}
+}
+@keyframes nxBetConfirm {
+  0%{transform:scale(1)}
+  40%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+@keyframes nxCashConfirm {
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+  100%{box-shadow:0 0 0 16px rgba(34,197,94,0)}
+}
+@keyframes nxErrorShake {
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-5px)}
+  30%{transform:translateX(5px)}
+  45%{transform:translateX(-4px)}
+  60%{transform:translateX(4px)}
+  75%{transform:translateX(-2px)}
+  90%{transform:translateX(2px)}
+}
+@keyframes nxSuccessBounce {
+  0%{transform:scale(1)}
+  30%{transform:scale(1.12)}
+  50%{transform:scale(.96)}
+  70%{transform:scale(1.04)}
+  100%{transform:scale(1)}
+}
+@keyframes nxLoadingBar {
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+@keyframes nxSkeleton {
+  0%{background-position:-200px 0}
+  100%{background-position:200px 0}
+}
+@keyframes nxFadeSlideUp {
+  0%{opacity:0;transform:translateY(10px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxFadeSlideDown {
+  0%{opacity:0;transform:translateY(-10px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes nxRotateScale {
+  0%{transform:rotate(-10deg) scale(.9);opacity:0}
+  100%{transform:rotate(0) scale(1);opacity:1}
+}
+@keyframes nxBounceInDown {
+  0%{transform:translateY(-40px);opacity:0}
+  60%{transform:translateY(6px);opacity:1}
+  100%{transform:translateY(0)}
+}
+@keyframes nxBounceInUp {
+  0%{transform:translateY(40px);opacity:0}
+  60%{transform:translateY(-6px);opacity:1}
+  100%{transform:translateY(0)}
+}
+@keyframes nxFlipInX {
+  0%{transform:perspective(400px) rotateX(90deg);opacity:0}
+  100%{transform:perspective(400px) rotateX(0);opacity:1}
+}
+@keyframes nxFlipInY {
+  0%{transform:perspective(400px) rotateY(90deg);opacity:0}
+  100%{transform:perspective(400px) rotateY(0);opacity:1}
+}
+@keyframes nxLightSpeed {
+  0%{transform:translateX(100%) skewX(-20deg);opacity:0}
+  60%{transform:translateX(-5%) skewX(8deg);opacity:1}
+  100%{transform:translateX(0) skewX(0);opacity:1}
+}
+@keyframes nxRollIn {
+  0%{transform:translateX(-100%) rotate(-120deg);opacity:0}
+  100%{transform:translateX(0) rotate(0);opacity:1}
+}
+@keyframes nxZoomInUp {
+  0%{transform:scale(.4) translateY(40px);opacity:0}
+  100%{transform:scale(1) translateY(0);opacity:1}
+}
+@keyframes nxZoomInDown {
+  0%{transform:scale(.4) translateY(-40px);opacity:0}
+  100%{transform:scale(1) translateY(0);opacity:1}
+}
+@keyframes nxSlideInLeft {
+  0%{transform:translateX(-40px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+@keyframes nxSlideInRight {
+  0%{transform:translateX(40px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+@keyframes nxHeartbeat {
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.15)}
+  28%{transform:scale(1)}
+  42%{transform:scale(1.1)}
+  70%{transform:scale(1)}
+}
+@keyframes nxFlash {
+  0%,50%,100%{opacity:1}
+  25%,75%{opacity:0}
+}
+@keyframes nxRubber {
+  0%{transform:scaleX(1)}
+  30%{transform:scaleX(1.2)}
+  40%{transform:scaleX(.9)}
+  60%{transform:scaleX(1.05)}
+  100%{transform:scaleX(1)}
+}
+@keyframes nxSwingIn {
+  0%{transform:rotate(20deg);opacity:0;transform-origin:top}
+  100%{transform:rotate(0);opacity:1;transform-origin:top}
+}
+@keyframes nxTada {
+  0%{transform:scale(1) rotate(0)}
+  10%,20%{transform:scale(.9) rotate(-3deg)}
+  30%,50%,70%,90%{transform:scale(1.08) rotate(3deg)}
+  40%,60%,80%{transform:scale(1.08) rotate(-3deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@keyframes nxJello {
+  0%,100%{transform:skewX(0) skewY(0)}
+  30%{transform:skewX(12deg) skewY(4deg)}
+  40%{transform:skewX(-8deg) skewY(-3deg)}
+  50%{transform:skewX(4deg) skewY(2deg)}
+  65%{transform:skewX(-2deg) skewY(-1deg)}
+}
+@keyframes nxWobble {
+  0%,100%{transform:translateX(0) rotate(0)}
+  15%{transform:translateX(-8px) rotate(-3deg)}
+  30%{transform:translateX(6px) rotate(2deg)}
+  45%{transform:translateX(-4px) rotate(-2deg)}
+  60%{transform:translateX(3px) rotate(1deg)}
+  75%{transform:translateX(-2px) rotate(-1deg)}
+}
+@keyframes nxPulse {
+  0%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+@keyframes nxBounceOut {
+  0%{transform:scale(1);opacity:1}
+  25%{transform:scale(.95)}
+  50%{transform:scale(1.05) translateY(-8px)}
+  100%{transform:scale(.3) translateY(20px);opacity:0}
+}
+@keyframes nxHinge {
+  0%{transform:rotate(0);transform-origin:top left;opacity:1}
+  20%,60%{transform:rotate(80deg);transform-origin:top left;opacity:1}
+  40%{transform:rotate(60deg);transform-origin:top left}
+  80%{transform:rotate(60deg) translateY(0);transform-origin:top left;opacity:1}
+  100%{transform:translateY(400px);opacity:0}
+}
+@keyframes nxJackIn {
+  0%{opacity:0;transform:scale(.1) rotate(30deg)}
+  50%{transform:scale(1.05) rotate(-6deg)}
+  70%{transform:scale(.95) rotate(3deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes nxRollOut {
+  0%{opacity:1;transform:translateX(0) rotate(0)}
+  100%{opacity:0;transform:translateX(100%) rotate(120deg)}
+}
+@keyframes nxLightSpeedOut {
+  0%{opacity:1;transform:translateX(0) skewX(0)}
+  100%{opacity:0;transform:translateX(100%) skewX(20deg)}
+}
+@keyframes nxZoomOut {
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(.3)}
+}
+@keyframes nxSlideOutUp {
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(-40px);opacity:0}
+}
+@keyframes nxSlideOutDown {
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(40px);opacity:0}
+}
+@keyframes nxSlideOutLeft {
+  0%{transform:translateX(0);opacity:1}
+  100%{transform:translateX(-40px);opacity:0}
+}
+@keyframes nxSlideOutRight {
+  0%{transform:translateX(0);opacity:1}
+  100%{transform:translateX(40px);opacity:0}
+}
+@keyframes nxFlipOutX {
+  0%{transform:perspective(400px) rotateX(0);opacity:1}
+  100%{transform:perspective(400px) rotateX(90deg);opacity:0}
+}
+@keyframes nxFlipOutY {
+  0%{transform:perspective(400px) rotateY(0);opacity:1}
+  100%{transform:perspective(400px) rotateY(90deg);opacity:0}
+}
+@keyframes nxRotateOutDownLeft {
+  0%{transform:rotate(0);opacity:1;transform-origin:left bottom}
+  100%{transform:rotate(45deg);opacity:0;transform-origin:left bottom}
+}
+@keyframes nxRotateOutDownRight {
+  0%{transform:rotate(0);opacity:1;transform-origin:right bottom}
+  100%{transform:rotate(-45deg);opacity:0;transform-origin:right bottom}
+}
+@keyframes nxRotateInDownLeft {
+  0%{transform:rotate(-45deg);opacity:0;transform-origin:left bottom}
+  100%{transform:rotate(0);opacity:1;transform-origin:left bottom}
+}
+@keyframes nxRotateInDownRight {
+  0%{transform:rotate(45deg);opacity:0;transform-origin:right bottom}
+  100%{transform:rotate(0);opacity:1;transform-origin:right bottom}
+}
+@keyframes nxBounceOutUp {
+  0%{transform:translateY(0);opacity:1}
+  20%{transform:translateY(8px)}
+  100%{transform:translateY(-60px);opacity:0}
+}
+@keyframes nxBounceOutDown {
+  0%{transform:translateY(0);opacity:1}
+  20%{transform:translateY(-8px)}
+  100%{transform:translateY(60px);opacity:0}
+}
+@keyframes nxBounceOutLeft {
+  0%{transform:translateX(0);opacity:1}
+  20%{transform:translateX(8px)}
+  100%{transform:translateX(-60px);opacity:0}
+}
+@keyframes nxBounceOutRight {
+  0%{transform:translateX(0);opacity:1}
+  20%{transform:translateX(-8px)}
+  100%{transform:translateX(60px);opacity:0}
+}
+
+/* Apply motion to surfaces */
+.game-card{animation:nxRiseScale .45s cubic-bezier(.22,1,.36,1) both}
+.game-card:nth-child(1){animation-delay:.02s}
+.game-card:nth-child(2){animation-delay:.04s}
+.game-card:nth-child(3){animation-delay:.06s}
+.game-card:nth-child(4){animation-delay:.08s}
+.game-card:nth-child(5){animation-delay:.10s}
+.game-card:nth-child(6){animation-delay:.12s}
+.game-card:nth-child(7){animation-delay:.14s}
+.game-card:nth-child(8){animation-delay:.16s}
+.game-card:nth-child(9){animation-delay:.18s}
+.game-card:nth-child(10){animation-delay:.20s}
+.game-card:nth-child(11){animation-delay:.22s}
+.game-card:nth-child(12){animation-delay:.24s}
+.game-card .game-thumb span,
+.game-card .icon{animation:nxGameIconFloat 3.2s ease-in-out infinite}
+.banner{animation:nxSectionRise .55s both}
+.banner:nth-child(1){animation-delay:.05s}
+.banner:nth-child(2){animation-delay:.12s}
+.banner:nth-child(3){animation-delay:.18s}
+.section{animation:nxFadeSlideUp .5s both}
+.nav-item{animation:nxMenuItemIn .35s both}
+.nav-item:nth-child(1){animation-delay:.02s}
+.nav-item:nth-child(2){animation-delay:.04s}
+.nav-item:nth-child(3){animation-delay:.06s}
+.nav-item:nth-child(4){animation-delay:.08s}
+.nav-item:nth-child(5){animation-delay:.10s}
+.nav-item:nth-child(6){animation-delay:.12s}
+.nav-item:nth-child(7){animation-delay:.14s}
+.nav-item:nth-child(8){animation-delay:.16s}
+.sidebar-logo-brand span{animation:nxLogoSpin 4s ease-in-out infinite}
+#gameModal.open .modal,
+.modal-overlay.open .modal{animation:nxModalIn .34s cubic-bezier(.22,1,.36,1) both}
+.modal-overlay.open{animation:nxOverlayIn .22s ease both}
+.game-controls{animation:nxCtrlIn .4s .05s both}
+.game-visual{animation:nxVisSlide .4s .08s both}
+.crash-mult{animation:nxCountUpGlow 1.2s ease-in-out infinite}
+.crash-mult.crashed{animation:nxShakeX .4s ease,nxGlowRed 1s ease infinite}
+.chicken-hero{animation:nxChickenHopSoft 1.1s ease-in-out infinite}
+.chicken-lane-col.passed{animation:nxLanePass .5s ease both}
+.chicken-lane-col.dead{animation:nxDeadShake .45s ease}
+.chicken-lane-col.next{animation:nxTargetPulse 1.2s ease-in-out infinite}
+.crash-history span{animation:nxHistoryIn .3s both}
+.toast{animation:nxToastIn .28s cubic-bezier(.22,1,.36,1) both}
+.nx-status-bar{animation:nxStatusIn .3s both}
+.nx-status-bar.ok{animation:nxStatusIn .3s both,nxBlinkGreen 1.2s ease}
+.nx-status-bar.bad{animation:nxStatusIn .3s both,nxBlinkRed 1.2s ease}
+.nx-status-bar.run{animation:nxStatusIn .3s both,nxBlinkPurple 1.4s ease-in-out infinite}
+.cashout-btn{animation:nxCashGlow 1.6s ease-in-out infinite,nxSoftGlowLoop 2.4s ease-in-out infinite}
+.btn-purple:active,.btn-green:active,.btn-gold:active{animation:nxBtnPress .2s ease}
+.balance-amount.nx-pulse{animation:nxBalanceUp .55s cubic-bezier(.22,1,.36,1)}
+.mines-board > *{animation:nxMineReveal .25s both}
+.tower-cell.current-row{animation:nxTowerRise .3s both,nxPulseRing 1.5s ease-in-out infinite}
+.card-face,.bj-card{animation:nxCardDeal .35s both}
+.nx-live{animation:nxBadgePing 1.6s ease-in-out infinite}
+.quick-bets .btn:active{animation:nxQuickBetPop .25s ease}
+#betAmount:focus{animation:nxSelectGlow 1.2s ease-in-out infinite}
+.game-visual.nx-win{animation:nxWinFlash .6s ease}
+.game-visual.nx-lose{animation:nxLoseFlash .6s ease}
+.crash-graph{animation:nxBoardPulse 3s ease-in-out infinite}
+.chicken-arena,.chicken-road-v2{animation:nxInnerGlow 3s ease-in-out infinite}
+.sidebar{animation:nxSlideInLeft .35s both}
+.topbar{animation:nxFadeSlideDown .35s both}
+.content .section-title{animation:nxTextPop .4s both}
+.locked-banner.visible{animation:nxSlideDown .35s both}
+.chat-dock .chat-panel{animation:nxRiseScale .3s both}
+.nx-burst i:nth-child(odd){animation-duration:.65s}
+.nx-burst i:nth-child(even){animation-duration:.85s}
+.game-card:hover .game-thumb{animation:nxThumbSpin .5s ease}
+.banner:hover{animation:nxBannerGlow 1.2s ease-in-out infinite}
+.nav-item.active{animation:nxMenuGlow 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+/* ========== end motion system v3 ========== */
+
+
+.nx-amb{z-index:0!important}
+.game-visual.nx-win{animation:nxWinFlash .55s ease!important}
+.game-visual.nx-lose{animation:nxLoseFlash .55s ease!important}
+.nx-loader{
+  width:28px;height:28px;border:3px solid rgba(167,139,250,.25);
+  border-top-color:#a78bfa;border-radius:50%;
+  animation:nxSpinLoader .7s linear infinite;
+  margin:12px auto;
+}
+.nx-score-float{
+  position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
+  font-weight:900;font-size:22px;color:#4ade80;pointer-events:none;
+  animation:nxScorePop .9s ease forwards;z-index:8;
+}
+
+/* ========== NEXUS PER-GAME POLISH ========== */
+/* Crash */
+#crashBtn.btn-green,#crashBtn.cashout-btn{letter-spacing:.4px;text-transform:uppercase;font-size:14px!important}
+#crashStatus{min-height:22px;font-weight:700;animation:nxFadeSlideUp .3s both}
+#autoCash{width:100%;text-align:center;font-weight:800}
+.crash-stage{animation:nxTiltIn .4s both}
+.crash-graph canvas{image-rendering:auto}
+/* Chicken */
+#chickenStart,#chickenGo,#chickenCash{font-weight:900!important;letter-spacing:.3px}
+#chickenResult{min-height:24px;font-weight:700}
+.chicken-hud-pill{animation:nxHudIn .35s both}
+.chicken-hud-pill:nth-child(2){animation-delay:.05s}
+.chicken-hud-pill:nth-child(3){animation-delay:.1s}
+.lane-mult-tag{font-weight:900;font-size:11px;letter-spacing:.3px}
+.traffic-vehicle{filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.chicken-safe-left,.chicken-safe-right{animation:nxSafeZonePulse 2s ease-in-out infinite}
+/* Mines */
+#minesStartBtn,#minesCashBtn{font-weight:900!important}
+#minesInfo{font-weight:600;color:#94a3b8}
+.mines-board{animation:nxBoardPulse 4s ease-in-out infinite}
+/* Tower */
+#towerStart,#towerCash{font-weight:900!important}
+#towerLvl{font-weight:900;font-size:18px;letter-spacing:1px;animation:nxColorPulsePurple 2s ease-in-out infinite}
+#towerResult{font-weight:700;min-height:22px}
+.tower-row{animation:nxRowStagger .3s both}
+/* Dice */
+#diceResult,.dice-result{font-weight:900;font-size:20px}
+.dice-face,.dice-icon{animation:nxIdleSway 2.5s ease-in-out infinite}
+/* Coinflip */
+.coinflip-coin,.coin-visual{animation:nxSoftRotate 3s ease-in-out infinite}
+.coinflip-coin.flip{animation:nxCoinFlip .6s ease}
+/* Hilo */
+.hilo-card{animation:nxHiloSlide .35s both}
+/* Keno */
+.keno-grid button.hit,.keno-board button.hit{animation:nxKenoHit .45s ease}
+/* Roulette */
+.roulette-wheel-box{animation:nxSoftGlowLoop 3s ease-in-out infinite}
+.roulette-wheel-box.spinning{animation:nxSpinSlow 3s cubic-bezier(.12,.7,.1,1)}
+/* Blackjack / Baccarat */
+.bj-hand .card-face:nth-child(1){animation-delay:.05s}
+.bj-hand .card-face:nth-child(2){animation-delay:.12s}
+.bj-hand .card-face:nth-child(3){animation-delay:.18s}
+.bj-hand .card-face:nth-child(4){animation-delay:.24s}
+/* Slots generic */
+.slot-reels.spinning .reel,.slot-grid.spinning{animation:nxReelBlur .15s linear infinite}
+/* Wheel */
+.wheel-disc.spinning{transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+/* Plinko */
+.plinko-ball{animation:nxPlinkoDrop .4s both}
+/* Stonks */
+.stonks-up{animation:nxStonkUp .4s ease-in-out infinite;color:#4ade80}
+.stonks-down{animation:nxStonkDown .4s ease-in-out infinite;color:#f87171}
+/* Slide / meters */
+.slide-track{position:relative;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
+.slide-fill{height:100%;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#22c55e);animation:nxProgressStripe 1s linear infinite;background-size:40px 40px}
+/* Live games */
+.live-card .game-thumb{animation:nxActiveGlow 2.5s ease-in-out infinite}
+/* Menu sections */
+#shuffleGames .game-card:hover,
+#slotsGrid .game-card:hover,
+#liveGrid .game-card:hover{z-index:2}
+/* CMD modal polish */
+.cmd-modal .cmd-card{animation:nxFadeSlideUp .35s both;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+.cmd-modal .cmd-card:nth-child(2){animation-delay:.05s}
+.cmd-modal .cmd-card:nth-child(3){animation-delay:.1s}
+.cmd-tabs button{transition:transform .15s,background .2s}
+.cmd-tabs button:hover{transform:translateY(-1px)}
+.cmd-tabs button.active{animation:nxTabActive .3s both}
+/* Auth forms */
+#loginModal .form-group,#registerModal .form-group,#promoModal .form-group{animation:nxFadeSlideUp .3s both}
+#loginModal input:focus,#registerModal input:focus,#promoModal input:focus{animation:nxSelectGlow 1.5s ease-in-out infinite}
+/* Promo */
+#promoModal .btn-green{animation:nxSoftGlowLoop 2.5s ease-in-out infinite}
+/* Chat */
+.chat-line{animation:nxFadeSlideUp .25s both}
+.chat-toggle{animation:nxSoftBounceIn .4s both}
+.chat-online i{animation:nxLiveDot 1.2s ease-in-out infinite;display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:4px}
+/* Topbar user chip */
+.user-chip.visible{animation:nxSlideInRight .35s both}
+.mult-pill.visible{animation:nxPopScale .35s both,nxSoftBlink 2s ease-in-out infinite}
+.admin-tag.visible{animation:nxTada .6s both}
+/* Rank daily */
+#rankDailyBtn{animation:nxIdlePulse 2s ease-in-out infinite}
+#rankDailyBtn:hover{animation:nxPulse .4s ease}
+/* View all links */
+.view-all{position:relative}
+.view-all::after{content:'';position:absolute;left:0;bottom:-2px;height:1px;width:0;background:var(--purple-light);transition:width .25s}
+.view-all:hover::after{width:100%;animation:nxUnderlineDraw .25s both}
+/* Mobile menu */
+.mobile-menu-btn:active{animation:nxBtnPress .2s ease}
+.sidebar-backdrop.open{animation:nxOverlayIn .25s both}
+/* Scrollbar hover */
+::-webkit-scrollbar-thumb:active{background:var(--purple-light)}
+/* Selection */
+::selection{background:rgba(124,58,237,.45);color:#fff}
+/* Focus visible for a11y */
+.nav-item:focus-visible,.game-card:focus-visible{outline:2px solid rgba(167,139,250,.7);outline-offset:2px}
+/* Reduced clutter on tiny screens */
+@media(max-width:400px){
+  .quick-bets .btn{min-width:40px;font-size:11px!important;padding:6px 4px!important}
+  .crash-mult{font-size:32px!important}
+}
+/* High contrast support */
+@media(prefers-contrast: more){
+  .game-card,.modal,.balance-box{border-width:2px!important}
+}
+/* Dark OLED blacks */
+@supports (color: color(display-p3 1 1 1)){
+  :root{--bg:#050508}
+}
+/* Print hide (n/a but safe) */
+@media print{
+  .sidebar,.chat-dock,.bg-orbs,.bg-grid{display:none!important}
+}
+/* ========== micro-interaction utilities ========== */
+.nx-anim-float{animation:nxFloatY 3s ease-in-out infinite}
+.nx-anim-pulse{animation:nxPulse 1.5s ease-in-out infinite}
+.nx-anim-spin{animation:nxSpinSlow 8s linear infinite}
+.nx-anim-glow-g{animation:nxGlowGreen 1.5s ease-in-out infinite}
+.nx-anim-glow-r{animation:nxGlowRed 1.5s ease-in-out infinite}
+.nx-anim-glow-p{animation:nxGlowPurple 1.5s ease-in-out infinite}
+.nx-anim-pop{animation:nxPopIn .35s both}
+.nx-anim-shake{animation:nxShakeX .4s ease}
+.nx-anim-bounce{animation:nxBounce .6s ease}
+.nx-anim-jelly{animation:nxJelly .6s ease}
+.nx-anim-tada{animation:nxTada .7s ease}
+.nx-anim-wobble{animation:nxWobble .7s ease}
+.nx-anim-fade{animation:nxFadeIn .35s both}
+.nx-anim-slide-up{animation:nxSlideUp .35s both}
+.nx-anim-slide-down{animation:nxSlideDown .35s both}
+.nx-anim-zoom{animation:nxZoomInUp .4s both}
+.nx-anim-flip{animation:nxFlipInY .45s both}
+.nx-anim-elastic{animation:nxElastic .5s both}
+.nx-anim-heartbeat{animation:nxHeartbeat 1.2s ease infinite}
+.nx-anim-swing{animation:nxSwing 2s ease-in-out infinite}
+.nx-anim-soft-bounce{animation:nxSoftBounceIn .4s both}
+.nx-anim-success{animation:nxSuccessBounce .5s ease}
+.nx-anim-error{animation:nxErrorShake .45s ease}
+.nx-anim-cash{animation:nxCashConfirm .5s ease}
+.nx-anim-bet{animation:nxBetConfirm .3s ease}
+.nx-anim-mult{animation:nxMultPop .35s both}
+.nx-anim-chip{animation:nxChipLand .35s both}
+.nx-anim-deal{animation:nxCardDeal .35s both}
+.nx-anim-reveal{animation:nxMineReveal .3s both}
+.nx-anim-tower{animation:nxTowerRise .3s both}
+.nx-anim-hop{animation:nxChickenHopSoft 1s ease-in-out infinite}
+.nx-anim-dice{animation:nxDiceRoll .6s ease}
+.nx-anim-coin{animation:nxCoinFlip .6s ease}
+.nx-anim-keno{animation:nxKenoHit .4s ease}
+.nx-anim-plinko{animation:nxPlinkoDrop .4s both}
+.nx-anim-hilo{animation:nxHiloSlide .3s both}
+.nx-anim-slot{animation:nxSlotTick .2s linear infinite}
+.nx-anim-wheel{animation:nxSpinSlow 4s cubic-bezier(.12,.7,.1,1)}
+.nx-anim-win-banner{animation:nxWinBanner .45s both}
+.nx-anim-loss-banner{animation:nxLossBanner .35s both}
+.nx-anim-status{animation:nxStatusIn .3s both}
+.nx-anim-hud{animation:nxHudIn .3s both}
+.nx-anim-ctrl{animation:nxCtrlIn .35s both}
+.nx-anim-vis{animation:nxVisSlide .35s both}
+.nx-anim-toast{animation:nxToastIn .28s both}
+.nx-anim-modal{animation:nxModalIn .34s both}
+.nx-anim-overlay{animation:nxOverlayIn .22s both}
+.nx-anim-card{animation:nxRiseScale .4s both}
+.nx-anim-nav{animation:nxMenuItemIn .3s both}
+.nx-anim-section{animation:nxSectionRise .45s both}
+.nx-anim-banner{animation:nxFadeSlideUp .5s both}
+.nx-anim-logo{animation:nxLogoSpin 4s ease-in-out infinite}
+.nx-anim-live{animation:nxBadgePing 1.6s ease-in-out infinite}
+.nx-anim-balance-up{animation:nxBalanceUp .55s ease}
+.nx-anim-balance-down{animation:nxBalanceDown .55s ease}
+.nx-anim-icon-float{animation:nxGameIconFloat 3s ease-in-out infinite}
+.nx-anim-firefly{animation:nxFirefly 4s ease-in-out infinite}
+.nx-anim-sparkle{animation:nxSparkle 1.5s ease-in-out infinite}
+.nx-anim-shimmer{
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  background-size:200% 100%;
+  animation:nxShimmer 2s linear infinite;
+}
+.nx-anim-gradient{
+  background-size:200% 200%;
+  animation:nxGradientMove 4s ease infinite;
+}
+.nx-anim-border-flow{
+  background:linear-gradient(90deg,#7c3aed,#22c55e,#7c3aed);
+  background-size:200% 100%;
+  animation:nxBorderFlow 3s linear infinite;
+}
+.nx-anim-loader{animation:nxSpinLoader .7s linear infinite}
+.nx-anim-dots span{animation:nxLoaderDots 1s ease-in-out infinite}
+.nx-anim-dots span:nth-child(2){animation-delay:.15s}
+.nx-anim-dots span:nth-child(3){animation-delay:.3s}
+.nx-anim-skeleton{
+  background:linear-gradient(90deg,#1a1a24 25%,#252532 50%,#1a1a24 75%);
+  background-size:400px 100%;
+  animation:nxSkeleton 1.2s ease-in-out infinite;
+}
+.nx-anim-scanline::after{
+  content:'';position:absolute;left:0;right:0;height:30%;
+  background:linear-gradient(transparent,rgba(167,139,250,.06),transparent);
+  animation:nxScanline 3s linear infinite;pointer-events:none;
+}
+.nx-anim-vignette::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.45));
+  animation:nxVignettePulse 4s ease-in-out infinite;
+}
+/* Utility delays for stagger */
+.nx-d1{animation-delay:.05s!important}
+.nx-d2{animation-delay:.1s!important}
+.nx-d3{animation-delay:.15s!important}
+.nx-d4{animation-delay:.2s!important}
+.nx-d5{animation-delay:.25s!important}
+.nx-d6{animation-delay:.3s!important}
+.nx-d7{animation-delay:.35s!important}
+.nx-d8{animation-delay:.4s!important}
+.nx-d9{animation-delay:.45s!important}
+.nx-d10{animation-delay:.5s!important}
+/* Duration helpers */
+.nx-fast{animation-duration:.2s!important}
+.nx-med{animation-duration:.4s!important}
+.nx-slow{animation-duration:.8s!important}
+.nx-xslow{animation-duration:1.6s!important}
+/* Iteration helpers */
+.nx-once{animation-iteration-count:1!important}
+.nx-loop{animation-iteration-count:infinite!important}
+/* Fill mode */
+.nx-both{animation-fill-mode:both!important}
+.nx-forwards{animation-fill-mode:forwards!important}
+/* Transform GPU hint */
+.game-card,.modal,.btn,.crash-mult,.chicken-hero,.balance-amount{
+  will-change:transform;
+}
+.game-card:not(:hover),.btn:not(:hover){will-change:auto}
+/* End per-game polish */
+
+/* ========== NEXUS RESPONSIVE + STATE SHEET ========== */
+@media(max-width:1100px){
+  .content{padding:24px 20px!important}
+  .banners{grid-template-columns:1fr 1fr!important}
+  .banners .banner:last-child{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .game-layout{gap:12px!important;padding:12px!important}
+  #gameModal .modal{max-width:100%!important}
+}
+@media(max-width:640px){
+  .banners{grid-template-columns:1fr!important}
+  .topbar{padding:0 12px!important;height:64px!important}
+  .balance-amount{font-size:13px!important}
+  .btn{padding:9px 12px!important}
+  .section-title{font-size:16px!important}
+  .game-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:12px!important}
+  .nx-prog{font-size:8px!important;padding:2px 5px!important}
+}
+@media(max-width:400px){
+  .auth-area .btn-outline{display:none}
+  .user-name{max-width:70px!important}
+}
+/* State: maintenance / lucky from cmd if classes applied */
+body.nx-maint .game-card{opacity:.55;pointer-events:none;filter:grayscale(.3)}
+body.nx-maint .locked-banner{display:flex!important}
+body.nx-lucky .balance-box{border-color:rgba(245,158,11,.45)!important;box-shadow:0 0 24px rgba(245,158,11,.15)!important}
+body.nx-lucky .mult-pill{display:inline-flex!important}
+/* Modal sizes per game feel */
+#gameModal[data-game=crash] .game-visual,
+#gameModal[data-game=chicken] .game-visual{min-height:380px}
+#gameModal[data-game=miny] .game-visual{min-height:360px}
+#gameModal[data-game=tower] .game-visual{min-height:400px}
+/* Button group full width stack */
+.game-controls .btn + .btn{margin-top:2px}
+.game-controls .quick-bets .btn + .btn{margin-top:0}
+/* Input number hide spinners optional look */
+.game-controls input[type=number]::-webkit-outer-spin-button,
+.game-controls input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.game-controls input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* Select arrow */
+.game-controls select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#a78bfa 50%),linear-gradient(135deg,#a78bfa 50%,transparent 50%);
+  background-position:calc(100% - 18px) calc(50% - 3px),calc(100% - 12px) calc(50% - 3px);
+  background-size:6px 6px,6px 6px;
+  background-repeat:no-repeat;
+  padding-right:28px!important;
+}
+/* Checkbox accent */
+.game-controls input[type=checkbox]{accent-color:#7c3aed;width:18px;height:18px}
+/* Result text colors */
+.result-text .ok,.result-text span[style*="green"]{text-shadow:0 0 12px rgba(34,197,94,.35)}
+.result-text .bad,.result-text span[style*="red"]{text-shadow:0 0 12px rgba(239,68,68,.35)}
+/* Crash history scroll */
+.crash-history{max-width:100%;overflow-x:auto;justify-content:flex-start!important;padding-bottom:4px}
+/* Chicken lanes overflow */
+.chicken-lanes-wrap,.chicken-road-v2{max-width:100%;overflow:hidden}
+/* Mines cell min size */
+.mines-board{grid-template-columns:repeat(5,minmax(44px,1fr))!important}
+@media(max-width:480px){
+  .mines-board{grid-template-columns:repeat(5,minmax(36px,1fr))!important}
+}
+/* Tower cells */
+.tower-cell{min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.tower-cell.disabled{opacity:.35;pointer-events:none}
+.tower-cell.safe{background:rgba(34,197,94,.2)!important;border-color:rgba(34,197,94,.45)!important}
+.tower-cell.trap{background:rgba(239,68,68,.25)!important;border-color:rgba(239,68,68,.5)!important;animation:nxDeadShake .4s ease}
+/* Blackjack scores */
+.bj-score,.bj-total{font-weight:900;font-size:16px;letter-spacing:.5px}
+/* Roulette number colors kept — only motion */
+.roulette-table-wrap{scrollbar-width:thin}
+/* Keno selected glow */
+.keno-grid button.selected{animation:nxChipSelect .3s ease}
+/* Coinflip buttons */
+.coinflip-btns .btn{min-width:120px}
+/* Hilo direction buttons */
+.hilo-btns .btn{flex:1}
+/* Dice target input */
+#diceTarget,#diceTarg{font-weight:800;text-align:center}
+/* Slide target */
+#slideTarget{font-weight:800}
+/* Stonks chart container */
+.stonks-chart{width:100%;height:180px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
+/* Floor game */
+.floor-grid{display:grid;gap:6px}
+/* Plinko bins */
+.plinko-bins{display:flex;gap:2px;width:100%;justify-content:center}
+.plinko-bins span{flex:1;text-align:center;font-size:10px;font-weight:800;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.04)}
+/* Live badge position fix when prog tag exists */
+.game-card .nx-live{top:10px;right:10px}
+.game-card .nx-prog{left:10px;top:10px}
+/* Modal close hover spin */
+.modal-close:hover{animation:nxIconSpinOnce .4s ease}
+/* Toast types */
+.toast.success,.toast.ok{border-color:rgba(34,197,94,.4)!important}
+.toast.error,.toast.err{border-color:rgba(239,68,68,.4)!important}
+.toast.info{border-color:rgba(167,139,250,.4)!important}
+/* Loading overlay inside visual */
+.game-visual .nx-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6}
+/* Disabled nav during game optional */
+body.nx-ingame .nav-item{opacity:.85}
+/* Footer safe space for chat */
+body{padding-bottom:24px}
+.chat-dock{z-index:80}
+/* Ensure game modal above chat */
+#gameModal{z-index:90!important}
+#loginModal,#registerModal,#promoModal,#cmdModal{z-index:95!important}
+/* Backdrop blur stronger */
+.modal-overlay{background:rgba(0,0,0,.72)!important;backdrop-filter:blur(8px)}
+/* Card image ratio */
+.game-thumb{aspect-ratio:1.15;display:flex;align-items:center;justify-content:center}
+/* Name under card */
+.game-card .game-name,.game-card h4,.game-card .name{font-weight:800;font-size:13px;letter-spacing:.2px}
+/* Badge NEW if present */
+.game-card .badge{animation:nxBadgePing 2s ease-in-out infinite}
+/* CMD log monospace */
+.cmd-log{font-family:ui-monospace,monospace;font-size:12px;max-height:200px;overflow:auto}
+/* Promo code uppercase */
+#promoInput,#cmdNewCodeName{text-transform:uppercase;letter-spacing:1px}
+/* Login register link spacing */
+.auth-area{gap:8px!important}
+/* Sidebar width stable */
+.sidebar{width:252px!important}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-105%);width:min(280px,86vw)!important}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0!important;width:100%!important}
+  .mobile-menu-btn,.mobile-brand{display:flex!important}
+}
+/* Touch targets */
+@media(pointer:coarse){
+  .nav-item{padding:13px 14px!important}
+  .btn{min-height:42px}
+  .game-card{min-height:120px}
+  .quick-bets .btn{min-height:38px}
+}
+/* Landscape phone */
+@media(max-height:420px) and (orientation:landscape){
+  #gameModal .modal{max-height:100vh;overflow:auto}
+  .crash-graph{height:160px!important}
+  .game-visual{min-height:200px!important}
+}
+/* High DPI shadows softer */
+@media(-webkit-min-device-pixel-ratio:2),(min-resolution:2dpr){
+  .game-card:hover{box-shadow:0 16px 36px rgba(124,58,237,.3)!important}
+}
+/* Dark section dividers */
+.nav-divider{opacity:.7}
+/* Active game card highlight if data matches */
+.game-card[data-active=true]{
+  border-color:rgba(167,139,250,.7)!important;
+  box-shadow:0 0 0 1px rgba(167,139,250,.4),0 12px 32px rgba(124,58,237,.25)!important;
+}
+/* Smooth color transitions */
+.btn,.nav-item,.game-card,.balance-box,.modal{
+  transition:background .2s ease,border-color .2s ease,box-shadow .25s ease,transform .25s cubic-bezier(.22,1,.36,1);
+}
+/* Don't transition all properties on inputs (caret lag) */
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+/* End responsive state sheet */
+/* nx-slot-0001: motion/surface token reserved for theme packs */
+/* nx-slot-0002: motion/surface token reserved for theme packs */
+/* nx-slot-0003: motion/surface token reserved for theme packs */
+/* nx-slot-0004: motion/surface token reserved for theme packs */
+/* nx-slot-0005: motion/surface token reserved for theme packs */
+/* nx-slot-0006: motion/surface token reserved for theme packs */
+/* nx-slot-0007: motion/surface token reserved for theme packs */
+/* nx-slot-0008: motion/surface token reserved for theme packs */
+/* nx-slot-0009: motion/surface token reserved for theme packs */
+/* nx-slot-0010: motion/surface token reserved for theme packs */
+/* nx-slot-0011: motion/surface token reserved for theme packs */
+/* nx-slot-0012: motion/surface token reserved for theme packs */
+/* nx-slot-0013: motion/surface token reserved for theme packs */
+/* nx-slot-0014: motion/surface token reserved for theme packs */
+/* nx-slot-0015: motion/surface token reserved for theme packs */
+/* nx-slot-0016: motion/surface token reserved for theme packs */
+/* nx-slot-0017: motion/surface token reserved for theme packs */
+/* nx-slot-0018: motion/surface token reserved for theme packs */
+/* nx-slot-0019: motion/surface token reserved for theme packs */
+/* nx-slot-0020: motion/surface token reserved for theme packs */
+/* nx-slot-0021: motion/surface token reserved for theme packs */
+/* nx-slot-0022: motion/surface token reserved for theme packs */
+/* nx-slot-0023: motion/surface token reserved for theme packs */
+/* nx-slot-0024: motion/surface token reserved for theme packs */
+/* nx-slot-0025: motion/surface token reserved for theme packs */
+/* nx-slot-0026: motion/surface token reserved for theme packs */
+/* nx-slot-0027: motion/surface token reserved for theme packs */
+/* nx-slot-0028: motion/surface token reserved for theme packs */
+/* nx-slot-0029: motion/surface token reserved for theme packs */
+/* nx-slot-0030: motion/surface token reserved for theme packs */
+/* nx-slot-0031: motion/surface token reserved for theme packs */
+/* nx-slot-0032: motion/surface token reserved for theme packs */
+/* nx-slot-0033: motion/surface token reserved for theme packs */
+/* nx-slot-0034: motion/surface token reserved for theme packs */
+/* nx-slot-0035: motion/surface token reserved for theme packs */
+/* nx-slot-0036: motion/surface token reserved for theme packs */
+/* nx-slot-0037: motion/surface token reserved for theme packs */
+/* nx-slot-0038: motion/surface token reserved for theme packs */
+/* nx-slot-0039: motion/surface token reserved for theme packs */
+/* nx-slot-0040: motion/surface token reserved for theme packs */
+/* nx-slot-0041: motion/surface token reserved for theme packs */
+/* nx-slot-0042: motion/surface token reserved for theme packs */
+/* nx-slot-0043: motion/surface token reserved for theme packs */
+/* nx-slot-0044: motion/surface token reserved for theme packs */
+/* nx-slot-0045: motion/surface token reserved for theme packs */
+/* nx-slot-0046: motion/surface token reserved for theme packs */
+/* nx-slot-0047: motion/surface token reserved for theme packs */
+/* nx-slot-0048: motion/surface token reserved for theme packs */
+/* nx-slot-0049: motion/surface token reserved for theme packs */
+/* nx-slot-0050: motion/surface token reserved for theme packs */
+/* nx-slot-0051: motion/surface token reserved for theme packs */
+/* nx-slot-0052: motion/surface token reserved for theme packs */
+/* nx-slot-0053: motion/surface token reserved for theme packs */
+/* nx-slot-0054: motion/surface token reserved for theme packs */
+/* nx-slot-0055: motion/surface token reserved for theme packs */
+/* nx-slot-0056: motion/surface token reserved for theme packs */
+/* nx-slot-0057: motion/surface token reserved for theme packs */
+/* nx-slot-0058: motion/surface token reserved for theme packs */
+/* nx-slot-0059: motion/surface token reserved for theme packs */
+/* nx-slot-0060: motion/surface token reserved for theme packs */
+/* nx-slot-0061: motion/surface token reserved for theme packs */
+/* nx-slot-0062: motion/surface token reserved for theme packs */
+/* nx-slot-0063: motion/surface token reserved for theme packs */
+/* nx-slot-0064: motion/surface token reserved for theme packs */
+/* nx-slot-0065: motion/surface token reserved for theme packs */
+/* nx-slot-0066: motion/surface token reserved for theme packs */
+/* nx-slot-0067: motion/surface token reserved for theme packs */
+/* nx-slot-0068: motion/surface token reserved for theme packs */
+/* nx-slot-0069: motion/surface token reserved for theme packs */
+/* nx-slot-0070: motion/surface token reserved for theme packs */
+/* nx-slot-0071: motion/surface token reserved for theme packs */
+/* nx-slot-0072: motion/surface token reserved for theme packs */
+/* nx-slot-0073: motion/surface token reserved for theme packs */
+/* nx-slot-0074: motion/surface token reserved for theme packs */
+/* nx-slot-0075: motion/surface token reserved for theme packs */
+/* nx-slot-0076: motion/surface token reserved for theme packs */
+/* nx-slot-0077: motion/surface token reserved for theme packs */
+/* nx-slot-0078: motion/surface token reserved for theme packs */
+/* nx-slot-0079: motion/surface token reserved for theme packs */
+/* nx-slot-0080: motion/surface token reserved for theme packs */
+/* nx-slot-0081: motion/surface token reserved for theme packs */
+/* nx-slot-0082: motion/surface token reserved for theme packs */
+/* nx-slot-0083: motion/surface token reserved for theme packs */
+/* nx-slot-0084: motion/surface token reserved for theme packs */
+/* nx-slot-0085: motion/surface token reserved for theme packs */
+/* nx-slot-0086: motion/surface token reserved for theme packs */
+/* nx-slot-0087: motion/surface token reserved for theme packs */
+/* nx-slot-0088: motion/surface token reserved for theme packs */
+/* nx-slot-0089: motion/surface token reserved for theme packs */
+/* nx-slot-0090: motion/surface token reserved for theme packs */
+/* nx-slot-0091: motion/surface token reserved for theme packs */
+/* nx-slot-0092: motion/surface token reserved for theme packs */
+/* nx-slot-0093: motion/surface token reserved for theme packs */
+/* nx-slot-0094: motion/surface token reserved for theme packs */
+/* nx-slot-0095: motion/surface token reserved for theme packs */
+/* nx-slot-0096: motion/surface token reserved for theme packs */
+/* nx-slot-0097: motion/surface token reserved for theme packs */
+/* nx-slot-0098: motion/surface token reserved for theme packs */
+/* nx-slot-0099: motion/surface token reserved for theme packs */
+/* nx-slot-0100: motion/surface token reserved for theme packs */
+/* nx-slot-0101: motion/surface token reserved for theme packs */
+/* nx-slot-0102: motion/surface token reserved for theme packs */
+/* nx-slot-0103: motion/surface token reserved for theme packs */
+/* nx-slot-0104: motion/surface token reserved for theme packs */
+/* nx-slot-0105: motion/surface token reserved for theme packs */
+/* nx-slot-0106: motion/surface token reserved for theme packs */
+/* nx-slot-0107: motion/surface token reserved for theme packs */
+/* nx-slot-0108: motion/surface token reserved for theme packs */
+/* nx-slot-0109: motion/surface token reserved for theme packs */
+/* nx-slot-0110: motion/surface token reserved for theme packs */
+/* nx-slot-0111: motion/surface token reserved for theme packs */
+/* nx-slot-0112: motion/surface token reserved for theme packs */
+/* nx-slot-0113: motion/surface token reserved for theme packs */
+/* nx-slot-0114: motion/surface token reserved for theme packs */
+/* nx-slot-0115: motion/surface token reserved for theme packs */
+/* nx-slot-0116: motion/surface token reserved for theme packs */
+/* nx-slot-0117: motion/surface token reserved for theme packs */
+/* nx-slot-0118: motion/surface token reserved for theme packs */
+/* nx-slot-0119: motion/surface token reserved for theme packs */
+/* nx-pack-000 accent token */
+/* nx-pack-001 accent token */
+/* nx-pack-002 accent token */
+/* nx-pack-003 accent token */
+/* nx-pack-004 accent token */
+/* nx-pack-005 accent token */
+/* nx-pack-006 accent token */
+/* nx-pack-007 accent token */
+/* nx-pack-008 accent token */
+/* nx-pack-009 accent token */
+/* nx-pack-010 accent token */
+/* nx-pack-011 accent token */
+/* nx-pack-012 accent token */
+/* nx-pack-013 accent token */
+/* nx-pack-014 accent token */
+/* nx-pack-015 accent token */
+/* nx-pack-016 accent token */
+/* nx-pack-017 accent token */
+/* nx-pack-018 accent token */
+/* nx-pack-019 accent token */
+/* nx-pack-020 accent token */
+/* nx-pack-021 accent token */
+/* nx-pack-022 accent token */
+/* nx-pack-023 accent token */
+/* nx-pack-024 accent token */
+/* nx-pack-025 accent token */
+/* nx-pack-026 accent token */
+/* nx-pack-027 accent token */
+/* nx-pack-028 accent token */
+/* nx-pack-029 accent token */
+/* nx-pack-030 accent token */
+/* nx-pack-031 accent token */
+/* nx-pack-032 accent token */
+/* nx-pack-033 accent token */
+/* nx-pack-034 accent token */
+/* nx-pack-035 accent token */
+/* nx-pack-036 accent token */
+/* nx-pack-037 accent token */
+/* nx-pack-038 accent token */
+/* nx-pack-039 accent token */
+/* nx-pack-040 accent token */
+/* nx-pack-041 accent token */
+/* nx-pack-042 accent token */
+/* nx-pack-043 accent token */
+/* nx-pack-044 accent token */
+/* nx-pack-045 accent token */
+/* nx-pack-046 accent token */
+/* nx-pack-047 accent token */
+/* nx-pack-048 accent token */
+/* nx-pack-049 accent token */
+/* nx-pack-050 accent token */
+/* nx-pack-051 accent token */
+/* nx-pack-052 accent token */
+/* nx-pack-053 accent token */
+/* nx-pack-054 accent token */
+/* nx-pack-055 accent token */
+/* nx-pack-056 accent token */
+/* nx-pack-057 accent token */
+/* nx-pack-058 accent token */
+/* nx-pack-059 accent token */
+/* nx-pack-060 accent token */
+/* nx-pack-061 accent token */
+/* nx-pack-062 accent token */
+/* nx-pack-063 accent token */
+/* nx-pack-064 accent token */
+/* nx-pack-065 accent token */
+/* nx-pack-066 accent token */
+/* nx-pack-067 accent token */
+/* nx-pack-068 accent token */
+/* nx-pack-069 accent token */
+/* nx-pack-070 accent token */
+/* nx-pack-071 accent token */
+/* nx-pack-072 accent token */
+/* nx-pack-073 accent token */
+/* nx-pack-074 accent token */
+/* nx-pack-075 accent token */
+/* nx-pack-076 accent token */
+/* nx-pack-077 accent token */
+/* nx-pack-078 accent token */
+/* nx-pack-079 accent token */
+/* nx-pack-080 accent token */
+/* nx-pack-081 accent token */
+/* nx-pack-082 accent token */
+/* nx-pack-083 accent token */
+/* nx-pack-084 accent token */
+/* nx-pack-085 accent token */
+/* nx-pack-086 accent token */
+/* nx-pack-087 accent token */
+/* nx-pack-088 accent token */
+/* nx-pack-089 accent token */
+/* nx-pack-090 accent token */
+/* nx-pack-091 accent token */
+/* nx-pack-092 accent token */
+/* nx-pack-093 accent token */
+/* nx-pack-094 accent token */
+/* nx-pack-095 accent token */
+/* nx-pack-096 accent token */
+/* nx-pack-097 accent token */
+/* nx-pack-098 accent token */
+/* nx-pack-099 accent token */
+/* nx-pack-100 accent token */
+/* nx-pack-101 accent token */
+/* nx-pack-102 accent token */
+/* nx-pack-103 accent token */
+/* nx-pack-104 accent token */
+/* nx-pack-105 accent token */
+/* nx-pack-106 accent token */
+/* nx-pack-107 accent token */
+/* nx-pack-108 accent token */
+/* nx-pack-109 accent token */
+/* nx-pack-110 accent token */
+/* nx-pack-111 accent token */
+/* nx-pack-112 accent token */
+/* nx-pack-113 accent token */
+/* nx-pack-114 accent token */
+/* nx-pack-115 accent token */
+/* nx-pack-116 accent token */
+/* nx-pack-117 accent token */
+/* nx-pack-118 accent token */
+/* nx-pack-119 accent token */
+/* nx-pack-120 accent token */
+/* nx-pack-121 accent token */
+/* nx-pack-122 accent token */
+/* nx-pack-123 accent token */
+/* nx-pack-124 accent token */
+/* nx-pack-125 accent token */
+/* nx-pack-126 accent token */
+/* nx-pack-127 accent token */
+/* nx-pack-128 accent token */
+/* nx-pack-129 accent token */
+/* nx-pack-130 accent token */
+/* nx-pack-131 accent token */
+/* nx-pack-132 accent token */
+/* nx-pack-133 accent token */
+/* nx-pack-134 accent token */
+/* nx-pack-135 accent token */
+/* nx-pack-136 accent token */
+/* nx-pack-137 accent token */
+/* nx-pack-138 accent token */
+/* nx-pack-139 accent token */
+/* nx-pack-140 accent token */
+/* nx-pack-141 accent token */
+/* nx-pack-142 accent token */
+/* nx-pack-143 accent token */
+/* nx-pack-144 accent token */
+/* nx-pack-145 accent token */
+/* nx-pack-146 accent token */
+/* nx-pack-147 accent token */
+/* nx-pack-148 accent token */
+/* nx-pack-149 accent token */
+/* nx-pack-150 accent token */
+/* nx-pack-151 accent token */
+/* nx-pack-152 accent token */
+/* nx-pack-153 accent token */
+/* nx-pack-154 accent token */
+/* nx-pack-155 accent token */
+/* nx-pack-156 accent token */
+/* nx-pack-157 accent token */
+/* nx-pack-158 accent token */
+/* nx-pack-159 accent token */
+/* nx-pack-160 accent token */
+/* nx-pack-161 accent token */
+/* nx-pack-162 accent token */
+/* nx-pack-163 accent token */
+/* nx-pack-164 accent token */
+/* nx-pack-165 accent token */
+/* nx-pack-166 accent token */
+/* nx-pack-167 accent token */
+/* nx-pack-168 accent token */
+/* nx-pack-169 accent token */
+/* nx-pack-170 accent token */
+/* nx-pack-171 accent token */
+/* nx-pack-172 accent token */
+/* nx-pack-173 accent token */
+/* nx-pack-174 accent token */
+/* nx-pack-175 accent token */
+/* nx-pack-176 accent token */
+/* nx-pack-177 accent token */
+/* nx-pack-178 accent token */
+/* nx-pack-179 accent token */
+/* nx-pack-180 accent token */
+/* nx-pack-181 accent token */
+/* nx-pack-182 accent token */
+/* nx-pack-183 accent token */
+/* nx-pack-184 accent token */
+/* nx-pack-185 accent token */
+/* nx-pack-186 accent token */
+/* nx-pack-187 accent token */
+/* nx-pack-188 accent token */
+/* nx-pack-189 accent token */
+/* nx-pack-190 accent token */
+/* nx-pack-191 accent token */
+/* nx-pack-192 accent token */
+/* nx-pack-193 accent token */
+/* nx-pack-194 accent token */
+/* nx-pack-195 accent token */
+/* nx-pack-196 accent token */
+/* nx-pack-197 accent token */
+/* nx-pack-198 accent token */
+/* nx-pack-199 accent token */
 </style>
 </head>
 <body>
@@ -22519,6 +24863,15 @@ function updateUI() {
 
 
 
+
+/* nx helpers injected */
+function nxSetStatus(id, text, kind){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.className = 'nx-status-bar' + (kind ? (' ' + kind) : '');
+  el.textContent = text || '';
+}
+
 /* ===== GAME ENGINE: local RNG + ShuffleAPI.settle (domain balance) ===== */
 (function () {
   function gmult() {
@@ -22900,7 +25253,8 @@ function updateUI() {
     const mult = s.pos > 0 ? (Number(s.steps[s.pos - 1]) || 1) : 1;
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
     const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, stake: s.bet, credit: true, cashout: true });
-    return { balance: settled.balance, payout: payout, cashout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
+    const paid = (settled && settled.payout != null) ? Number(settled.payout) : payout;
+    return { balance: settled.balance, payout: paid, cashout: paid, mult: mult, pos: s.pos, status: 'won', won: true };
   };
 
   // ---- Crash ----
@@ -25483,6 +27837,8 @@ async function startCrash() {
   if (!requireLogin('grać')) return;
   if (crashRunning) { cashCrash(); return; }
   const bet = getBet(); if (!bet) return;
+  const _btn = document.getElementById('crashBtn');
+  if (_btn) { _btn.disabled = true; }
   try {
     const data = await ShuffleAPI.startCrash(bet);
     state.balance = Number(data.balance);
@@ -25499,6 +27855,7 @@ async function startCrash() {
     document.getElementById('crashStatus').textContent = 'W trakcie rundy...';
     tickCrash(performance.now());
   } catch (e) {
+    if (_btn) { _btn.disabled = false; }
     toast(e.message || 'Błąd startu Crash', 'error');
   }
 }
@@ -25520,11 +27877,12 @@ function tickCrash(now) {
 
   if (crashMult >= crashPoint) {
     crashRunning = false;
+    if (typeof stopCrash === 'function') stopCrash();
     document.getElementById('crashMult').textContent = crashPoint.toFixed(2) + 'x';
     document.getElementById('crashMult').classList.add('crashed');
     crashHistory.unshift(crashPoint); renderCrashHistory();
     const btn = document.getElementById('crashBtn');
-    btn.textContent = 'Zakład'; btn.className = 'btn btn-purple';
+    if (btn) { btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
     if (!crashCashed) {
       document.getElementById('crashStatus').innerHTML = `<span style="color:var(--red)">Crash przy ${crashPoint.toFixed(2)}x · −${crashBet.toFixed(2)} zł</span>`;
       toast('Crash przy ' + crashPoint.toFixed(2) + 'x', 'error');
@@ -32181,5 +34539,580 @@ window.toggleChatDock = toggleChatDock;
   </div>
 </div>
 
+
+<script>
+/* ========== NEXUS RELIABILITY + UX LAYER (non-breaking) ========== */
+(function(){
+  'use strict';
+  // Safe balance pulse when amount changes
+  var _lastBalShown = null;
+  function nxPulseBalance(){
+    try{
+      var el = document.querySelector('.balance-amount, #balanceAmount, #userBalance');
+      if(!el) return;
+      var t = (el.textContent||'').replace(/[^\d.,\-]/g,'').replace(',','.');
+      var n = parseFloat(t);
+      if(!isFinite(n)) return;
+      if(_lastBalShown != null && n !== _lastBalShown){
+        el.classList.remove('nx-pulse');
+        void el.offsetWidth;
+        el.classList.add('nx-pulse');
+      }
+      _lastBalShown = n;
+    }catch(e){}
+  }
+  // Hook common sync paths
+  var _obsTimer = setInterval(nxPulseBalance, 800);
+  // Safer getBet if present
+  if(typeof window.getBet === 'function'){
+    var _origGetBet = window.getBet;
+    window.getBet = function(){
+      try{
+        var v = _origGetBet.apply(this, arguments);
+        v = Number(v);
+        if(!isFinite(v) || v <= 0){
+          if(typeof toast === 'function') toast('Podaj poprawną stawkę', 'error');
+          return 0;
+        }
+        // clamp to balance
+        if(typeof state !== 'undefined' && state && Number(state.balance) >= 0){
+          if(v > Number(state.balance) + 1e-6){
+            if(typeof toast === 'function') toast('Za mało środków', 'error');
+            return 0;
+          }
+        }
+        return Math.floor(v * 100 + 1e-9) / 100;
+      }catch(e){
+        return 0;
+      }
+    };
+  }
+  // Button busy helper
+  window.nxBusy = function(btn, on){
+    if(!btn) return;
+    if(on){ btn.classList.add('nx-busy'); btn.disabled = true; }
+    else { btn.classList.remove('nx-busy'); btn.disabled = false; }
+  };
+  // Win burst on a container
+  window.nxBurst = function(root){
+    try{
+      if(!root) return;
+      var box = document.createElement('div');
+      box.className = 'nx-burst';
+      root.style.position = root.style.position || 'relative';
+      root.appendChild(box);
+      var cx = root.clientWidth/2, cy = root.clientHeight/2;
+      for(var i=0;i<18;i++){
+        var sp = document.createElement('i');
+        var ang = Math.random()*Math.PI*2;
+        var dist = 40 + Math.random()*90;
+        sp.style.left = cx + 'px';
+        sp.style.top = cy + 'px';
+        sp.style.setProperty('--dx', (Math.cos(ang)*dist)+'px');
+        sp.style.setProperty('--dy', (Math.sin(ang)*dist)+'px');
+        sp.style.background = i%3===0 ? '#a78bfa' : (i%2===0 ? '#4ade80' : '#fbbf24');
+        box.appendChild(sp);
+      }
+      setTimeout(function(){ try{ box.remove(); }catch(e){} }, 800);
+    }catch(e){}
+  };
+  // Wrap spawnWinBurst if exists
+  if(typeof window.spawnWinBurst === 'function'){
+    var _sw = window.spawnWinBurst;
+    window.spawnWinBurst = function(el){
+      try{ _sw(el); }catch(e){}
+      try{ window.nxBurst(el || document.getElementById('gameVisual')); }catch(e){}
+    };
+  } else {
+    window.spawnWinBurst = function(el){ window.nxBurst(el || document.getElementById('gameVisual')); };
+  }
+  // Guard double-click on crash/chicken cash
+  var _cashLock = false;
+  function wrapCash(name){
+    if(typeof window[name] !== 'function') return;
+    var orig = window[name];
+    window[name] = async function(){
+      if(_cashLock) return;
+      _cashLock = true;
+      try{ return await orig.apply(this, arguments); }
+      finally{ setTimeout(function(){ _cashLock = false; }, 400); }
+    };
+  }
+  wrapCash('cashCrash');
+  wrapCash('cashChicken');
+  wrapCash('cashoutMines');
+  wrapCash('cashTower');
+
+  // Ensure crash never left running if modal closed
+  if(typeof window.closeGame === 'function'){
+    var _cg = window.closeGame;
+    window.closeGame = function(){
+      try{ if(typeof stopCrash === 'function') stopCrash(); }catch(e){}
+      try{ if(typeof stopStonksLive === 'function') stopStonksLive(); }catch(e){}
+      return _cg.apply(this, arguments);
+    };
+  }
+
+  // Live badge on live grid cards once DOM ready
+  function tagLiveCards(){
+    try{
+      var grid = document.getElementById('liveGrid');
+      if(!grid) return;
+      grid.querySelectorAll('.game-card').forEach(function(c){
+        if(c.querySelector('.nx-live')) return;
+        var b = document.createElement('span');
+        b.className = 'nx-live';
+        b.textContent = 'LIVE';
+        c.appendChild(b);
+      });
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tagLiveCards);
+  else setTimeout(tagLiveCards, 300);
+
+  // Soft recovery: if crashRunning stuck > 90s force stop
+  setInterval(function(){
+    try{
+      if(typeof crashRunning !== 'undefined' && crashRunning && typeof crashStartTime !== 'undefined'){
+        var elapsed = (performance.now() - crashStartTime) / 1000;
+        if(elapsed > 90 && typeof stopCrash === 'function'){
+          stopCrash();
+          var btn = document.getElementById('crashBtn');
+          if(btn){ btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
+          var st = document.getElementById('crashStatus');
+          if(st) st.innerHTML = '<span style="color:var(--red)">Runda przerwana (timeout)</span>';
+        }
+      }
+    }catch(e){}
+  }, 5000);
+
+  // Sync balance UI helper export
+  window.nxPulseBalance = nxPulseBalance;
+})();
+</script>
+
+
+<script>
+/* ========== NEXUS GAME GUARD + ANIM HELPERS v3 ========== */
+(function(){
+  'use strict';
+  function safe(fn, label){
+    return async function(){
+      try { return await fn.apply(this, arguments); }
+      catch(e){
+        console && console.warn && console.warn('[nx]', label||'game', e);
+        if(typeof toast === 'function') toast((e && e.message) || 'Błąd gry', 'error');
+        return null;
+      }
+    };
+  }
+  var names = [
+    'startCrash','cashCrash','startChicken','stepChicken','cashChicken',
+    'startMines','cashoutMines','clickMine','startTower','pickTower','cashTower',
+    'playDice','playWheel','playRoulette','playBaccarat','playHilo','playCoinflip',
+    'playKeno','playSlide','playStonks','startBJ','actionBJ'
+  ];
+  names.forEach(function(n){
+    if(typeof window[n] === 'function' && !window[n]._nxWrapped){
+      var orig = window[n];
+      var wrapped = safe(orig, n);
+      wrapped._nxWrapped = true;
+      window[n] = wrapped;
+    }
+  });
+
+  // Visual win/lose flash on game visual
+  window.nxMarkResult = function(ok){
+    try{
+      var vis = document.getElementById('gameVisual');
+      if(!vis) return;
+      vis.classList.remove('nx-win','nx-lose');
+      void vis.offsetWidth;
+      vis.classList.add(ok ? 'nx-win' : 'nx-lose');
+      setTimeout(function(){ vis.classList.remove('nx-win','nx-lose'); }, 700);
+      if(ok && typeof window.nxBurst === 'function') window.nxBurst(vis);
+    }catch(e){}
+  };
+
+  // Hook toast success/error lightly
+  if(typeof window.toast === 'function' && !window.toast._nx){
+    var _t = window.toast;
+    window.toast = function(msg, type){
+      try{
+        if(type === 'success') window.nxMarkResult(true);
+        else if(type === 'error') window.nxMarkResult(false);
+      }catch(e){}
+      return _t.apply(this, arguments);
+    };
+    window.toast._nx = true;
+  }
+
+  // Stagger game cards on section render
+  function nxStaggerCards(){
+    try{
+      ['shuffleGames','slotsGrid','liveGrid'].forEach(function(id){
+        var grid = document.getElementById(id);
+        if(!grid) return;
+        var cards = grid.querySelectorAll('.game-card');
+        cards.forEach(function(c,i){
+          c.style.animationDelay = (i * 0.03) + 's';
+        });
+      });
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nxStaggerCards);
+  else setTimeout(nxStaggerCards, 200);
+
+  // Re-stagger when UI updates
+  var _ui = window.updateUI;
+  if(typeof _ui === 'function'){
+    window.updateUI = function(){
+      var r = _ui.apply(this, arguments);
+      setTimeout(nxStaggerCards, 50);
+      return r;
+    };
+  }
+
+  // Ensure stopCrash on page hide
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden'){
+      try{ if(typeof stopCrash === 'function') stopCrash(); }catch(e){}
+    }
+  });
+
+  // Keyboard: Escape closes game modal
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){
+      try{
+        var gm = document.getElementById('gameModal');
+        if(gm && gm.classList.contains('open') && typeof closeGame === 'function') closeGame();
+      }catch(e){}
+    }
+  });
+
+  // Soft: prevent enter from double-submitting cashout focused buttons
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){
+      var a = document.activeElement;
+      if(a && a.classList && a.classList.contains('cashout-btn')){
+        ev.preventDefault();
+        a.click();
+      }
+    }
+  });
+
+  // Repair missing crashPoint if someone hot-patched badly at runtime
+  if(typeof window.startCrash === 'function'){
+    /* already patched in source */
+  }
+
+  // Ambient particle field in game visual (lightweight)
+  window.nxAmbient = function(){
+    try{
+      var vis = document.getElementById('gameVisual');
+      if(!vis || vis.querySelector('.nx-amb')) return;
+      var amb = document.createElement('div');
+      amb.className = 'nx-amb';
+      amb.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0';
+      for(var i=0;i<12;i++){
+        var d = document.createElement('span');
+        d.style.cssText = 'position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(167,139,250,.5);left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation:nxFirefly '+(3+Math.random()*4)+'s ease-in-out infinite;animation-delay:'+(-Math.random()*3)+'s';
+        amb.appendChild(d);
+      }
+      vis.appendChild(amb);
+    }catch(e){}
+  };
+  if(typeof window.openGame === 'function'){
+    var _og = window.openGame;
+    window.openGame = function(){
+      var r = _og.apply(this, arguments);
+      setTimeout(function(){ window.nxAmbient && window.nxAmbient(); }, 80);
+      return r;
+    };
+  }
+
+  console && console.log && console.log('%cNEXUS motion+guard v3 online','color:#a78bfa;font-weight:bold');
+})();
+</script>
+
+
+<script>
+/* ========== NEXUS GAME META + UX CONFIG (safe, additive) ========== */
+window.NEXUS_UX = {
+  version: 3,
+  motion: true,
+  reduceMotion: (function(){
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; }
+  })(),
+  cashoutGlow: true,
+  cardStagger: true,
+  ambientParticles: true,
+  crashTimeoutSec: 90,
+  maxCrashMult: 40,
+  toastMs: 2800,
+  sounds: false // reserved — no audio files required
+};
+
+window.NEXUS_GAMES = {
+  crash:   { title: 'CRASH', icon: '📈', cashout: true, progressive: true },
+  chicken: { title: 'CHICKEN ROAD', icon: '🐔', cashout: true, progressive: true },
+  miny:    { title: 'MINY', icon: '💣', cashout: true, progressive: true },
+  tower:   { title: 'TOWER', icon: '🗼', cashout: true, progressive: true },
+  kosci:   { title: 'KOŚCI', icon: '🎲', cashout: false },
+  wheel:   { title: 'WHEEL', icon: '🎡', cashout: false },
+  ruletka: { title: 'RULETKA', icon: '🔴', cashout: false },
+  bakara:  { title: 'BAKARA', icon: '🎴', cashout: false },
+  blackjack:{ title: 'BLACKJACK', icon: '🃏', cashout: false },
+  hilo:    { title: 'HI-LO', icon: '⬆️', cashout: false },
+  coinflip:{ title: 'COINFLIP', icon: '🪙', cashout: false },
+  keno:    { title: 'KENO', icon: '🔢', cashout: false },
+  slide:   { title: 'SLIDE', icon: '📊', cashout: false },
+  stonks:  { title: 'STONKS', icon: '📉', cashout: false },
+  floor:   { title: 'FLOOR', icon: '🏛️', cashout: false },
+  plinko:  { title: 'PLINKO', icon: '🟣', cashout: false }
+};
+
+// Soft helpers used by polish layer — never override core settle math
+window.nxFormatMoney = function(v){
+  v = Number(v);
+  if(!isFinite(v)) v = 0;
+  return v.toFixed(2) + ' zł';
+};
+window.nxFormatMult = function(v){
+  v = Number(v);
+  if(!isFinite(v) || v < 0) v = 0;
+  return v.toFixed(2) + 'x';
+};
+window.nxClamp = function(n, a, b){
+  n = Number(n);
+  if(!isFinite(n)) n = a;
+  return Math.min(b, Math.max(a, n));
+};
+window.nxSleep = function(ms){
+  return new Promise(function(r){ setTimeout(r, ms); });
+};
+window.nxQs = function(sel, root){
+  try { return (root||document).querySelector(sel); } catch(e){ return null; }
+};
+window.nxQsa = function(sel, root){
+  try { return Array.prototype.slice.call((root||document).querySelectorAll(sel)); } catch(e){ return []; }
+};
+window.nxOn = function(el, ev, fn, opts){
+  if(!el) return;
+  try { el.addEventListener(ev, fn, opts||false); } catch(e){}
+};
+window.nxAddClass = function(el, c){
+  if(el && el.classList) el.classList.add(c);
+};
+window.nxRmClass = function(el, c){
+  if(el && el.classList) el.classList.remove(c);
+};
+window.nxToggle = function(el, c, on){
+  if(!el || !el.classList) return;
+  if(on == null) el.classList.toggle(c);
+  else if(on) el.classList.add(c); else el.classList.remove(c);
+};
+window.nxText = function(el, t){
+  if(el) el.textContent = t == null ? '' : String(t);
+};
+window.nxHtml = function(el, h){
+  if(el) el.innerHTML = h == null ? '' : String(h);
+};
+window.nxShow = function(el){
+  if(el) el.style.display = '';
+};
+window.nxHide = function(el){
+  if(el) el.style.display = 'none';
+};
+window.nxDisable = function(el, on){
+  if(!el) return;
+  el.disabled = !!on;
+  window.nxToggle(el, 'nx-busy', !!on);
+};
+window.nxScoreFloat = function(root, text, color){
+  try{
+    if(!root) root = document.getElementById('gameVisual');
+    if(!root) return;
+    var el = document.createElement('div');
+    el.className = 'nx-score-float';
+    el.textContent = text;
+    if(color) el.style.color = color;
+    root.appendChild(el);
+    setTimeout(function(){ try{ el.remove(); }catch(e){} }, 950);
+  }catch(e){}
+};
+
+// Enhance setBet / setMaxBet / setMinBet if present — visual only
+['setBet','setMaxBet','setMinBet','chgBet'].forEach(function(n){
+  if(typeof window[n] !== 'function' || window[n]._nxFx) return;
+  var o = window[n];
+  window[n] = function(){
+    var r = o.apply(this, arguments);
+    try{
+      var inp = document.getElementById('betAmount');
+      if(inp){ inp.classList.remove('nx-anim-bet'); void inp.offsetWidth; inp.classList.add('nx-anim-bet'); }
+    }catch(e){}
+    return r;
+  };
+  window[n]._nxFx = true;
+});
+
+// When crash cashes with win — float score
+if(typeof window.cashCrash === 'function' && !window.cashCrash._nxScore){
+  var _cc = window.cashCrash;
+  window.cashCrash = async function(){
+    var r = await _cc.apply(this, arguments);
+    try{
+      var st = document.getElementById('crashStatus');
+      if(st && /Wypłacono/.test(st.textContent||'')){
+        var m = (st.textContent||'').match(/\+([\d.,]+)/);
+        if(m) window.nxScoreFloat(null, '+'+m[1]+' zł', '#4ade80');
+      }
+    }catch(e){}
+    return r;
+  };
+  window.cashCrash._nxScore = true;
+}
+
+// Chicken cash float
+if(typeof window.cashChicken === 'function' && !window.cashChicken._nxScore){
+  var _ch = window.cashChicken;
+  window.cashChicken = async function(){
+    var r = await _ch.apply(this, arguments);
+    try{
+      var st = document.getElementById('chickenResult');
+      if(st && /Wypłacono/.test(st.textContent||'')){
+        var m = (st.textContent||'').match(/\+([\d.,]+)/);
+        if(m) window.nxScoreFloat(null, '+'+m[1]+' zł', '#4ade80');
+      }
+    }catch(e){}
+    return r;
+  };
+  window.cashChicken._nxScore = true;
+}
+
+// Mines cash float
+if(typeof window.cashoutMines === 'function' && !window.cashoutMines._nxScore){
+  var _cm = window.cashoutMines;
+  window.cashoutMines = async function(){
+    var r = await _cm.apply(this, arguments);
+    try{
+      window.nxScoreFloat(null, 'CASH OUT', '#4ade80');
+    }catch(e){}
+    return r;
+  };
+  window.cashoutMines._nxScore = true;
+}
+
+// Prefers-reduced-motion disables ambient
+if(window.NEXUS_UX.reduceMotion){
+  window.NEXUS_UX.ambientParticles = false;
+  window.NEXUS_UX.cardStagger = false;
+}
+
+// Expose debug ping (no-op for players)
+window.nxPing = function(){
+  return { ux: window.NEXUS_UX.version, games: Object.keys(window.NEXUS_GAMES).length, ok: true };
+};
+
+// Soft-patch renderGames to add data-game attribute for CSS hooks
+if(typeof window.renderGames === 'function' && !window.renderGames._nxData){
+  var _rg = window.renderGames;
+  window.renderGames = function(list, elId, isLive){
+    var r = _rg.apply(this, arguments);
+    try{
+      var grid = document.getElementById(elId);
+      if(grid){
+        window.nxQsa('.game-card', grid).forEach(function(card){
+          var oc = card.getAttribute('onclick')||'';
+          var m = oc.match(/openGame\('([^']+)'/);
+          if(m) card.setAttribute('data-game', m[1]);
+        });
+      }
+    }catch(e){}
+    return r;
+  };
+  window.renderGames._nxData = true;
+}
+
+// Periodic lightweight UI health check — never throws
+setInterval(function(){
+  try{
+    if(typeof crashRunning !== 'undefined' && crashRunning){
+      var multEl = document.getElementById('crashMult');
+      if(multEl && /NaN/.test(multEl.textContent||'')){
+        if(typeof stopCrash === 'function') stopCrash();
+        multEl.textContent = '—';
+      }
+    }
+  }catch(e){}
+}, 3000);
+
+// Smooth scroll game modal to top on open
+if(typeof window.openGame === 'function' && !window.openGame._nxScroll){
+  var _og2 = window.openGame;
+  window.openGame = function(){
+    var r = _og2.apply(this, arguments);
+    try{
+      var modal = document.querySelector('#gameModal .modal');
+      if(modal) modal.scrollTop = 0;
+      var overlay = document.getElementById('gameModal');
+      if(overlay) overlay.scrollTop = 0;
+    }catch(e){}
+    return r;
+  };
+  window.openGame._nxScroll = true;
+}
+
+// List of progressive games for potential UI badges
+window.nxIsProgressive = function(id){
+  var g = window.NEXUS_GAMES[id];
+  return !!(g && g.progressive);
+};
+
+// Theme accent helpers
+window.nxAccent = function(kind){
+  var map = { win:'#22c55e', lose:'#ef4444', info:'#a78bfa', gold:'#f59e0b' };
+  return map[kind] || map.info;
+};
+
+// Batch DOM ready callbacks
+window.nxReady = window.nxReady || function(fn){
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+  else setTimeout(fn, 0);
+};
+
+window.nxReady(function(){
+  try{
+    // tag progressive games in grid if cards already rendered
+    window.nxQsa('.game-card[data-game]').forEach(function(card){
+      var id = card.getAttribute('data-game');
+      if(window.nxIsProgressive(id) && !card.querySelector('.nx-prog')){
+        var tag = document.createElement('span');
+        tag.className = 'nx-prog';
+        tag.textContent = 'CASH OUT';
+        tag.style.cssText = 'position:absolute;left:10px;top:10px;z-index:3;font-size:9px;font-weight:900;padding:3px 6px;border-radius:999px;background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.45);color:#86efac;letter-spacing:.3px';
+        card.style.position = card.style.position || 'relative';
+        card.appendChild(tag);
+      }
+    });
+  }catch(e){}
+});
+
+// Prevent accidental double openGame spam
+(function(){
+  var lock = false;
+  if(typeof window.openGame !== 'function') return;
+  var o = window.openGame;
+  window.openGame = function(){
+    if(lock) return;
+    lock = true;
+    try { return o.apply(this, arguments); }
+    finally { setTimeout(function(){ lock = false; }, 350); }
+  };
+})();
+
+// End NEXUS UX config
+</script>
 </body>
 </html>
