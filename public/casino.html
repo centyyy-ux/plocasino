@@ -589,11 +589,17 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:rgba(20,20,29,0.96);backdrop-filter:blur(14px);
   border:1px solid var(--border);border-radius:14px;padding:14px 22px;
   font-size:14px;font-weight:700;z-index:200;
-  opacity:0;transform:translateY(24px) scale(0.94);
-  transition:all .32s cubic-bezier(.22,1,.36,1);pointer-events:none;
+  opacity:0;visibility:hidden;transform:translateY(24px) scale(0.94);
+  transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s;
+  pointer-events:none!important;
   box-shadow:0 18px 45px rgba(0,0,0,0.65);
+  max-width:min(360px,calc(100vw - 24px));
 }
-.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast.show{
+  opacity:1;visibility:visible;transform:translateY(0) scale(1);
+  transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s;
+  pointer-events:none!important;
+}
 .toast.success{border-color:var(--green);box-shadow:0 12px 34px rgba(34,197,94,0.32)}
 .toast.error{border-color:var(--red);box-shadow:0 12px 34px rgba(239,68,68,0.32)}
 
@@ -23604,6 +23610,189 @@ select:focus-visible{
   font-size:clamp(9px,2.4vw,11px)!important;
   padding:4px 1px!important;
 }
+
+/* kill ghost chrome bottom-right */
+.chat-dock.collapsed{
+  width:auto!important;
+  max-width:none!important;
+  filter:none!important;
+  background:transparent!important;
+  border:none!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+.chat-dock.collapsed .chat-toggle{
+  /* real chat chip — not an empty dark pill */
+  background:linear-gradient(135deg,#2a2140,#16161f)!important;
+  color:#f5d76e!important;
+  border:1px solid rgba(245,215,110,0.55)!important;
+  font-size:13px!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.toast:not(.show){
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  width:0!important;height:0!important;padding:0!important;margin:0!important;
+  border:none!important;overflow:hidden!important;
+  box-shadow:none!important;
+}
+
+/* ============================================================
+   PER-GAME MOTION LAYER (presentation only — no API/logic)
+   ============================================================ */
+#gameModal .game-visual{
+  transition:filter .35s ease, background-color .35s ease;
+}
+#gameModal .game-visual.nx-win{
+  animation:nxWinPulse .65s cubic-bezier(.22,1,.36,1)!important;
+}
+#gameModal .game-visual.nx-lose{
+  animation:nxLosePulse .55s cubic-bezier(.22,1,.36,1)!important;
+}
+@keyframes nxWinPulse{
+  0%{filter:brightness(1);box-shadow:inset 0 0 0 rgba(34,197,94,0)}
+  40%{filter:brightness(1.15);box-shadow:inset 0 0 60px rgba(34,197,94,.18)}
+  100%{filter:brightness(1);box-shadow:inset 0 0 0 transparent}
+}
+@keyframes nxLosePulse{
+  0%{filter:brightness(1)}
+  35%{filter:brightness(.86)}
+  100%{filter:brightness(1)}
+}
+
+/* Dice */
+.die.rolling,.die.nx-roll{
+  animation:nxDiceRoll .55s cubic-bezier(.34,1.56,.64,1)!important;
+  border-color:var(--purple-light)!important;
+  box-shadow:0 0 28px var(--purple-glow)!important;
+}
+.die{
+  transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;
+}
+
+/* Coin */
+.coin{
+  transition:transform 1.15s cubic-bezier(.2,.8,.3,1);
+}
+.coin.flip-orzel,.coin.flip-reszka,.coin.nx-flip{
+  filter:drop-shadow(0 0 20px rgba(59,130,246,.55));
+}
+
+/* Wheel / roulette */
+.wheel-outer,.roulette-wheel,.crazy-disk{
+  will-change:transform;
+}
+.wheel-outer.nx-spinning,.roulette-wheel.nx-spinning{
+  filter:drop-shadow(0 0 28px rgba(124,58,237,.45));
+}
+
+/* Crash */
+.crash-mult{
+  transition:color .12s,text-shadow .12s,transform .2s;
+}
+.crash-mult.nx-tick{transform:scale(1.04)}
+.crash-mult.crashed{
+  animation:shake .35s ease!important;
+}
+
+/* Limbo / slide / stonks */
+.limbo-mult,.stonks-price,#slideMarker{
+  transition:color .25s,transform .3s cubic-bezier(.22,1,.36,1),text-shadow .25s;
+}
+.limbo-mult.nx-pop,.stonks-price.nx-pop{
+  animation:nxPopNum .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes nxPopNum{
+  0%{transform:scale(.85);opacity:.6}
+  60%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}
+}
+.limbo-fill,.pulse-fill{
+  transition:width .55s cubic-bezier(.22,1,.36,1)!important;
+}
+
+/* Mines / tower / floor / keno cells */
+.mine-cell.safe,.tower-cell.safe,.floor-tile.safe,.keno-num.hit{
+  animation:gemPop .36s cubic-bezier(.34,1.56,.64,1)!important;
+}
+.mine-cell.bomb,.tower-cell.trap,.floor-tile.lava,.keno-num.miss{
+  animation:shake .4s ease!important;
+}
+.mine-cell,.tower-cell,.floor-tile,.keno-num{
+  transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s,box-shadow .18s;
+}
+
+/* Cards */
+.playing-card,.hilo-card-big,.blitz-card-mini,.duel-card{
+  animation:cardDeal .42s cubic-bezier(.22,1,.36,1);
+}
+.bj-hand .playing-card{animation:cardDeal .38s cubic-bezier(.22,1,.36,1) both}
+.bj-hand .playing-card:nth-child(2){animation-delay:.06s}
+.bj-hand .playing-card:nth-child(3){animation-delay:.12s}
+
+/* Slot */
+.slot-frame.spinning .slot-sym{
+  filter:blur(0.4px);
+}
+.slot-frame.win-flash{
+  animation:slotWin .65s ease!important;
+}
+
+/* Chicken / plinko already have dedicated motion */
+.chicken-hero.hop{animation:chickenHop .42s cubic-bezier(.22,1,.36,1)!important}
+.plinko-bin.hit{
+  animation:nxBinHit .45s cubic-bezier(.34,1.56,.64,1)!important;
+}
+@keyframes nxBinHit{
+  0%{transform:scaleY(1)}
+  40%{transform:scaleY(1.18)}
+  100%{transform:scaleY(1.08)}
+}
+
+/* HiLo / baccarat / live options */
+.live-option.winner{animation:gemPop .4s cubic-bezier(.34,1.56,.64,1)!important}
+.live-option.loser{transition:opacity .35s ease}
+
+/* Generic result text pop */
+.result-text{
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .25s ease,color .25s ease;
+}
+.result-text.nx-result-pop{
+  animation:nxResultPop .45s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes nxResultPop{
+  0%{transform:scale(.92);opacity:0}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* Sniper / reactor / wave / arena micro-motion */
+.sniper-target{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.sniper-target.nx-hit{animation:gemPop .35s ease}
+.reactor-core{transition:transform .25s ease,filter .25s}
+.reactor-core.nx-charge{animation:nxIconBob 1s ease-in-out infinite}
+.wave-surfer{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.arena-you,.arena-foe{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.arena-you.nx-strike{transform:translateX(12px) scale(1.08)}
+.arena-foe.nx-strike{transform:translateX(-12px) scale(1.08)}
+
+/* Gold / heist / alch */
+.gold-tile.win,.heist-rooms > *.ok{animation:gemPop .35s ease}
+.alch-pot.nx-brew{animation:shake .45s ease}
+
+/* Button press feedback inside game controls */
+#gameModal .game-controls .btn:active:not(:disabled){
+  transform:scale(.96)!important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  #gameModal .game-visual.nx-win,
+  #gameModal .game-visual.nx-lose,
+  .die.rolling,.coin.flip-orzel,.coin.flip-reszka,
+  .result-text.nx-result-pop,
+  .plinko-bin.hit{animation:none!important}
+}
 /* ========== end tile fix ========== */
 </style>
 </head>
@@ -34382,10 +34571,14 @@ async function nxPrismCash() {
 let toastTimer;
 function toast(msg, type = '') {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = 'toast show ' + type;
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'toast show ' + (type || '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+  toastTimer = setTimeout(function () {
+    el.className = 'toast';
+    el.textContent = '';
+  }, 2800);
 }
 
 /* INIT */
@@ -35575,6 +35768,108 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(init, 300);
+})();
+</script>
+
+
+<script>
+/* Per-game presentation feedback — never mutates balance/API/game state */
+(function () {
+  'use strict';
+  if (window.__nxGameAnim) return;
+  window.__nxGameAnim = true;
+
+  function vis() { return document.getElementById('gameVisual'); }
+
+  function mark(ok) {
+    try {
+      if (typeof window.nxMarkResult === 'function') window.nxMarkResult(!!ok);
+      else {
+        var v = vis();
+        if (!v) return;
+        v.classList.remove('nx-win', 'nx-lose');
+        void v.offsetWidth;
+        v.classList.add(ok ? 'nx-win' : 'nx-lose');
+        setTimeout(function () { v.classList.remove('nx-win', 'nx-lose'); }, 700);
+      }
+    } catch (e) {}
+  }
+
+  function popResult(el) {
+    if (!el) return;
+    el.classList.remove('nx-result-pop');
+    void el.offsetWidth;
+    el.classList.add('nx-result-pop');
+  }
+
+  function scanResultNode(node) {
+    if (!node || !node.innerHTML) return;
+    var html = node.innerHTML;
+    var ok = /var\(--green\)|#22c55e|#4ade80|Wygrana|\+[0-9]/.test(html) && !/var\(--red\)/.test(html);
+    var bad = /var\(--red\)|#ef4444|#f87171|−|Nie tym|Boom|Defeat|Alarm|Fuel|Off-beat/.test(html);
+    popResult(node);
+    if (ok && !bad) mark(true);
+    else if (bad) mark(false);
+  }
+
+  // Watch all result texts inside game modal
+  function armObserver() {
+    var root = document.getElementById('gameModal') || document.body;
+    var mo = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        var t = m.target;
+        if (!t) return;
+        if (t.id && /Result$/i.test(t.id)) scanResultNode(t);
+        if (t.classList && t.classList.contains('result-text')) scanResultNode(t);
+        // parent result-text when children change
+        if (t.parentElement && t.parentElement.classList && t.parentElement.classList.contains('result-text')) {
+          scanResultNode(t.parentElement);
+        }
+        // dice faces change
+        if (t.id === 'die1' || t.id === 'die2' || (t.classList && t.classList.contains('die'))) {
+          t.classList.add('nx-roll');
+          setTimeout(function () { t.classList.remove('nx-roll'); }, 560);
+        }
+        // limbo / crash mult pop
+        if (t.id === 'limboMult' || t.id === 'crashMult' || t.id === 'stonksPrice' || t.id === 'waveMult') {
+          t.classList.add('nx-pop');
+          setTimeout(function () { t.classList.remove('nx-pop'); }, 420);
+        }
+      });
+    });
+    mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: false });
+  }
+
+  // Toast → visual feedback (does not change toast logic beyond side-effect)
+  if (typeof window.toast === 'function' && !window.toast._nxAnim) {
+    var _toast = window.toast;
+    window.toast = function (msg, type) {
+      try {
+        if (type === 'success') mark(true);
+        else if (type === 'error') {
+          // only flash lose when a game modal is open
+          if (document.getElementById('gameModal') && document.getElementById('gameModal').classList.contains('open')) {
+            mark(false);
+          }
+        }
+      } catch (e) {}
+      return _toast.apply(this, arguments);
+    };
+    window.toast._nxAnim = true;
+  }
+
+  // Primary CTA pulse on click (visual only)
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('#gameModal .game-controls .btn');
+    if (!btn || btn.disabled) return;
+    btn.classList.remove('nx-btn-press');
+    void btn.offsetWidth;
+    btn.classList.add('nx-btn-press');
+    setTimeout(function () { btn.classList.remove('nx-btn-press'); }, 280);
+  }, true);
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armObserver);
+  else armObserver();
 })();
 </script>
 
