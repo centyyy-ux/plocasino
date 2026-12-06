@@ -24499,6 +24499,26 @@ html,body{min-height:100dvh}
     height:min(300px,88vw) !important;
   }
 }
+
+/* numbers on rim, not clipped */
+.roulette-wheel{
+  overflow: visible !important;
+}
+.roulette-wheel-nums{
+  overflow: visible !important;
+}
+.roulette-num-label{
+  width:26px !important;
+  height:26px !important;
+  margin:-13px 0 0 -13px !important;
+  font-size:12px !important;
+  font-weight:900 !important;
+  color:#fff !important;
+  text-shadow:0 0 3px #000, 0 1px 2px #000 !important;
+  background:rgba(0,0,0,.35);
+  border-radius:4px;
+  z-index:6 !important;
+}
 </style>
 
 </head>
@@ -29028,16 +29048,17 @@ function buildRoulette() {
   });
   const wheel = document.getElementById('rouletteWheel');
   if (wheel) {
-    wheel.style.background = 'conic-gradient(from -90deg, ' + stops.join(',') + ')';
+    // CSS conic 0deg = 12 o'clock (top), clockwise — NO from -90 offset
+    wheel.style.background = 'conic-gradient(' + stops.join(',') + ')';
   }
-  // numbers sit in outer third of the disk, upright relative to pocket
+  // numbers on outer rim, same angle space as conic (0 = top)
   const box = document.querySelector('.roulette-wheel-box');
   const boxSize = box ? box.clientWidth : 300;
-  const radiusPx = Math.max(88, Math.round(boxSize * 0.36));
+  // closer to rim (~42% of half-size)
+  const radiusPx = Math.max(100, Math.round(boxSize * 0.42));
   const numsEl = document.getElementById('rouletteNums');
   if (numsEl) {
     numsEl.innerHTML = wheelOrder.map(function (num, i) {
-      // 0deg = top, clockwise — same as conic-gradient(from -90deg) stop space
       const mid = i * step + step / 2;
       return '<div class="roulette-num-label" style="transform:rotate(' + mid + 'deg) translateY(-' + radiusPx + 'px) rotate(' + (-mid) + 'deg)">' + num + '</div>';
     }).join('');
