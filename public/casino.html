@@ -80,7 +80,17 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);
   backdrop-filter:blur(4px);z-index:55;opacity:0;transition:opacity .25s ease;
 }
-.sidebar-backdrop.open{display:block;opacity:1}
+.sidebar-backdrop.open{display:block;opacity:1;pointer-events:auto;z-index:1200}
+body.nx-sidebar-open{overflow:hidden!important;touch-action:none}
+@media (max-width:900px){
+  .sidebar{z-index:1300;pointer-events:auto}
+  .sidebar.open{pointer-events:auto}
+  .sidebar-close-btn{display:flex!important;z-index:1301;pointer-events:auto}
+  .mobile-menu-btn{z-index:1100;pointer-events:auto}
+  /* prevent full-page click block when closed */
+  .sidebar:not(.open){pointer-events:none}
+  .sidebar-backdrop:not(.open){pointer-events:none;display:none}
+}
 
 .sidebar{
   width:252px;
@@ -672,7 +682,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 /* WHEEL */
 .wheel-wrap{position:relative;width:min(320px,78vw);height:min(320px,78vw)}
-.wheel-outer{
+.wheel-outer{transition:transform 4.2s cubic-bezier(.08,.75,.12,1);will-change:transform;
   width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;
   box-shadow:0 0 0 10px #14141d,0 0 0 12px rgba(255,255,255,0.09),0 0 65px rgba(124,58,237,.42);
   transition:transform 4.2s cubic-bezier(.12,.85,.2,1);
@@ -25263,8 +25273,24 @@ function toggleMobileSidebar(open) {
   const sb = document.getElementById('appSidebar');
   const bd = document.getElementById('sidebarBackdrop');
   if (!sb || !bd) return;
-  sb.classList.toggle('open', open);
-  bd.classList.toggle('open', open);
+  const willOpen = open === true || (open !== false && !sb.classList.contains('open'));
+  if (open === false) {
+    sb.classList.remove('open');
+    bd.classList.remove('open');
+    document.body.classList.remove('nx-sidebar-open');
+    document.body.style.overflow = '';
+  } else if (open === true) {
+    sb.classList.add('open');
+    bd.classList.add('open');
+    document.body.classList.add('nx-sidebar-open');
+    document.body.style.overflow = 'hidden';
+  } else {
+    sb.classList.toggle('open');
+    bd.classList.toggle('open');
+    const isOpen = sb.classList.contains('open');
+    document.body.classList.toggle('nx-sidebar-open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
 }
 function scrollToSection(id) {
   toggleMobileSidebar(false);
@@ -25555,7 +25581,9 @@ function isCurrentAdmin() {
   const k = getUserKey(state.user);
   const localRole = normalizeRankId(cmdState.roles[k] || state.role || 'user');
   const live = normalizeRankId(state.role || 'user');
-  return live === 'admin' || live === 'owner' || localRole === 'admin' || localRole === 'owner';
+  // CMD / admin tools: moderator, admin, owner
+  const staff = function(r){ return r === 'moderator' || r === 'admin' || r === 'owner' || r === 'superadmin'; };
+  return staff(live) || staff(localRole);
 }
 function isStaff() {
   if (!state.user) return false;
@@ -25965,22 +25993,33 @@ function nxSetStatus(id, text, kind){
       payout = win * gmult();
       extra = { res: res };
     } else if (game === 'hilo') {
-      const ranks = [1,2,3,4,5,6,7,8,9,10,11,12,13];
-      const cur = ranks[Math.floor(R()*13)];
-      const next = ranks[Math.floor(R()*13)];
-      const pick = opts.pick || 'hi';
-      won = (pick === 'hi' && next > cur) || (pick === 'lo' && next < cur) || (pick === 'same' && next === cur);
-      const mult = pick === 'same' ? 4.5 : 1.35;
+      const rankLabels = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+      const suitLabels = ['♠','♥','♦','♣'];
+      const prevVal = (opts && opts.prevVal != null) ? Number(opts.prevVal) : (2 + Math.floor(R()*13));
+      const nextVal = 2 + Math.floor(R()*13);
+      const dir = String((opts && (opts.dir || opts.pick)) || 'hi').toLowerCase();
+      const isHi = (dir === 'hi' || dir === 'higher' || dir === 'up');
+      const isLo = (dir === 'lo' || dir === 'lower' || dir === 'down');
+      const isSame = (dir === 'same' || dir === 'eq');
+      won = (isHi && nextVal > prevVal) || (isLo && nextVal < prevVal) || (isSame && nextVal === prevVal);
+      // ties on hi/lo count as loss (classic)
+      const mult = isSame ? 4.5 : 1.96;
       payout = won ? bet * mult * gmult() : 0;
-      extra = { cur: cur, next: next, mult: mult };
+      const nextCard = {
+        r: rankLabels[nextVal - 2],
+        s: suitLabels[Math.floor(R()*4)],
+        val: nextVal
+      };
+      extra = { next: nextCard, prevVal: prevVal, mult: mult, dir: dir };
     } else if (game === 'wheel') {
       const risk = opts.risk || 'low';
       const pools = { low: [0,0,1.05,1.2,1.4,1.8], med: [0,0,0,1.3,1.8,3.2], high: [0,0,0,0,2.2,6] };
       const pool = pools[risk] || pools.low;
-      const mult = pool[Math.floor(R()*pool.length)];
+      const idx = Math.floor(R()*pool.length);
+      const mult = pool[idx];
       won = mult >= 1;
       payout = bet * mult * gmult();
-      extra = { mult: mult };
+      extra = { mult: mult, idx: idx };
     } else if (['sugar','gates','sweet','ghost','book','starburst','reactoonz','bigbass','neonraid','voidrun'].indexOf(game) >= 0 || (opts && opts.mode)) {
       const mult = R() < 0.07 ? (1.03 + R() * 0.7) : (R() < 0.03 ? (0.25 + R() * 0.3) : 0);
       won = mult >= 1;
@@ -26302,7 +26341,7 @@ function requireLogin(a) {
 }
 function requireAdmin() {
   if (!isCurrentAdmin()) {
-    toast('Brak rangi admin', 'error');
+    toast('Brak uprawnień staff (mod/admin/owner)', 'error');
     return false;
   }
   return true;
@@ -28329,8 +28368,22 @@ async function playWheel() {
     const data = await ShuffleAPI.play('wheel', bet, { risk: risk });
     state.balance = Number(data.balance);
     saveState();
-    const idx = Math.max(0, Math.min(set.length - 1, Number(data.extra.idx)));
-    const mult = Number(data.extra.mult);
+    const mult = Number(data.extra && data.extra.mult);
+    let idx = Number(data.extra && data.extra.idx);
+    if (!isFinite(idx)) {
+      // pick a segment that matches returned mult (prefer first match)
+      idx = 0;
+      for (let i = 0; i < set.length; i++) {
+        if (Number(set[i].m) === mult || Math.abs(Number(set[i].m) - mult) < 0.001) { idx = i; break; }
+      }
+      // if zero mult, pick a zero segment when available
+      if (!(mult > 0)) {
+        for (let i = 0; i < set.length; i++) {
+          if (Number(set[i].m) === 0) { idx = i; break; }
+        }
+      }
+    }
+    idx = Math.max(0, Math.min(set.length - 1, idx));
     const step = 360 / set.length;
     const midAngle = idx * step + step / 2;
     const targetMod = (360 - midAngle) % 360;
@@ -28338,7 +28391,13 @@ async function playWheel() {
     let delta = (targetMod - curMod + 360) % 360;
     if (delta < 30) delta += 360;
     wheelRot += 360 * 6 + delta;
-    document.getElementById('wheelOuter').style.transform = `rotate(${wheelRot}deg)`;
+    const outer = document.getElementById('wheelOuter');
+    if (outer) {
+      outer.style.transition = 'none';
+      void outer.offsetWidth;
+      outer.style.transition = 'transform 4.2s cubic-bezier(.08,.75,.12,1)';
+      outer.style.transform = 'rotate(' + wheelRot + 'deg)';
+    }
     setTimeout(() => {
       if (mult > 0) {
         document.getElementById('wheelResult').innerHTML = `<span style="color:var(--green)">${mult}x · +${Number(data.payout).toFixed(2)} zł</span>`;
@@ -28871,7 +28930,11 @@ async function startCrash() {
     crashMult = 1; crashCashed = false;
     crashRunning = true; crashStartTime = performance.now(); crashPts = [[0, 1]];
     const btn = document.getElementById('crashBtn');
-    btn.textContent = 'Wypłać'; btn.className = 'btn btn-green cashout-btn';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Wypłać';
+      btn.className = 'btn btn-green cashout-btn';
+    }
     document.getElementById('crashMult').classList.remove('crashed');
     document.getElementById('crashStatus').textContent = 'W trakcie rundy...';
     tickCrash(performance.now());
@@ -28903,7 +28966,7 @@ function tickCrash(now) {
     document.getElementById('crashMult').classList.add('crashed');
     crashHistory.unshift(crashPoint); renderCrashHistory();
     const btn = document.getElementById('crashBtn');
-    if (btn) { btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
     if (!crashCashed) {
       document.getElementById('crashStatus').innerHTML = `<span style="color:var(--red)">Crash przy ${crashPoint.toFixed(2)}x · −${crashBet.toFixed(2)} zł</span>`;
       toast('Crash przy ' + crashPoint.toFixed(2) + 'x', 'error');
@@ -28923,7 +28986,7 @@ async function cashCrash() {
     saveState();
     const win = Number(data.payout) || 0;
     const btn = document.getElementById('crashBtn');
-    if (btn) { btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
     const shown = (isFinite(crashMult) ? crashMult : 1).toFixed(2);
     if (win > 0) {
       document.getElementById('crashStatus').innerHTML = `<span style="color:var(--green)">Wypłacono przy ${shown}x · +${win.toFixed(2)} zł!</span>`;
@@ -29071,8 +29134,25 @@ async function playHilo(dir) {
     const data = await ShuffleAPI.play('hilo', bet, { dir: dir, prevVal: prev.val });
     state.balance = Number(data.balance);
     saveState();
-    const next = data.extra.next;
-    hiloCurrent = next; renderHiloCard(next);
+    let next = data && data.extra ? data.extra.next : null;
+    // tolerate legacy numeric next
+    if (typeof next === 'number') {
+      const rankLabels = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+      const suitLabels = ['♠','♥','♦','♣'];
+      const v = Math.max(2, Math.min(14, next));
+      next = { r: rankLabels[v - 2] || '?', s: suitLabels[Math.floor(Math.random()*4)], val: v };
+    }
+    if (!next || typeof next !== 'object') {
+      next = drawCard();
+    }
+    hiloCurrent = next;
+    renderHiloCard(next);
+    const el = document.getElementById('hiloCard');
+    if (el) {
+      el.classList.remove('nx-anim-hilo');
+      void el.offsetWidth;
+      el.classList.add('nx-anim-hilo');
+    }
     if (data.won) {
       document.getElementById('hiloResult').innerHTML = `<span style="color:var(--green)">Trafione! +${Number(data.payout).toFixed(2)} zł</span>`;
       toast('Wygrana +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
@@ -29101,6 +29181,9 @@ async function playCoinflip(pick) {
     let delta = (targetMod - curMod + 360) % 360;
     if (delta === 0) delta = 360;
     coinAngle += 1800 + delta;
+    coin.style.transition = 'none';
+    void coin.offsetWidth;
+    coin.style.transition = 'transform 1.2s cubic-bezier(.15,.7,.1,1)';
     coin.style.webkitTransform = 'rotateY(' + coinAngle + 'deg)';
     coin.style.transform = 'rotateY(' + coinAngle + 'deg)';
     setTimeout(() => {
@@ -29721,10 +29804,17 @@ function bjScore(hand) {
   return sum;
 }
 function renderBJ(hideDealer = true) {
-  document.getElementById('bjPlayer').innerHTML = bjState.player.map(renderCardEl).join('');
-  document.getElementById('bjDealer').innerHTML = bjState.dealer.map((c, i) => {
-    if (hideDealer && i === 1) return `<div class="playing-card back"></div>`;
-    return renderCardEl(c);
+  const pEl = document.getElementById('bjPlayer');
+  const dEl = document.getElementById('bjDealer');
+  if (!pEl || !dEl || !bjState) return;
+  pEl.innerHTML = bjState.player.map(function(c, i){
+    const html = renderCardEl(c);
+    return html.replace('class="playing-card', 'class="playing-card bj-card" style="animation-delay:' + (i * 0.08) + 's"');
+  }).join('');
+  dEl.innerHTML = bjState.dealer.map(function(c, i) {
+    if (hideDealer && i === 1) return '<div class="playing-card back bj-card" style="animation-delay:' + (i * 0.08) + 's"></div>';
+    const html = renderCardEl(c);
+    return html.replace('class="playing-card', 'class="playing-card bj-card" style="animation-delay:' + (i * 0.08) + 's"');
   }).join('');
 }
 async function startBJ() {
@@ -30505,12 +30595,14 @@ function submitVaultGuess() {
     _vaultState.pos++;
     if (_vaultState.pos >= _vaultState.len) {
       _vaultState.active = false;
-      const pay = parseFloat((_vaultState.bet * _vaultState.mult * getGlobalMult()).toFixed(2));
-      state.balance += pay; saveState();
-      document.getElementById('vaultHintBadge').textContent = '🔓 SEJF OTWARTY!';
-      document.getElementById('vaultResult').innerHTML = `<span style="color:var(--green)">Szyfr złamany! +${pay.toFixed(2)} zł (${_vaultState.mult.toFixed(2)}x)!</span>`;
-      spawnWinBurst(document.getElementById('vaultDial'));
-      toast('Sejf otwarty! +' + pay.toFixed(2) + ' zł!', 'success');
+      (async function(){
+        const mult = Number(_vaultState.mult) || 1;
+        const pay = await nxCredit('vault', _vaultState.bet, mult, { digits: _vaultState.len });
+        document.getElementById('vaultHintBadge').textContent = '🔓 SEJF OTWARTY!';
+        document.getElementById('vaultResult').innerHTML = `<span style="color:var(--green)">Szyfr złamany! +${Number(pay).toFixed(2)} zł (${mult.toFixed(2)}x)!</span>`;
+        spawnWinBurst(document.getElementById('vaultDial'));
+        toast('Sejf otwarty! +' + Number(pay).toFixed(2) + ' zł!', 'success');
+      })();
     } else {
       _vaultState.guess = 5;
       document.getElementById('vaultCurrentGuess').textContent = '5';
@@ -35011,7 +35103,7 @@ function initGlobalConfigSync() {
   } catch (e) {}
   pullGlobalConfig();
   if (_cfgPoll) clearInterval(_cfgPoll);
-  _cfgPoll = setInterval(pullGlobalConfig, 5000);
+  _cfgPoll = setInterval(pullGlobalConfig, 15000);
 }
 
 /* ===== NEXUS GLOBAL CHAT (real players via API / BroadcastChannel fallback) ===== */
@@ -35671,7 +35763,7 @@ window.toggleChatDock = toggleChatDock;
       _lastBalShown = n;
     }catch(e){}
   }
-  setInterval(nxPulseBalance, 800);
+  setInterval(nxPulseBalance, 2500);
   window.nxPulseBalance = nxPulseBalance;
 
   // soft getBet clamp — does not rewrite game logic
