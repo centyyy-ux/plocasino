@@ -25,8 +25,7 @@ export async function POST(req) {
     if (!game) return err('Brak game');
     if (!(bet >= 0) || Number.isNaN(bet)) return err('Zła stawka');
     if (!(payout >= 0) || Number.isNaN(payout)) return err('Zły payout');
-    if (bet > 100000) return err('Stawka za wysoka');
-    if (payout > bet * 10000) return err('Payout odrzucony');
+    // no hard bet/payout ceiling — only finite checks above
 
     const pool = getPool();
     const c = await pool.connect();
@@ -68,7 +67,7 @@ export async function POST(req) {
       }
 
       // hard caps
-      if (payout > bet * 9999) payout = bet * 9999;
+      // allow full payout (no artificial *9999 clip)
       payout = Math.round(payout * 100) / 100;
 
       const newBal = Math.round((bal - bet + payout) * 100) / 100;
