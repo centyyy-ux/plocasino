@@ -4,14 +4,7 @@ export const dynamic = 'force-dynamic';
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
-
-const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
-function normalizeRank(r) {
-  r = String(r || 'user').trim().toLowerCase();
-  if (r === 'mod') r = 'moderator';
-  if (r === 'player' || r === 'gracz' || !r) r = 'user';
-  return r;
-}
+const { isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
 
 export async function GET() {
   try {
