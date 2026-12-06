@@ -22299,36 +22299,26 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
   100%{transform:translateX(60px);opacity:0}
 }
 
-/* Apply motion to surfaces */
-.game-card{animation:nxRiseScale .45s cubic-bezier(.22,1,.36,1) both}
-.game-card:nth-child(1){animation-delay:.02s}
-.game-card:nth-child(2){animation-delay:.04s}
-.game-card:nth-child(3){animation-delay:.06s}
-.game-card:nth-child(4){animation-delay:.08s}
-.game-card:nth-child(5){animation-delay:.10s}
-.game-card:nth-child(6){animation-delay:.12s}
-.game-card:nth-child(7){animation-delay:.14s}
-.game-card:nth-child(8){animation-delay:.16s}
-.game-card:nth-child(9){animation-delay:.18s}
-.game-card:nth-child(10){animation-delay:.20s}
-.game-card:nth-child(11){animation-delay:.22s}
-.game-card:nth-child(12){animation-delay:.24s}
+/* Apply motion to surfaces — CARDS STABLE (no opacity-0 entrance) */
+.game-card{
+  animation:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none;
+}
+.game-card:nth-child(n){
+  animation:none!important;
+  animation-delay:0s!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
 .game-card .game-thumb span,
-.game-card .icon{animation:nxGameIconFloat 3.2s ease-in-out infinite}
-.banner{animation:nxSectionRise .55s both}
-.banner:nth-child(1){animation-delay:.05s}
-.banner:nth-child(2){animation-delay:.12s}
-.banner:nth-child(3){animation-delay:.18s}
-.section{animation:nxFadeSlideUp .5s both}
-.nav-item{animation:nxMenuItemIn .35s both}
-.nav-item:nth-child(1){animation-delay:.02s}
-.nav-item:nth-child(2){animation-delay:.04s}
-.nav-item:nth-child(3){animation-delay:.06s}
-.nav-item:nth-child(4){animation-delay:.08s}
-.nav-item:nth-child(5){animation-delay:.10s}
-.nav-item:nth-child(6){animation-delay:.12s}
-.nav-item:nth-child(7){animation-delay:.14s}
-.nav-item:nth-child(8){animation-delay:.16s}
+.game-card .icon{animation:none}
+.banner{animation:none;opacity:1}
+.banner:nth-child(n){animation-delay:0s;opacity:1}
+.section{animation:none;opacity:1}
+.nav-item{animation:none;opacity:1}
+.nav-item:nth-child(n){animation-delay:0s;opacity:1}
 .sidebar-logo-brand span{animation:nxLogoSpin 4s ease-in-out infinite}
 #gameModal.open .modal,
 .modal-overlay.open .modal{animation:nxModalIn .34s cubic-bezier(.22,1,.36,1) both}
@@ -23110,6 +23100,186 @@ input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
 /* nx-pack-197 accent token */
 /* nx-pack-198 accent token */
 /* nx-pack-199 accent token */
+
+/* ========== NEXUS TILE FIX — stable grid, never vanish ========== */
+.game-grid,
+#shuffleGames,
+#slotsGrid,
+#liveGrid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(158px,1fr))!important;
+  gap:18px!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+@media(min-width:1200px){
+  .game-grid,
+  #shuffleGames,
+  #slotsGrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:20px!important}
+  #liveGrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
+}
+@media(max-width:900px){
+  .game-grid,
+  #shuffleGames,
+  #slotsGrid,
+  #liveGrid{grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+}
+@media(max-width:640px){
+  .game-grid,
+  #shuffleGames,
+  #slotsGrid,
+  #liveGrid{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+}
+
+.game-card,
+.game-grid .game-card,
+#shuffleGames .game-card,
+#slotsGrid .game-card,
+#liveGrid .game-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  animation:none!important;
+  animation-delay:0s!important;
+  filter:none;
+  min-width:0!important;
+  width:100%!important;
+  height:auto!important;
+  overflow:hidden!important;
+  border-radius:16px!important;
+  background:linear-gradient(165deg,#14141f 0%,#0c0c14 100%)!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.35)!important;
+  cursor:pointer!important;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease!important;
+  will-change:auto!important;
+}
+
+.game-card:hover,
+.game-grid .game-card:hover{
+  transform:translateY(-6px) scale(1.02)!important;
+  border-color:rgba(167,139,250,.55)!important;
+  box-shadow:0 16px 40px rgba(124,58,237,.35)!important;
+  z-index:2;
+  animation:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+}
+
+.game-card:active{
+  transform:scale(0.98)!important;
+}
+
+/* kill pseudo overlays that can hide content */
+.game-card::before,
+.game-card::after{
+  animation:none!important;
+  pointer-events:none!important;
+}
+.game-card:not(.locked)::after{
+  opacity:0!important;
+  content:none!important;
+}
+
+.game-thumb{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:110px!important;
+  height:120px!important;
+  font-size:48px!important;
+  transform:none!important;
+  animation:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  background:radial-gradient(ellipse at 50% 30%,rgba(124,58,237,.18),transparent 70%)!important;
+  transition:transform .2s ease!important;
+}
+.game-card:hover .game-thumb{
+  transform:scale(1.06)!important; /* no rotate — was crooked */
+  animation:none!important;
+}
+.slot-card .game-thumb{height:132px!important}
+.live-card .game-thumb{height:140px!important}
+
+.game-card .game-name,
+.game-card h4,
+.game-card .name,
+.game-card [class*="name"]{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  animation:none!important;
+  padding:10px 12px 14px!important;
+  font-weight:800!important;
+  font-size:13px!important;
+  text-align:center!important;
+  color:#f1f5f9!important;
+}
+
+.game-card .icon,
+.game-card .game-thumb span{
+  animation:none!important;
+  transform:none!important;
+  opacity:1!important;
+  display:inline-block!important;
+}
+
+/* locked stays dim but visible */
+.game-card.locked{
+  opacity:.7!important;
+  filter:grayscale(.15)!important;
+  visibility:visible!important;
+}
+.game-card.locked::after{
+  content:'🔒 Zaloguj się'!important;
+  opacity:0!important;
+}
+.game-card.locked:hover::after{opacity:1!important}
+
+/* badges must not push layout */
+.game-card .nx-live,
+.game-card .nx-prog,
+.game-card .badge{
+  position:absolute!important;
+  z-index:3!important;
+  pointer-events:none!important;
+  animation:none!important;
+}
+.game-card .nx-live{top:8px!important;right:8px!important}
+.game-card .nx-prog{top:8px!important;left:8px!important}
+
+/* section always visible */
+.section,
+.section-header,
+.section-title{
+  opacity:1!important;
+  visibility:visible!important;
+  animation:none!important;
+  transform:none!important;
+}
+
+/* body maint must not wipe tiles unless intentional */
+body.nx-maint .game-card{
+  opacity:.55!important;
+  pointer-events:none;
+  filter:grayscale(.25)!important;
+  visibility:visible!important;
+}
+
+@media(max-width:640px){
+  .game-thumb{height:96px!important;font-size:36px!important;min-height:90px!important}
+  .slot-card .game-thumb{height:108px!important}
+  .live-card .game-thumb{height:112px!important}
+}
+/* ========== end tile fix ========== */
 </style>
 </head>
 <body>
@@ -34755,7 +34925,11 @@ window.toggleChatDock = toggleChatDock;
         if(!grid) return;
         var cards = grid.querySelectorAll('.game-card');
         cards.forEach(function(c,i){
-          c.style.animationDelay = (i * 0.03) + 's';
+          c.style.animation = 'none';
+          c.style.animationDelay = '0s';
+          c.style.opacity = '1';
+          c.style.visibility = 'visible';
+          c.style.transform = '';
         });
       });
     }catch(e){}
