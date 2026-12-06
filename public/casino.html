@@ -22556,12 +22556,9 @@ function updateUI() {
         if (Math.random() < 0.35) payout = 0;
         else payout = parseFloat((bet * (1.01 + Math.random() * 0.08)).toFixed(2));
       }
-      // hard cap per round
-      const cap = bet * 12;
-      if (payout > cap) payout = cap;
+      // no artificial per-round payout cap
     }
-    // server rejects payout > bet * 10000 — keep headroom
-    if (bet > 0 && payout > bet * 9999) payout = bet * 9999;
+    // no client-side payout ceiling
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
       try {
         const data = await ShuffleAPI.settle(game, bet, payout, meta || null);
@@ -23578,7 +23575,7 @@ function openGame(id, name, icon) {
     <div class="form-group"><label>Kwota zakładu (zł)</label>
       <div class="bet-row">
         <button class="btn btn-outline" onclick="chgBet(-5)">−</button>
-        <input type="number" id="betAmount" value="10" min="1" step="1">
+        <input type="number" id="betAmount" value="10" min="0.01" step="any">
         <button class="btn btn-outline" onclick="chgBet(5)">+</button>
       </div>
     </div>
