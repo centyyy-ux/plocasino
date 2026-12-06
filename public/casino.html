@@ -24276,6 +24276,168 @@ html,body{min-height:100dvh}
 /* ========== END OLLIE FIX v2 ========== */
 
 
+
+/* ========== REAL ROULETTE LOOK v3 ========== */
+.roulette-stage{width:100%;max-width:560px;margin:0 auto}
+.roulette-wheel-box{
+  position:relative;
+  width:min(320px,86vw);
+  height:min(320px,86vw);
+  margin:0 auto 16px;
+  border-radius:50%;
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.65));
+}
+.roulette-bowl{
+  position:absolute;inset:0;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 38%, #3a3a42 0%, #1a1a20 42%, #0a0a0c 72%, #050506 100%);
+  box-shadow:
+    inset 0 0 0 3px #2a2a32,
+    inset 0 0 0 7px #c9a227,
+    inset 0 0 0 11px #1c1c22,
+    inset 0 0 0 14px #8a7350,
+    inset 0 0 35px rgba(0,0,0,.75),
+    0 0 0 1px rgba(255,255,255,.06);
+  overflow:hidden;
+}
+/* outer static wood/metal rim shine */
+.roulette-bowl::before{
+  content:'';
+  position:absolute;inset:14px;
+  border-radius:50%;
+  border:2px solid rgba(201,162,39,.35);
+  pointer-events:none;
+  z-index:2;
+}
+/* track for the ball */
+.roulette-bowl::after{
+  content:'';
+  position:absolute;inset:18px;
+  border-radius:50%;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.55);
+  pointer-events:none;
+  z-index:2;
+}
+.roulette-wheel{
+  position:absolute;
+  inset:28px;
+  border-radius:50%;
+  overflow:hidden;
+  transform:rotate(0deg);
+  will-change:transform;
+  box-shadow:
+    inset 0 0 0 2px rgba(0,0,0,.5),
+    0 0 20px rgba(0,0,0,.4);
+  background:#111;
+}
+.roulette-wheel-nums{
+  position:absolute;inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:3;
+}
+.roulette-num-label{
+  position:absolute;
+  left:50%;top:50%;
+  width:22px;height:22px;
+  margin:-11px 0 0 -11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;
+  color:#fff;
+  text-shadow:0 1px 2px #000;
+  transform-origin:center center;
+  pointer-events:none;
+}
+.roulette-frets{
+  position:absolute;inset:0;
+  border-radius:50%;
+  background:repeating-conic-gradient(
+    from -4.86deg,
+    transparent 0deg 0.4deg,
+    rgba(255,255,255,.14) 0.4deg 0.55deg,
+    transparent 0.55deg 9.73deg
+  );
+  pointer-events:none;
+  z-index:2;
+  mix-blend-mode:overlay;
+}
+.roulette-hub{
+  position:absolute;
+  left:50%;top:50%;
+  width:54px;height:54px;
+  margin:-27px 0 0 -27px;
+  border-radius:50%;
+  z-index:5;
+  background:
+    radial-gradient(circle at 35% 30%, #e8e8f0 0%, #9a9aaa 35%, #4a4a58 70%, #1a1a22 100%);
+  box-shadow:
+    0 0 0 3px #2a2a34,
+    0 0 0 5px #c9a227,
+    0 4px 12px rgba(0,0,0,.55),
+    inset 0 2px 4px rgba(255,255,255,.45);
+}
+.roulette-hub::before{
+  content:'';
+  position:absolute;left:50%;top:50%;
+  width:14px;height:14px;margin:-7px 0 0 -7px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#ddd,#666);
+  box-shadow:inset 0 1px 2px #fff;
+}
+.roulette-ball-arm{
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  transform-origin:50% 50%;
+  pointer-events:none;
+  z-index:8;
+  will-change:transform;
+}
+.roulette-ball{
+  position:absolute;
+  top:2px;left:50%;
+  width:11px;height:11px;
+  margin-left:-5.5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, #fff 0%, #e8e8e8 40%, #8a8a8a 100%);
+  box-shadow:
+    0 0 6px rgba(255,255,255,.9),
+    0 2px 4px rgba(0,0,0,.55);
+  transform:none !important;
+  pointer-events:none;
+}
+/* static pointer at top (like real table marker) */
+.roulette-pointer{
+  position:absolute;
+  top:6px;left:50%;
+  width:0;height:0;
+  margin-left:-8px;
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-top:14px solid #e8e8ef;
+  z-index:12;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+  pointer-events:none;
+}
+.roulette-pointer::after{
+  content:'';
+  position:absolute;
+  top:-16px;left:-3px;
+  width:6px;height:8px;
+  background:#c9a227;
+  border-radius:2px 2px 0 0;
+}
+@media(max-width:900px){
+  .roulette-wheel-box{
+    width:min(280px,84vw)!important;
+    height:min(280px,84vw)!important;
+  }
+  .roulette-num-label{font-size:9px;width:18px;height:18px;margin:-9px 0 0 -9px}
+  .roulette-hub{width:46px;height:46px;margin:-23px 0 0 -23px}
+}
+/* ========== END REAL ROULETTE LOOK v3 ========== */
+
 </style>
 
 </head>
@@ -27260,6 +27422,7 @@ function openGame(id, name, icon) {
             <div class="roulette-ball-arm" id="rouletteBallArm">
               <div class="roulette-ball" id="rouletteBall"></div>
             </div>
+            <div class="roulette-pointer" aria-hidden="true"></div>
           </div>
         </div>
         <div class="roulette-table-wrap">
@@ -28781,17 +28944,31 @@ function refreshRouletteChips() {
 }
 function buildRoulette() {
   const n = wheelOrder.length, step = 360 / n;
-  const stops = wheelOrder.map((num, i) => {
-    const col = num === 0 ? '#16a34a' : (redNums.has(num) ? '#dc2626' : '#18181b');
-    return `${col} ${i*step}deg ${(i+1)*step}deg`;
-  }).join(',');
-  document.getElementById('rouletteWheel').style.background = `conic-gradient(${stops})`;
-  const radiusPx = 108; // matches ~ inset 22 + rim on 300px wheel
-  document.getElementById('rouletteNums').innerHTML = wheelOrder.map(function (num, i) {
-    const mid = i * step + step / 2;
-    // rotate to pocket, push out to rim, counter-rotate so digits stay readable along radius
-    return '<div class="roulette-num-label" style="transform:rotate(' + mid + 'deg) translateY(-' + radiusPx + 'px) rotate(' + mid + 'deg)">' + num + '</div>';
-  }).join('');
+  // rich conic pockets: red / black / green 0 with thin separator notches
+  const stops = [];
+  wheelOrder.forEach(function (num, i) {
+    const a0 = i * step;
+    const a1 = (i + 1) * step;
+    const gap = 0.35;
+    const col = num === 0 ? '#0d7a3a' : (redNums.has(num) ? '#c41e3a' : '#141418');
+    stops.push(col + ' ' + a0 + 'deg ' + (a1 - gap) + 'deg');
+    stops.push('#2a2a30 ' + (a1 - gap) + 'deg ' + a1 + 'deg');
+  });
+  const wheel = document.getElementById('rouletteWheel');
+  if (wheel) {
+    wheel.style.background = 'conic-gradient(from -90deg, ' + stops.join(',') + ')';
+  }
+  // numbers sit in outer third of the disk, upright relative to pocket
+  const box = document.querySelector('.roulette-wheel-box');
+  const boxSize = box ? box.clientWidth : 300;
+  const radiusPx = Math.max(70, Math.round(boxSize * 0.32));
+  const numsEl = document.getElementById('rouletteNums');
+  if (numsEl) {
+    numsEl.innerHTML = wheelOrder.map(function (num, i) {
+      const mid = -90 + i * step + step / 2; // match conic from -90deg (0 at top)
+      return '<div class="roulette-num-label" style="transform:rotate(' + mid + 'deg) translateY(-' + radiusPx + 'px) rotate(' + (-mid) + 'deg)">' + num + '</div>';
+    }).join('');
+  }
 
   const wrap = document.querySelector('.roulette-table-wrap');
   if (wrap && !wrap.classList.contains('roulette-felt')) wrap.classList.add('roulette-felt');
@@ -28908,69 +29085,59 @@ async function playRoulette() {
     const totalWin = Number(data.payout);
     const idx = wheelOrder.indexOf(res);
     const step = 360 / wheelOrder.length;
-    // pocket mid-angle on the unrotated wheel (0 at top, clockwise)
-    const pocketAngle = (idx * step + step / 2) % 360;
+    // conic is from -90deg so pocket 0 center sits at top when wheel rot = 0
+    // mid of pocket idx in "from -90" space, then we rotate wheel so that mid lands at top (pointer)
+    const pocketMidFromTop = (idx * step + step / 2) % 360;
 
     const wheel = document.getElementById('rouletteWheel');
     let arm = document.getElementById('rouletteBallArm');
-    if (!arm) {
-      const track = document.querySelector('.roulette-ball-track');
-      if (track) {
-        arm = document.createElement('div');
-        arm.className = 'roulette-ball-arm';
-        arm.id = 'rouletteBallArm';
-        const ball = document.getElementById('rouletteBall');
-        if (ball) arm.appendChild(ball);
-        track.appendChild(arm);
-      }
-    }
+    if (!arm) arm = document.querySelector('.roulette-ball-arm');
 
-    // wheel spins opposite to ball
-    rWheelRot -= 360 * 5 + (20 + Math.random() * 40);
+    // wheel: several full turns + land with winning pocket under top pointer
+    // final wheel angle brings pocketMidFromTop to 0 (top)
+    const wheelTurns = 6 + Math.floor(Math.random() * 3);
+    const targetWheel = -pocketMidFromTop - wheelTurns * 360;
+    rWheelRot = targetWheel;
 
-    // ball must stop above the winning pocket after BOTH rotations:
-    // visual pocket angle = pocketAngle + rWheelRot
-    const landAbs = ((pocketAngle + rWheelRot) % 360 + 360) % 360;
-    const curBall = ((rBallRot % 360) + 360) % 360;
-    let deltaBall = (landAbs - curBall + 360) % 360;
-    if (deltaBall < 50) deltaBall += 360;
-    rBallRot += 360 * 7 + deltaBall;
+    // ball: spins opposite, more turns, ends at top (pointer) where it "drops"
+    const ballTurns = 9 + Math.floor(Math.random() * 3);
+    rBallRot = ballTurns * 360; // ends at 0 = top
 
-    // force visible CSS transition spin (wheel + ball arm)
-    function forceSpin(el, angle, ms, ease) {
+    function forceSpin(el, fromAng, toAng, ms, ease) {
       if (!el) return;
       el.classList.add('nx-spinning');
       el.style.webkitTransition = 'none';
       el.style.transition = 'none';
-      // kick from a nearby angle so browser always paints motion
-      const kick = angle + (angle >= 0 ? -720 : 720);
-      el.style.webkitTransform = 'rotate(' + kick + 'deg)';
-      el.style.transform = 'rotate(' + kick + 'deg)';
+      el.style.webkitTransform = 'rotate(' + fromAng + 'deg)';
+      el.style.transform = 'rotate(' + fromAng + 'deg)';
       void el.offsetWidth;
       el.style.webkitTransition = 'transform ' + ms + 'ms ' + ease;
       el.style.transition = 'transform ' + ms + 'ms ' + ease;
-      el.style.webkitTransform = 'rotate(' + angle + 'deg)';
-      el.style.transform = 'rotate(' + angle + 'deg)';
-      setTimeout(function(){ el.classList.remove('nx-spinning'); }, ms + 80);
+      el.style.webkitTransform = 'rotate(' + toAng + 'deg)';
+      el.style.transform = 'rotate(' + toAng + 'deg)';
+      setTimeout(function(){ el.classList.remove('nx-spinning'); }, ms + 100);
     }
-    forceSpin(wheel, rWheelRot, 5200, 'cubic-bezier(.08,.75,.12,1)');
-    forceSpin(arm, rBallRot, 5200, 'cubic-bezier(.12,.7,.1,1)');
-    const ballEl2 = document.getElementById('rouletteBall');
-    if (ballEl2) { ballEl2.style.transition = ''; ballEl2.style.transform = ''; }
-    // legacy id still present as child — clear any old transform
+    // read current computed rotation-ish: start from last known
+    const prevW = (window._nxLastWheel || 0);
+    const prevB = (window._nxLastBall || 0);
+    forceSpin(wheel, prevW, rWheelRot, 5800, 'cubic-bezier(.06,.7,.1,1)');
+    forceSpin(arm, prevB, rBallRot, 6200, 'cubic-bezier(.05,.65,.08,1)');
+    window._nxLastWheel = rWheelRot;
+    window._nxLastBall = rBallRot;
     const ballEl = document.getElementById('rouletteBall');
     if (ballEl) { ballEl.style.transition = ''; ballEl.style.transform = ''; }
 
-    setTimeout(() => {
+    setTimeout(function () {
       const colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
+      const el = document.getElementById('rouletteResult');
       if (totalWin > 0) {
-        document.getElementById('rouletteResult').innerHTML = `<span style="color:var(--green)">Wypadło ${res} (${colName}) · Wygrana +${totalWin.toFixed(2)} zł!</span>`;
+        if (el) el.innerHTML = '<span style="color:var(--green)">Wypadło ' + res + ' (' + colName + ') · Wygrana +' + totalWin.toFixed(2) + ' zł!</span>';
         toast('Wygrana +' + totalWin.toFixed(2) + ' zł!', 'success');
       } else {
-        document.getElementById('rouletteResult').innerHTML = `<span style="color:var(--red)">Wypadło ${res} (${colName}) · −${totalBet.toFixed(2)} zł</span>`;
+        if (el) el.innerHTML = '<span style="color:var(--red)">Wypadło ' + res + ' (' + colName + ') · −' + totalBet.toFixed(2) + ' zł</span>';
         toast('Wypadło ' + res, 'error');
       }
-    }, 5100);
+    }, 6300);
   } catch (e) {
     toast(e.message || 'Błąd ruletki', 'error');
   }
