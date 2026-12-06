@@ -22554,21 +22554,24 @@ function updateUI() {
     const isCashoutGame = /_cash$|_cashout$|cashout/i.test(g) || isCredit;
     /* HARD ECONOMY on fresh single-round bets only (~10% WR). Cashouts pay what was earned. */
     if (payout > 0 && bet > 0 && !isCashoutGame) {
-      const HOUSE = 0.18; // keep only ~18% of theoretical win — ~10% WR target
+      const HOUSE = 0.72; // keep most of theoretical win — cashouts untouched
       payout = parseFloat((payout * HOUSE).toFixed(2));
-      // near-even / tiny wins → mostly kill
+      // near-even / tiny wins → occasional kill only
       if (payout < bet * 1.20) {
-        if (Math.random() < 0.85) payout = 0;
-        else payout = parseFloat((bet * (1.02 + Math.random() * 0.05)).toFixed(2));
+        if (Math.random() < 0.35) payout = 0;
+        else payout = parseFloat((bet * (1.05 + Math.random() * 0.12)).toFixed(2));
       }
-      // hard per-round ceiling — no more big spikes
-      const MAX_MULT = 3.2;
+      // ceiling still exists but higher so slots can pay
+      const MAX_MULT = 8.0;
       if (payout > bet * MAX_MULT) payout = parseFloat((bet * MAX_MULT).toFixed(2));
     }
-    // Soft ceiling even on cashouts — no infinite printer
-    if (isCashoutGame && payout > 0 && bet > 0) {
-      const MAX_CASHOUT_MULT = 12;
-      if (payout > bet * MAX_CASHOUT_MULT) payout = parseFloat((bet * MAX_CASHOUT_MULT).toFixed(2));
+    // Soft ceiling on cashouts — use original stake from meta when bet==0
+    if (isCashoutGame && payout > 0) {
+      const stake = (bet > 0) ? bet : (meta && Number(meta.stake) > 0 ? Number(meta.stake) : 0);
+      const MAX_CASHOUT_MULT = 40; // aligned with crash cap
+      if (stake > 0 && payout > stake * MAX_CASHOUT_MULT) {
+        payout = parseFloat((stake * MAX_CASHOUT_MULT).toFixed(2));
+      }
     }
     // no client-side payout ceiling
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
@@ -22759,7 +22762,7 @@ function updateUI() {
 
     /* === HARD LOCK: 15-20% win rate on every single-round game === */
     {
-      const FORCE_WR = 0.10;
+      const FORCE_WR = 0.28;
       const keep = R() < FORCE_WR;
       if (!keep) {
         won = false;
@@ -22884,7 +22887,7 @@ function updateUI() {
     if (s.pos >= s.steps.length) {
       s.active = false;
       if (typeof window !== 'undefined') window._chickenAlive = false;
-      const settled = await settle('chicken_cash', 0, cashout, { mult: s.mult, pos: s.pos, credit: true, cashout: true });
+      const settled = await settle('chicken_cash', 0, cashout, { mult: s.mult, pos: s.pos, stake: s.bet, credit: true, cashout: true });
       return { balance: settled.balance, hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: cashout, status: 'won', won: true };
     }
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: 0, status: 'playing' };
@@ -22896,7 +22899,7 @@ function updateUI() {
     if (typeof window !== 'undefined') window._chickenAlive = false;
     const mult = s.pos > 0 ? (Number(s.steps[s.pos - 1]) || 1) : 1;
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, credit: true, cashout: true });
+    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, stake: s.bet, credit: true, cashout: true });
     return { balance: settled.balance, payout: payout, cashout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
   };
 
@@ -22905,23 +22908,35 @@ function updateUI() {
   API.startCrash = async function(bet) {
     bet = Number(bet);
     if (!(bet > 0)) throw new Error('Zła stawka');
-    const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.92)); // harder crash — dies earlier more often
+    // Bust distribution: frequent low, rare high. Cap so UI always ends.
+    let crashAt = Math.pow(Math.random(), -0.85);
+    if (!isFinite(crashAt) || crashAt < 1.01) crashAt = 1.01;
+    if (crashAt > 40) crashAt = 40; // hard ceiling — no infinite graph
+    crashAt = parseFloat(crashAt.toFixed(2));
     API._crash = { bet: bet, crashAt: crashAt, active: true };
-    const settled = await settle('crash_start', bet, 0, null);
-    return { balance: settled.balance, crashAt: crashAt, mult: 1, status: 'playing' };
+    const settled = await settle('crash_start', bet, 0, { crashPoint: crashAt });
+    // BOTH names — older UI looks for crashPoint, newer for crashAt
+    return { balance: settled.balance, crashPoint: crashAt, crashAt: crashAt, mult: 1, status: 'playing' };
   };
   API.cashCrash = async function(mult) {
     const s = API._crash;
     if (!s || !s.active) throw new Error('Brak gry');
     s.active = false;
-    mult = Number(mult) || 1;
-    if (mult >= s.crashAt) {
-      return { balance: (typeof state !== 'undefined' ? state.balance : 0), payout: 0, status: 'lost', won: false, crashAt: s.crashAt };
+    mult = Number(mult);
+    if (!isFinite(mult) || mult < 1) mult = 1;
+    const limit = Number(s.crashAt);
+    // If already past bust point, no pay
+    if (isFinite(limit) && mult >= limit) {
+      return { balance: (typeof state !== 'undefined' ? state.balance : 0), payout: 0, status: 'lost', won: false, crashAt: limit, crashPoint: limit };
     }
-    const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    // bet=0 because stake already taken on crash_start; payout is full credit
-    const settled = await settle('crash_cash', 0, payout, { mult: mult, credit: true, cashout: true });
-    return { balance: settled.balance, payout: payout, status: 'won', won: true, mult: mult };
+    // Clamp displayed mult to just under bust so float jitter doesn't kill a legit cash
+    let payMult = mult;
+    if (isFinite(limit) && payMult > limit - 0.01) payMult = Math.max(1, limit - 0.01);
+    const payout = parseFloat((s.bet * payMult * gmult()).toFixed(2));
+    // bet=0 — stake already taken on crash_start; full credit
+    const settled = await settle('crash_cash', 0, payout, { mult: payMult, stake: s.bet, credit: true, cashout: true });
+    const paid = (settled && settled.payout != null) ? Number(settled.payout) : payout;
+    return { balance: settled.balance, payout: paid, status: 'won', won: true, mult: payMult };
   };
 
   // ---- Tower ----
@@ -25472,7 +25487,11 @@ async function startCrash() {
     const data = await ShuffleAPI.startCrash(bet);
     state.balance = Number(data.balance);
     saveState();
-    crashBet = bet; crashPoint = Number(data.crashPoint); crashMult = 1; crashCashed = false;
+    crashBet = bet;
+    crashPoint = Number(data.crashPoint != null ? data.crashPoint : data.crashAt);
+    if (!isFinite(crashPoint) || crashPoint < 1.01) crashPoint = 2.00; // never NaN / never infinite
+    if (crashPoint > 40) crashPoint = 40;
+    crashMult = 1; crashCashed = false;
     crashRunning = true; crashStartTime = performance.now(); crashPts = [[0, 1]];
     const btn = document.getElementById('crashBtn');
     btn.textContent = 'Wypłać'; btn.className = 'btn btn-green cashout-btn';
@@ -25517,17 +25536,28 @@ function tickCrash(now) {
 async function cashCrash() {
   if (!crashRunning || crashCashed) return;
   crashCashed = true;
+  // freeze graph immediately so mult doesn't keep climbing during await
+  stopCrash();
   try {
     const data = await ShuffleAPI.cashCrash(crashMult);
     state.balance = Number(data.balance);
     saveState();
-    const win = Number(data.payout);
+    const win = Number(data.payout) || 0;
     const btn = document.getElementById('crashBtn');
-    btn.textContent = 'Zakład'; btn.className = 'btn btn-purple';
-    document.getElementById('crashStatus').innerHTML = `<span style="color:var(--green)">Wypłacono przy ${crashMult.toFixed(2)}x · +${win.toFixed(2)} zł!</span>`;
-    toast('Wypłacono +' + win.toFixed(2) + ' zł!', 'success');
+    if (btn) { btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
+    const shown = (isFinite(crashMult) ? crashMult : 1).toFixed(2);
+    if (win > 0) {
+      document.getElementById('crashStatus').innerHTML = `<span style="color:var(--green)">Wypłacono przy ${shown}x · +${win.toFixed(2)} zł!</span>`;
+      toast('Wypłacono +' + win.toFixed(2) + ' zł!', 'success');
+    } else {
+      document.getElementById('crashStatus').innerHTML = `<span style="color:var(--red)">Za późno — crash już poszedł · −${crashBet.toFixed(2)} zł</span>`;
+      toast('Crash — brak wypłaty', 'error');
+    }
   } catch (e) {
-    crashCashed = false;
+    // round is already stopped; don't reopen cashed flag (avoids double cash)
+    const btn = document.getElementById('crashBtn');
+    if (btn) { btn.textContent = 'Zakład'; btn.className = 'btn btn-purple'; }
+    document.getElementById('crashStatus').innerHTML = `<span style="color:var(--red)">Błąd wypłaty</span>`;
     toast(e.message || 'Błąd wypłaty', 'error');
   }
 }
