@@ -22350,12 +22350,10 @@ async function loadState() {
     if (user) {
       state.user = user.username;
       state.balance = Number(user.balance) || 0;
-      const detectedAdmin = hasAdminFlag(user);
       const k = getUserKey(user.username);
-      state.role = detectedAdmin ? 'admin' : String(user.role || user.rank || cmdState.roles[k] || 'user').toLowerCase();
-      if (detectedAdmin) {
-        cmdState.roles[k] = 'admin';
-      }
+      // keep exact rank from server (owner must stay owner, not collapse to admin)
+      state.role = normalizeRankId(user.role || user.rank || cmdState.roles[k] || 'user');
+      cmdState.roles[k] = state.role;
       cmdState.balances[k] = state.balance;
       state.redeemed = (user.redeemed || []).map(function(r){ return r.code; });
       registerAccount({ username: user.username, role: state.role, balance: state.balance });
@@ -23400,8 +23398,8 @@ async function doLogin() {
     state.user = user.username;
     state.balance = Number(user.balance) || 0;
     const k = getUserKey(user.username);
-    state.role = hasAdminFlag(user) ? 'admin' : String(user.role || user.rank || cmdState.roles[k] || 'user').toLowerCase();
-    if (hasAdminFlag(user)) cmdState.roles[k] = 'admin';
+    state.role = normalizeRankId(user.role || user.rank || cmdState.roles[k] || 'user');
+    cmdState.roles[k] = state.role;
     cmdState.balances[k] = state.balance;
     registerAccount({ username: user.username, role: state.role, balance: state.balance });
     saveCmdState();
