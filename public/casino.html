@@ -28136,11 +28136,10 @@ const redNums = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const wheelOrder = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let rWheelRot = 0, rBallRot = 0;
 function getBetPerPick() {
+  /* one chip = full stake from bet input, each selected field gets that full amount (no split) */
   const b = getBet();
   if (!b) return null;
-  const totalPicks = selectedRoulette.size + rouletteOutside.size;
-  if (totalPicks <= 0) return b;
-  return b / totalPicks;
+  return b;
 }
 function refreshRouletteChips() {
   const per = getBetPerPick();
@@ -28170,8 +28169,9 @@ function refreshRouletteChips() {
   const info = document.getElementById('rouletteBetInfo');
   if (info) {
     const count = selectedRoulette.size + rouletteOutside.size;
+    const total = count && per ? (count * per) : 0;
     info.textContent = count
-      ? 'Wybrano ' + count + ' pól · po ' + (per ? per.toFixed(2) : '0.00') + ' zł/pole'
+      ? 'Wybrano ' + count + ' pól · ' + (per ? per.toFixed(2) : '0.00') + ' zł/pole · łącznie ' + total.toFixed(2) + ' zł'
       : 'Wybierz numery lub zakłady zewnętrzne';
   }
 }
@@ -28298,10 +28298,16 @@ function clearRoulette() {
 }
 async function playRoulette() {
   if (!requireLogin('grać')) return;
-  const totalBet = getBet(); if (!totalBet) return;
+  const unit = getBet(); if (!unit) return;
   const picksCount = selectedRoulette.size + rouletteOutside.size;
   if (picksCount === 0) { toast('Wybierz numer lub zakład', 'error'); return; }
-  const perBet = totalBet / picksCount;
+  /* each selected field is a separate unit stake — no splitting */
+  const perBet = unit;
+  const totalBet = Math.round(unit * picksCount * 100) / 100;
+  if (typeof state !== 'undefined' && state && Number(state.balance) + 1e-9 < totalBet) {
+    toast('Za mało środków (potrzeba ' + totalBet.toFixed(2) + ' zł na ' + picksCount + ' pól)', 'error');
+    return;
+  }
   try {
     const data = await ShuffleAPI.play('ruletka', totalBet, {
       numbers: Array.from(selectedRoulette.keys()),
