@@ -67,18 +67,27 @@ export async function POST(req) {
       }
 
       // SERVER HARD ECONOMY — never trust fat client payouts
-      const MAX_PAYOUT_MULT = 3.2;
-      if (payout > bet * MAX_PAYOUT_MULT) {
-        payout = bet * MAX_PAYOUT_MULT;
-      }
-      // pure profit over 2.2x gets shaved hard
-      if (payout > bet * 1.8) {
-        const profit = payout - bet;
-        payout = bet + profit * 0.35;
-      }
-      // kill near-even wins most of the time (server-side)
-      if (payout > 0 && payout < bet * 1.15) {
-        if (Math.random() < 0.80) payout = 0;
+      // Skip house-kill on cashouts (stake already taken; bet often 0 + credit meta)
+      const isCredit =
+        (meta && (meta.credit === true || meta.cashout === true)) ||
+        /_cash$|_cashout$/i.test(String(game || '')) ||
+        bet === 0;
+      if (!isCredit) {
+        const MAX_PAYOUT_MULT = 3.2;
+        if (bet > 0 && payout > bet * MAX_PAYOUT_MULT) {
+          payout = bet * MAX_PAYOUT_MULT;
+        }
+        if (bet > 0 && payout > bet * 1.8) {
+          const profit = payout - bet;
+          payout = bet + profit * 0.35;
+        }
+        // kill near-even wins most of the time (server-side) — single-round only
+        if (bet > 0 && payout > 0 && payout < bet * 1.15) {
+          if (Math.random() < 0.80) payout = 0;
+        }
+      } else if (bet > 0 && payout > bet * 12) {
+        // soft ceiling on progressive cashouts
+        payout = bet * 12;
       }
 
       payout = Math.round(payout * 100) / 100;
