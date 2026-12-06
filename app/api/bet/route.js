@@ -66,28 +66,39 @@ export async function POST(req) {
         payout = cashback;
       }
 
-      // SERVER HARD ECONOMY — never trust fat client payouts
-      // Skip house-kill on cashouts (stake already taken; bet often 0 + credit meta)
+      // SERVER HARD ECONOMY — clamp fat client payouts, but DO NOT zero cashouts
+      // Cashouts: stake already taken at *_start (bet often 0 + credit/cashout meta)
       const isCredit =
         (meta && (meta.credit === true || meta.cashout === true)) ||
         /_cash$|_cashout$/i.test(String(game || '')) ||
         bet === 0;
       if (!isCredit) {
-        const MAX_PAYOUT_MULT = 3.2;
+        const MAX_PAYOUT_MULT = 8.0;
         if (bet > 0 && payout > bet * MAX_PAYOUT_MULT) {
           payout = bet * MAX_PAYOUT_MULT;
         }
-        if (bet > 0 && payout > bet * 1.8) {
+        if (bet > 0 && payout > bet * 2.5) {
           const profit = payout - bet;
-          payout = bet + profit * 0.35;
+          payout = bet + profit * 0.55;
         }
-        // kill near-even wins most of the time (server-side) — single-round only
+        // near-even wins — mild kill only
         if (bet > 0 && payout > 0 && payout < bet * 1.15) {
-          if (Math.random() < 0.80) payout = 0;
+          if (Math.random() < 0.30) payout = 0;
         }
-      } else if (bet > 0 && payout > bet * 12) {
-        // soft ceiling on progressive cashouts
-        payout = bet * 12;
+      } else {
+        // progressive cashouts: ceiling vs original stake (meta.stake) or vs bet
+        const stake =
+          bet > 0
+            ? bet
+            : meta && Number(meta.stake) > 0
+              ? Number(meta.stake)
+              : null;
+        const MAX_CASHOUT_MULT = 40;
+        if (stake && stake > 0 && payout > stake * MAX_CASHOUT_MULT) {
+          payout = stake * MAX_CASHOUT_MULT;
+        }
+        // absolute sanity cap so a bad client can't print millions
+        if (payout > 500000) payout = 500000;
       }
 
       payout = Math.round(payout * 100) / 100;
