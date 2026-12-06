@@ -712,12 +712,22 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   font-size:11px;font-weight:800;color:#fff;display:flex;align-items:flex-start;
   justify-content:center;padding-top:12px;text-shadow:0 1px 3px #000;pointer-events:none;
 }
-.roulette-ball-track{position:absolute;inset:16px;border-radius:50%;pointer-events:none;z-index:5}
+.roulette-ball-track{
+  position:absolute;inset:12px;border-radius:50%;pointer-events:none;z-index:5;
+}
+.roulette-ball-arm{
+  position:absolute;inset:0;border-radius:50%;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
 .roulette-ball{
-  position:absolute;width:13px;height:13px;
-  background:radial-gradient(circle at 35% 30%,#fff,#cbd5e1);
-  border-radius:50%;box-shadow:0 0 12px #fff,0 2px 4px rgba(0,0,0,.6);
-  top:0;left:50%;margin-left:-6.5px;transform-origin:6.5px min(104px, 27vw);
+  position:absolute;width:14px;height:14px;
+  background:radial-gradient(circle at 35% 30%,#fff,#e2e8f0 55%,#94a3b8);
+  border-radius:50%;
+  box-shadow:0 0 14px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.55);
+  top:2px;left:50%;margin-left:-7px;
+  /* ball does NOT rotate on its own — arm carries it */
+  transform:none!important;
 }
 .roulette-center-dot{
   position:absolute;top:50%;left:50%;width:40px;height:40px;
@@ -26734,7 +26744,7 @@ function openGame(id, name, icon) {
             <div class="roulette-wheel-nums" id="rouletteNums"></div>
             <div class="roulette-center-dot"></div>
           </div>
-          <div class="roulette-ball-track"><div class="roulette-ball" id="rouletteBall"></div></div>
+          <div class="roulette-ball-track"><div class="roulette-ball-arm" id="rouletteBallArm"><div class="roulette-ball" id="rouletteBall"></div></div></div>
         </div>
         <div class="roulette-table-wrap">
           <div class="roulette-outside" id="rouletteOutside"></div>
@@ -28360,16 +28370,50 @@ async function playRoulette() {
     const totalWin = Number(data.payout);
     const idx = wheelOrder.indexOf(res);
     const step = 360 / wheelOrder.length;
-    const targetAngle = (idx * step + step / 2) % 360;
+    // pocket mid-angle on the unrotated wheel (0 at top, clockwise)
+    const pocketAngle = (idx * step + step / 2) % 360;
+
+    const wheel = document.getElementById('rouletteWheel');
+    let arm = document.getElementById('rouletteBallArm');
+    if (!arm) {
+      const track = document.querySelector('.roulette-ball-track');
+      if (track) {
+        arm = document.createElement('div');
+        arm.className = 'roulette-ball-arm';
+        arm.id = 'rouletteBallArm';
+        const ball = document.getElementById('rouletteBall');
+        if (ball) arm.appendChild(ball);
+        track.appendChild(arm);
+      }
+    }
+
+    // wheel spins opposite to ball
+    rWheelRot -= 360 * 5 + (20 + Math.random() * 40);
+
+    // ball must stop above the winning pocket after BOTH rotations:
+    // visual pocket angle = pocketAngle + rWheelRot
+    const landAbs = ((pocketAngle + rWheelRot) % 360 + 360) % 360;
     const curBall = ((rBallRot % 360) + 360) % 360;
-    let deltaBall = (targetAngle - curBall + 360) % 360;
-    if (deltaBall < 30) deltaBall += 360;
+    let deltaBall = (landAbs - curBall + 360) % 360;
+    if (deltaBall < 50) deltaBall += 360;
     rBallRot += 360 * 7 + deltaBall;
-    rWheelRot -= 360 * 5;
-    document.getElementById('rouletteBall').style.transition = 'transform 4.8s cubic-bezier(.1,.8,.2,1)';
-    document.getElementById('rouletteBall').style.transform = `rotate(${rBallRot}deg)`;
-    document.getElementById('rouletteWheel').style.transition = 'transform 4.8s cubic-bezier(.15,.7,.2,1)';
-    document.getElementById('rouletteWheel').style.transform = `rotate(${rWheelRot}deg)`;
+
+    // reflow so transition always runs from current angle
+    if (wheel) {
+      wheel.style.transition = 'none';
+      void wheel.offsetWidth;
+      wheel.style.transition = 'transform 5s cubic-bezier(.08,.75,.12,1)';
+      wheel.style.transform = 'rotate(' + rWheelRot + 'deg)';
+    }
+    if (arm) {
+      arm.style.transition = 'none';
+      void arm.offsetWidth;
+      arm.style.transition = 'transform 5s cubic-bezier(.12,.7,.1,1)';
+      arm.style.transform = 'rotate(' + rBallRot + 'deg)';
+    }
+    // legacy id still present as child — clear any old transform
+    const ballEl = document.getElementById('rouletteBall');
+    if (ballEl) { ballEl.style.transition = ''; ballEl.style.transform = ''; }
 
     setTimeout(() => {
       const colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
@@ -28380,7 +28424,7 @@ async function playRoulette() {
         document.getElementById('rouletteResult').innerHTML = `<span style="color:var(--red)">Wypadło ${res} (${colName}) · −${totalBet.toFixed(2)} zł</span>`;
         toast('Wypadło ' + res, 'error');
       }
-    }, 4900);
+    }, 5100);
   } catch (e) {
     toast(e.message || 'Błąd ruletki', 'error');
   }
