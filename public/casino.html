@@ -199,6 +199,16 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;letter-spacing:0.5px;
 }
 .admin-tag.visible{display:inline-block}
+.rank-tag,.admin-tag{
+  max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#rankDailyBtn{
+  margin-left:6px;padding:4px 8px;font-size:11px;font-weight:800;
+  border-radius:8px;border:1px solid rgba(245,158,11,0.45);
+  background:rgba(245,158,11,0.15);color:#fbbf24;cursor:pointer;
+}
+#rankDailyBtn:hover{background:rgba(245,158,11,0.28)}
+
 .mult-pill{
   display:none;align-items:center;gap:4px;
   background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);
@@ -20778,7 +20788,6 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
   </div>
   <div class="nav-section">
     <div class="nav-item active" onclick="showHome();toggleMobileSidebar(false)"><span>🏠</span><span>Strona Główna</span></div>
-     <div class="nav-item" id="navRanksInfo" onclick="openRanksInfoView();toggleMobileSidebar(false)"><span>🏅</span><span>Info o rangach</span><span class="badge">VIP</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>⭐</span><span>Ulubione</span></div>
     <div class="nav-item" onclick="toggleMobileSidebar(false)"><span>📢</span><span>Najnowsze</span></div>
     <div class="nav-item cmd-item" id="cmdNavItem" onclick="openCmdPanel();toggleMobileSidebar(false)"><span>⚡</span><span>CMD</span><span class="badge cmd-badge">ADMIN</span></div>
@@ -20820,6 +20829,7 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
         <div class="user-chip-inner">
           <span class="user-name" id="userName">—</span>
           <span class="admin-tag" id="adminBadge">ADMIN</span>
+          <button type="button" id="rankDailyBtn" style="display:none" onclick="claimRankDaily()">🎁 Daily</button>
         </div>
         <button class="btn btn-outline btn-logout" onclick="logout()">Wyloguj</button>
       </div>
@@ -20999,9 +21009,21 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
           <div class="form-group">
             <label>Ranga</label>
             <select id="cmdRoleSelect">
-              <option value="admin">admin</option>
-              <option value="vip">vip</option>
-              <option value="user">user</option>
+              <option value="user">user — Gracz</option>
+              <option value="bronze">bronze — Brąz x1.02</option>
+              <option value="silver">silver — Srebro x1.04</option>
+              <option value="gold">gold — Złoto x1.07</option>
+              <option value="platinum">platinum — Platyna x1.10</option>
+              <option value="diamond">diamond — Diament x1.14</option>
+              <option value="elite">elite — Elite x1.18</option>
+              <option value="vip">vip — VIP x1.22</option>
+              <option value="legend">legend — Legenda x1.28</option>
+              <option value="mythic">mythic — Mityczny x1.35</option>
+              <option value="titan">titan — Tytan x1.42</option>
+              <option value="nexus">nexus — Nexus x1.50</option>
+              <option value="moderator">moderator — Moderator</option>
+              <option value="admin">admin — Admin</option>
+              <option value="owner">owner — Owner</option>
             </select>
           </div>
           <button class="btn btn-purple" onclick="cmdSetRole()">Nadaj rangę</button>
@@ -22049,6 +22071,139 @@ let cmdState = {
 };
 let knownAccounts = [];
 
+/* ===== RANGI (tylko nadawane przez admina — cmd / chat) ===== */
+const RANK_DEFS = {
+  user:        { id:'user',        label:'Gracz',        color:'#94a3b8', badge:'',   mult:1.00, cashback:0.00, daily:0,    order:0  },
+  bronze:      { id:'bronze',      label:'Brąz',         color:'#cd7f32', badge:'🥉', mult:1.02, cashback:0.01, daily:25,   order:10 },
+  silver:      { id:'silver',      label:'Srebro',       color:'#c0c0c0', badge:'🥈', mult:1.04, cashback:0.02, daily:50,   order:20 },
+  gold:        { id:'gold',        label:'Złoto',        color:'#f59e0b', badge:'🥇', mult:1.07, cashback:0.03, daily:100,  order:30 },
+  platinum:    { id:'platinum',    label:'Platyna',      color:'#67e8f9', badge:'💠', mult:1.10, cashback:0.04, daily:200,  order:40 },
+  diamond:     { id:'diamond',     label:'Diament',      color:'#38bdf8', badge:'💎', mult:1.14, cashback:0.05, daily:350,  order:50 },
+  elite:       { id:'elite',       label:'Elite',        color:'#a78bfa', badge:'⭐', mult:1.18, cashback:0.06, daily:500,  order:60 },
+  vip:         { id:'vip',         label:'VIP',          color:'#e879f9', badge:'👑', mult:1.22, cashback:0.07, daily:750,  order:70 },
+  legend:      { id:'legend',      label:'Legenda',      color:'#f472b6', badge:'🏆', mult:1.28, cashback:0.08, daily:1000, order:80 },
+  mythic:      { id:'mythic',      label:'Mityczny',     color:'#fb7185', badge:'🔥', mult:1.35, cashback:0.10, daily:1500, order:90 },
+  titan:       { id:'titan',       label:'Tytan',        color:'#f97316', badge:'🛡️', mult:1.42, cashback:0.12, daily:2500, order:100 },
+  nexus:       { id:'nexus',       label:'Nexus',        color:'#22d3ee', badge:'⬡',  mult:1.50, cashback:0.15, daily:5000, order:110 },
+  moderator:   { id:'moderator',   label:'Moderator',    color:'#34d399', badge:'🛡️', mult:1.10, cashback:0.05, daily:300,  order:200, staff:true },
+  admin:       { id:'admin',       label:'Admin',        color:'#ef4444', badge:'⚡', mult:1.00, cashback:0.00, daily:0,    order:900, staff:true },
+  owner:       { id:'owner',       label:'Owner',        color:'#fbbf24', badge:'👑', mult:1.00, cashback:0.00, daily:0,    order:1000, staff:true }
+};
+const RANK_IDS = Object.keys(RANK_DEFS);
+function normalizeRankId(r) {
+  r = String(r || 'user').trim().toLowerCase();
+  if (r === 'mod') r = 'moderator';
+  if (r === 'gracz' || r === 'player' || !r) r = 'user';
+  return RANK_DEFS[r] ? r : 'user';
+}
+function getRankDef(r) {
+  return RANK_DEFS[normalizeRankId(r)] || RANK_DEFS.user;
+}
+function getUserRankId(nick) {
+  if (!nick && state && state.user) nick = state.user;
+  if (!nick) return 'user';
+  const k = getUserKey(nick);
+  // current user prefers live state.role
+  if (state && state.user && getUserKey(state.user) === k) {
+    return normalizeRankId(state.role || cmdState.roles[k] || 'user');
+  }
+  return normalizeRankId(cmdState.roles[k] || 'user');
+}
+function getUserRankDef(nick) {
+  return getRankDef(getUserRankId(nick));
+}
+function rankMultBonus() {
+  try {
+    const d = getUserRankDef(state && state.user);
+    const m = Number(d.mult) || 1;
+    return (isFinite(m) && m > 0) ? m : 1;
+  } catch (e) { return 1; }
+}
+function rankCashbackRate() {
+  try {
+    const d = getUserRankDef(state && state.user);
+    const c = Number(d.cashback) || 0;
+    return (isFinite(c) && c > 0) ? c : 0;
+  } catch (e) { return 0; }
+}
+function applyRankToUser(nick, rankId, byAdmin) {
+  rankId = normalizeRankId(rankId);
+  if (!RANK_DEFS[rankId]) throw new Error('Nieznana ranga: ' + rankId);
+  const k = getUserKey(nick);
+  if (!k) throw new Error('Brak nicku');
+  cmdState.roles[k] = rankId;
+  // update knownAccounts
+  const idx = knownAccounts.findIndex(x => getUserKey(x.username) === k);
+  if (idx >= 0) knownAccounts[idx].role = rankId;
+  else knownAccounts.push({ username: String(nick).trim(), role: rankId, balance: Number(cmdState.balances[k] || 0) });
+  // if target is current user — live update
+  if (state && state.user && getUserKey(state.user) === k) {
+    state.role = rankId;
+  }
+  saveCmdState();
+  if (typeof updateUI === 'function') updateUI();
+  typeof addCmdLog === "function" && addCmdLog('Ranga ' + nick + ' → ' + rankId + (byAdmin ? ' (admin)' : ''));
+  return getRankDef(rankId);
+}
+
+async function serverSetRank(nick, rankId) {
+  rankId = normalizeRankId(rankId);
+  if (!RANK_DEFS[rankId]) throw new Error('Nieznana ranga: ' + rankId);
+  if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
+    await ShuffleAPI.adminSetRole(nick, rankId);
+    return applyRankToUser(nick, rankId, true);
+  }
+  const res = await fetch('/api/admin/role', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: nick, role: rankId })
+  });
+  const data = await res.json().catch(function(){ return {}; });
+  if (!res.ok) throw new Error(data.error || 'Set rank fail');
+  return applyRankToUser(nick, (data.user && (data.user.role || data.user.rank)) || rankId, true);
+}
+window.serverSetRank = serverSetRank;
+
+function listRanksHelp() {
+  return RANK_IDS.map(function(id){
+    const d = RANK_DEFS[id];
+    return d.badge + ' ' + id + ' — ' + d.label + ' | mult x' + d.mult.toFixed(2) + ' | cashback ' + Math.round(d.cashback*100) + '% | daily ' + d.daily + 'zł';
+  });
+}
+async function claimRankDaily() {
+  if (!state || !state.user) { toast('Zaloguj się', 'error'); return; }
+  const d = getUserRankDef(state.user);
+  if (!d.daily || d.daily <= 0) { toast('Ta ranga nie ma daily', 'error'); return; }
+  try {
+    let data = null;
+    if (window.ShuffleAPI && typeof ShuffleAPI.rankDaily === 'function') {
+      data = await ShuffleAPI.rankDaily();
+    } else {
+      const res = await fetch('/api/me', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'daily' })
+      });
+      data = await res.json().catch(function(){ return {}; });
+      if (!res.ok) throw new Error(data.error || 'Daily fail');
+    }
+    if (data && data.balance != null) {
+      state.balance = Number(data.balance);
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateUI === 'function') updateUI();
+    }
+    toast('Daily rangi +' + (data.daily != null ? data.daily : d.daily) + ' zł (' + d.label + ')', 'success');
+  } catch (e) {
+    toast(e.message || 'Daily niedostępne', 'error');
+  }
+}
+window.claimRankDaily = claimRankDaily;
+window.RANK_DEFS = RANK_DEFS;
+window.applyRankToUser = applyRankToUser;
+
+
 function getUserKey(nick) {
   return String(nick || '').trim().toLowerCase();
 }
@@ -22170,8 +22325,14 @@ function hasAdminFlag(userObj) {
 function isCurrentAdmin() {
   if (!state.user) return false;
   const k = getUserKey(state.user);
-  const localRole = String(cmdState.roles[k] || '').toLowerCase();
-  return state.role === 'admin' || state.role === 'owner' || localRole === 'admin' || localRole === 'owner';
+  const localRole = normalizeRankId(cmdState.roles[k] || state.role || 'user');
+  const live = normalizeRankId(state.role || 'user');
+  return live === 'admin' || live === 'owner' || localRole === 'admin' || localRole === 'owner';
+}
+function isStaff() {
+  if (!state.user) return false;
+  const d = getUserRankDef(state.user);
+  return !!(d && d.staff);
 }
 
 async function loadState() {
@@ -22222,12 +22383,52 @@ function updateUI() {
   document.getElementById('lockedBanner').classList.toggle('visible', !logged);
   document.getElementById('userName').textContent = state.user || '—';
   document.getElementById('adminBadge').classList.toggle('visible', admin);
+  // rank badge (non-staff ranks + staff labels)
+  (function(){
+    const rd = logged ? getUserRankDef(state.user) : null;
+    const ab = document.getElementById('adminBadge');
+    if (ab && rd) {
+      if (admin) {
+        ab.textContent = (rd.badge ? rd.badge + ' ' : '') + (rd.label || 'ADMIN').toUpperCase();
+        ab.style.background = 'linear-gradient(135deg,' + (rd.color||'#ef4444') + ',#b45309)';
+        ab.classList.add('visible');
+      } else if (rd.id !== 'user') {
+        ab.textContent = (rd.badge ? rd.badge + ' ' : '') + rd.label;
+        ab.style.background = 'linear-gradient(135deg,' + rd.color + ',#312e81)';
+        ab.classList.add('visible');
+      } else {
+        ab.classList.remove('visible');
+        ab.textContent = 'ADMIN';
+        ab.style.background = '';
+      }
+    }
+    // daily claim button visibility
+    const dailyBtn = document.getElementById('rankDailyBtn');
+    if (dailyBtn) {
+      dailyBtn.style.display = (logged && rd && rd.daily > 0) ? 'inline-flex' : 'none';
+      dailyBtn.title = rd ? ('Daily ' + rd.label + ': +' + rd.daily + ' zł') : '';
+    }
+  })();
   const su = document.getElementById('sidebarUser');
   const sun = document.getElementById('sidebarUserName');
   const sab = document.getElementById('sidebarAdminBadge');
   if (su) su.classList.toggle('visible', logged);
   if (sun) sun.textContent = state.user || '—';
-  if (sab) sab.classList.toggle('visible', admin);
+  if (sab) {
+    const rd2 = logged ? getUserRankDef(state.user) : null;
+    if (admin) {
+      sab.classList.add('visible');
+      sab.textContent = rd2 ? ((rd2.badge?rd2.badge+' ':'') + (rd2.label||'ADMIN').toUpperCase()) : 'ADMIN';
+    } else if (rd2 && rd2.id !== 'user') {
+      sab.classList.add('visible');
+      sab.textContent = (rd2.badge?rd2.badge+' ':'') + rd2.label;
+      sab.style.background = 'linear-gradient(135deg,' + rd2.color + ',#312e81)';
+    } else {
+      sab.classList.remove('visible');
+      sab.textContent = 'ADMIN';
+      sab.style.background = '';
+    }
+  }
 
   const cmdNav = document.getElementById('cmdNavItem');
   const cmdDiv = document.getElementById('cmdDivider');
@@ -22318,7 +22519,11 @@ function updateUI() {
     try {
       var v = (typeof getGlobalMult === 'function') ? Number(getGlobalMult()) : 1;
       if (!isFinite(v) || v <= 0) v = 1;
-      return v;
+      // rank personal multiplier (admin-granted ranks)
+      var rm = 1;
+      try { if (typeof rankMultBonus === 'function') rm = Number(rankMultBonus()) || 1; } catch(e2) { rm = 1; }
+      if (!isFinite(rm) || rm <= 0) rm = 1;
+      return v * rm;
     } catch (e) { return 1; }
   }
   function syncBal(v) {
@@ -22372,7 +22577,15 @@ function updateUI() {
     }
     // no bridge: pure local
     if (typeof state !== 'undefined' && state) {
-      const nb = Number(state.balance) - bet + payout;
+      let nb = Number(state.balance) - bet + payout;
+      // rank cashback on pure loss
+      if (payout <= 0 && bet > 0) {
+        try {
+          const rate = (typeof rankCashbackRate === 'function') ? rankCashbackRate() : 0;
+          if (rate > 0) nb += bet * rate;
+        } catch (e) {}
+      }
+      nb = Math.floor((nb) * 100 + 1e-9) / 100;
       syncBal(nb);
       return { balance: nb, bet: bet, payout: payout, game: game };
     }
@@ -22612,6 +22825,12 @@ function updateUI() {
   API.startChicken = async function(bet, diff) {
     bet = Number(bet);
     if (!(bet > 0)) throw new Error('Zła stawka');
+    // normalize to grosze — full balance must be playable
+    bet = Math.floor(bet * 100 + 1e-9) / 100;
+    const balNow = (typeof state !== 'undefined' && state) ? Math.floor((Number(state.balance) || 0) * 100 + 1e-9) / 100 : bet;
+    if (bet > balNow + 0.001) throw new Error('Za mało środków');
+    if (bet > balNow) bet = balNow;
+    if (API._chicken && API._chicken.active) throw new Error('Runda już trwa');
     const stepsMap = {
       easy: [1.05, 1.12, 1.20, 1.30, 1.42, 1.58, 1.80],
       med: [1.08, 1.18, 1.32, 1.50, 1.75, 2.10, 2.60, 3.30],
@@ -22620,6 +22839,8 @@ function updateUI() {
     };
     const steps = stepsMap[diff] || stepsMap.med;
     const death = { easy: 0.12, med: 0.16, hard: 0.22, insane: 0.28 };
+    // settle FIRST — only arm round if money actually left
+    const settled = await settle('chicken_start', bet, 0, { diff: diff });
     API._chicken = { bet: bet, pos: 0, active: true, steps: steps, death: death[diff] || 0.16, mult: 1.0 };
     if (typeof window !== 'undefined') {
       window._chickenSteps = steps.slice();
@@ -22627,7 +22848,6 @@ function updateUI() {
       window._chickenPos = 0;
       window._chickenAlive = true;
     }
-    const settled = await settle('chicken_start', bet, 0, { diff: diff });
     return { balance: settled.balance, mult: 1.0, pos: 0, status: 'playing', steps: steps };
   };
   API.stepChicken = async function() {
@@ -22986,43 +23206,47 @@ function renderCmdBanList() {
   ).join('');
 }
 async function cmdSetRole() {
-  if (!requireAdmin()) return;
-  const nick = getSelectedCmdAccount('cmdRoleUserSelect');
-  const role = (document.getElementById('cmdRoleSelect').value || 'user').toLowerCase();
-  if (!nick) return toast('Wybierz konto', 'error');
-  if (role !== 'user' && role !== 'admin') return toast('Ranga: user lub admin', 'error');
-  const key = getUserKey(nick);
+  if (!isCurrentAdmin()) { toast('Tylko admin', 'error'); return; }
+  const nickEl = document.getElementById('cmdRoleUserSelect') || document.getElementById('cmdRoleNick') || document.getElementById('cmdUserNick');
+  const roleEl = document.getElementById('cmdRoleSelect') || document.getElementById('cmdRoleVal');
+  const nick = nickEl ? String(nickEl.value || '').trim() : '';
+  let role = roleEl ? String(roleEl.value || '').trim().toLowerCase() : '';
+  if (!nick) { toast('Podaj nick', 'error'); return; }
+  if (!role) { toast('Podaj rangę', 'error'); return; }
+  role = normalizeRankId(role);
+  if (!RANK_DEFS[role]) { toast('Nieznana ranga. /ranks', 'error'); return; }
   try {
-    if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
-      await ShuffleAPI.adminSetRole(nick, role);
-    }
-    cmdState.roles[key] = role;
-    registerAccount({ username: nick, role });
-    if (key === getUserKey(state.user)) {
-      state.role = role;
-    }
-    saveCmdState();
-    updateUI();
-    populateAccountSelects(key);
-    renderCmdRoleList();
-    const msg = `Ranga ${role} dla ${nick}`;
-    addCmdLog(msg);
-    toast(msg, 'success');
+    const def = await serverSetRank(nick, role);
+    toast(def.badge + ' Ranga ' + nick + ' → ' + def.label + ' (x' + def.mult.toFixed(2) + ')', 'success');
+    if (typeof renderCmdAccounts === 'function') renderCmdAccounts();
+    if (typeof renderCmdRoleList === 'function') renderCmdRoleList();
   } catch (e) {
-    toast(e.message || 'Błąd zmiany rangi', 'error');
+    toast(e.message || 'Błąd rangi', 'error');
   }
 }
 function renderCmdRoleList() {
   const box = document.getElementById('cmdRoleList');
   if (!box) return;
-  const entries = Object.entries(cmdState.roles || {});
-  if (!entries.length) {
-    box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Brak nadpisanych rang</div>';
-    return;
-  }
-  box.innerHTML = entries.map(([k, r]) =>
-    `<div class="cmd-list-item"><span><b>${k}</b></span><span class="pill-role">${r}</span></div>`
-  ).join('');
+  const rows = [];
+  const seen = new Set();
+  knownAccounts.forEach(function(acc){
+    const k = getUserKey(acc.username);
+    if (seen.has(k)) return;
+    seen.add(k);
+    const rid = normalizeRankId(cmdState.roles[k] || acc.role || 'user');
+    const d = getRankDef(rid);
+    rows.push({ nick: acc.username, rid: rid, d: d });
+  });
+  Object.keys(cmdState.roles || {}).forEach(function(k){
+    if (seen.has(k)) return;
+    const rid = normalizeRankId(cmdState.roles[k]);
+    const d = getRankDef(rid);
+    rows.push({ nick: k, rid: rid, d: d });
+  });
+  rows.sort(function(a,b){ return (b.d.order||0) - (a.d.order||0); });
+  box.innerHTML = rows.length ? rows.map(function(r){
+    return '<div class="cmd-list-item"><span><b>'+r.nick+'</b> <span class="pill-role" style="border-color:'+r.d.color+';color:'+r.d.color+'">'+(r.d.badge?r.d.badge+' ':'')+r.d.label+'</span></span><span style="color:var(--muted);font-size:11px">x'+r.d.mult.toFixed(2)+' · cb '+Math.round(r.d.cashback*100)+'%</span></div>';
+  }).join('') : '<div style="color:var(--muted);font-size:12px">Brak kont z rangami</div>';
 }
 function cmdSetMult(preset) {
   if (!requireAdmin()) return;
@@ -24576,9 +24800,16 @@ function openGame(id, name, icon) {
 function getBet() {
   const el = document.getElementById('betAmount');
   if (!el) return 0;
-  const v = parseFloat(el.value);
+  let v = parseFloat(String(el.value).replace(',', '.'));
   if (isNaN(v) || v <= 0) { toast('Podaj kwotę > 0', 'error'); return null; }
-  if (v > state.balance) { toast('Za mało środków — użyj kodu promocyjnego', 'error'); return null; }
+  // floor to grosze so float noise never exceeds balance
+  v = Math.floor(v * 100 + 1e-9) / 100;
+  const bal = Math.floor((Number(state.balance) || 0) * 100 + 1e-9) / 100;
+  // allow full balance (epsilon for float drift)
+  if (v > bal + 0.001) { toast('Za mało środków — użyj kodu promocyjnego', 'error'); return null; }
+  if (v > bal) v = bal;
+  if (v <= 0) { toast('Za mało środków — użyj kodu promocyjnego', 'error'); return null; }
+  el.value = v.toFixed(2);
   return v;
 }
 function setBet(v) { const el = document.getElementById('betAmount'); if (el) el.value = v; }
@@ -25041,12 +25272,20 @@ function spawnChickenFeathers(xPx, yPx) {
 }
 async function startChicken() {
   if (!requireLogin('grać')) return;
+  if (window._chickenAlive) { toast('Runda już trwa', 'error'); return; }
   const bet = getBet(); if (!bet) return;
   const diff = document.getElementById('chickenDiff').value;
   if (window.rebuildChickenRoad) window.rebuildChickenRoad();
+  const balBefore = Math.floor((Number(state.balance) || 0) * 100 + 1e-9) / 100;
+  const startBtn = document.getElementById('chickenStart');
+  if (startBtn) startBtn.disabled = true;
   try {
     const data = await ShuffleAPI.startChicken(bet, diff);
     state.balance = Number(data.balance);
+    // if server/local settle did not deduct (edge), force correct post-stake balance
+    if (!(Number(data.balance) <= balBefore - bet + 0.011)) {
+      state.balance = Math.max(0, Math.floor((balBefore - bet) * 100 + 1e-9) / 100);
+    }
     saveState();
     window._chickenBet = bet;
     window._chickenPos = 0;
@@ -25063,7 +25302,20 @@ async function startChicken() {
     updateChickenHud();
     document.getElementById('chickenResult').textContent = 'Kurczak gotowy! Skocz na 1. pas (' + window._chickenSteps[0].toFixed(2) + 'x)';
   } catch (e) {
-    toast(e.message || 'Błąd startu', 'error');
+    // refund / restore if stake was taken but round never armed
+    window._chickenAlive = false;
+    window._chickenBet = 0;
+    window._chickenPos = 0;
+    try {
+      if (API && API._chicken) API._chicken = null;
+      if (typeof ShuffleAPI !== 'undefined' && ShuffleAPI._chicken) ShuffleAPI._chicken = null;
+    } catch (_) {}
+    state.balance = balBefore;
+    saveState();
+    if (typeof updateUI === 'function') updateUI();
+    toast(e.message || 'Błąd startu — saldo przywrócone', 'error');
+  } finally {
+    if (startBtn) startBtn.disabled = false;
   }
 }
 async function stepChicken() {
@@ -31323,7 +31575,11 @@ const ADMIN_CHAT_HELP = [
   '/addbal <nick> <kwota> — dodaje do salda (może być ujemne)',
   '/ban <nick> [powód] — banuje gracza',
   '/unban <nick> — zdejmuje bana',
-  '/role <nick> admin|user — zmienia rangę',
+  '/role <nick> <ranga> — nadaje rangę (bronze..nexus / admin / owner)',
+  '/rank <nick> <ranga> — alias /role',
+  '/ranks — lista wszystkich rang i bonusów',
+  '/myrank — Twoja ranga i bonusy',
+  '/daily — odbierz daily bonus rangi (1x/dzień)',
   '/promo <kod> <kwota> — tworzy kod promocyjny',
   '/reload — wymusza pobranie configu z serwera',
   '/clear — czyści czat u WSZYSTKICH graczy',
@@ -31332,15 +31588,32 @@ const ADMIN_CHAT_HELP = [
 async function handleAdminChatCommand(raw) {
   const line = String(raw || '').trim();
   if (!line.startsWith('/')) return false;
-  if (!chatIsAdmin()) {
-    chatSystemLine('Brak uprawnień.', 'err');
-    return true;
-  }
   const parts = line.slice(1).split(/\s+/);
   const cmd = (parts[0] || '').toLowerCase();
   const arg = parts.slice(1).join(' ').trim();
   const arg0 = (parts[1] || '').toLowerCase();
   const arg1 = parts[2] != null ? parts[2] : '';
+
+  // public rank commands (no admin required)
+  if (cmd === 'myrank') {
+    if (!state || !state.user) { chatSystemLine('Zaloguj się.', 'err'); return true; }
+    const d = getUserRankDef(state.user);
+    chatSystemLine('Twoja ranga: ' + d.badge + ' ' + d.label + ' | mult x' + d.mult.toFixed(2) + ' | cashback ' + Math.round(d.cashback*100) + '% | daily ' + d.daily + 'zł', 'ok');
+    return true;
+  }
+  if (cmd === 'daily') {
+    claimRankDaily();
+    return true;
+  }
+  if (cmd === 'ranks' || cmd === 'ranklist') {
+    listRanksHelp().forEach(function(l){ chatSystemLine(l, 'ok'); });
+    return true;
+  }
+
+  if (!chatIsAdmin()) {
+    chatSystemLine('Brak uprawnień.', 'err');
+    return true;
+  }
 
   if (cmd === 'help' || cmd === '?') {
     ADMIN_CHAT_HELP.forEach(function (l) { chatSystemLine(l, 'ok'); });
@@ -31540,21 +31813,34 @@ async function handleAdminChatCommand(raw) {
     }
     return true;
   }
-  if (cmd === 'role' || cmd === 'rank') {
+  if (cmd === 'ranks' || cmd === 'ranklist') {
+    listRanksHelp().forEach(function(l){ chatSystemLine(l, 'ok'); });
+    return true;
+  }
+  if (cmd === 'myrank') {
+    const d = getUserRankDef(state.user);
+    chatSystemLine('Twoja ranga: ' + d.badge + ' ' + d.label + ' | mult x' + d.mult.toFixed(2) + ' | cashback ' + Math.round(d.cashback*100) + '% | daily ' + d.daily + 'zł', 'ok');
+    return true;
+  }
+  if (cmd === 'daily') {
+    claimRankDaily();
+    return true;
+  }
+  if (cmd === 'role' || cmd === 'rank' || cmd === 'setrank') {
     const nick = parts[1];
     const role = String(parts[2] || '').toLowerCase();
-    if (!nick || (role !== 'admin' && role !== 'user')) {
-      chatSystemLine('Użycie: /role <nick> admin|user', 'err');
+    if (!nick || !role) {
+      chatSystemLine('Użycie: /role <nick> <ranga>  (np. /role janek gold) — lista: /ranks', 'err');
+      return true;
+    }
+    const rid = normalizeRankId(role);
+    if (!RANK_DEFS[rid]) {
+      chatSystemLine('Nieznana ranga "' + role + '". /ranks', 'err');
       return true;
     }
     try {
-      if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
-        await ShuffleAPI.adminSetRole(nick, role);
-      }
-      const k = getUserKey(nick);
-      cmdState.roles[k] = role;
-      if (typeof saveCmdState === 'function') saveCmdState();
-      chatSystemLine('Ranga ' + nick + ' → ' + role, 'ok');
+      const def = await serverSetRank(nick, rid);
+      chatSystemLine('Ranga ' + nick + ' → ' + def.badge + ' ' + def.label + ' (x' + def.mult.toFixed(2) + ')', 'ok');
     } catch (e) {
       chatSystemLine('Błąd /role: ' + (e && e.message ? e.message : e), 'err');
     }
@@ -31825,222 +32111,6 @@ window.toggleChatDock = toggleChatDock;
     </form>
   </div>
 </div>
-
-
-<script id="nexusRanksSystem">
-const NEXUS_RANKS = {
-  none: { id: 'none', name: 'Brak Rangi', badge: '⚪', color: '#94a3b8', winBoost: 0, lossCashback: 0, desc: 'Standardowe konto gracza bez dodatkowych bonusów.' },
-  starter_vip: { id: 'starter_vip', name: 'Starter VIP', badge: '🌱', color: '#38bdf8', winBoost: 0.02, lossCashback: 0.02, desc: '+2% do wygranych oraz 2% zwrotu przy przegranej.' },
-  bronze_vip: { id: 'bronze_vip', name: 'Bronze VIP', badge: '🥉', color: '#d97706', winBoost: 0.04, lossCashback: 0.03, desc: '+4% do wygranych oraz 3% zwrotu przy przegranej.' },
-  silver_vip: { id: 'silver_vip', name: 'Silver VIP', badge: '🥈', color: '#cbd5e1', winBoost: 0.06, lossCashback: 0.05, desc: '+6% do wygranych oraz 5% zwrotu przy przegranej.' },
-  gold_vip: { id: 'gold_vip', name: 'Gold VIP', badge: '🥇', color: '#facc15', winBoost: 0.09, lossCashback: 0.07, desc: '+9% do wygranych oraz 7% zwrotu przy przegranej.' },
-  platinum_vip: { id: 'platinum_vip', name: 'Platinum VIP', badge: '💎', color: '#22d3ee', winBoost: 0.12, lossCashback: 0.10, desc: '+12% do wygranych oraz 10% zwrotu przy przegranej.' },
-  diamond_vip: { id: 'diamond_vip', name: 'Diamond VIP', badge: '💠', color: '#818cf8', winBoost: 0.16, lossCashback: 0.12, desc: '+16% do wygranych oraz 12% zwrotu przy przegranej.' },
-  royal_vip: { id: 'royal_vip', name: 'Royal VIP', badge: '👑', color: '#f472b6', winBoost: 0.20, lossCashback: 0.15, desc: '+20% do wygranych oraz 15% zwrotu przy przegranej.' },
-  high_roller: { id: 'high_roller', name: 'High Roller', badge: '💰', color: '#4ade80', winBoost: 0.25, lossCashback: 0.18, desc: '+25% do wygranych oraz 18% zwrotu przy przegranej.' },
-  og_legend: { id: 'og_legend', name: 'OG Legend', badge: '🔥', color: '#fb923c', winBoost: 0.30, lossCashback: 0.20, desc: '+30% do wygranych oraz 20% zwrotu przy przegranej.' },
-  tester: { id: 'tester', name: 'Tester', badge: '🧪', color: '#a78bfa', winBoost: 0.15, lossCashback: 0.15, desc: 'Ranga testowa: +15% do wygranych oraz 15% zwrotu przy przegranej.' },
-  sponsor: { id: 'sponsor', name: 'Sponsor', badge: '🤝', color: '#34d399', winBoost: 0.22, lossCashback: 0.15, desc: 'Wspierający projekt: +22% do wygranych oraz 15% zwrotu przy przegranej.' },
-  admin: { id: 'admin', name: 'Admin', badge: '⚡', color: '#ef4444', winBoost: 0.50, lossCashback: 0.25, desc: 'Pełne uprawnienia CMD: +50% do wygranych oraz 25% zwrotu przy przegranej.' }
-};
-
-function getRankInfo(rankId) {
-  return NEXUS_RANKS[rankId] || NEXUS_RANKS.none;
-}
-
-function getCurrentUserRankId() {
-  try {
-    const u = (typeof currentUser !== 'undefined' && currentUser) || null;
-    if (!u) return 'none';
-    const key = (u.username || u.name || u).toString();
-    if (window.cmdState && window.cmdState.ranks && window.cmdState.ranks[key]) {
-      return window.cmdState.ranks[key];
-    }
-    return u.rank || 'none';
-  } catch (e) {
-    return 'none';
-  }
-}
-
-function applyRankPerks(bet, rawPayout) {
-  const r = getRankInfo(getCurrentUserRankId());
-  const b = Number(bet) || 0;
-  const p = Number(rawPayout) || 0;
-  if (p > 0) {
-    const boosted = +(p * (1 + (r.winBoost || 0))).toFixed(2);
-    return { payout: boosted, rank: r, bonusApplied: +(boosted - p).toFixed(2), cashbackApplied: 0 };
-  }
-  if (b > 0 && (r.lossCashback || 0) > 0) {
-    const cb = +(b * r.lossCashback).toFixed(2);
-    return { payout: cb, rank: r, bonusApplied: 0, cashbackApplied: cb };
-  }
-  return { payout: p, rank: r, bonusApplied: 0, cashbackApplied: 0 };
-}
-
-function renderRanksInfoView() {
-  const rankId = getCurrentUserRankId();
-  const activeRank = getRankInfo(rankId);
-  const cardsHtml = Object.values(NEXUS_RANKS).map(rk => {
-    const isCur = rk.id === rankId;
-    return `
-      <div style="background:linear-gradient(165deg,rgba(30,27,48,0.95),rgba(13,13,20,0.98));border:${isCur ? '2px solid #fde047' : '1px solid rgba(167,139,250,0.25)'};border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:${isCur ? '0 0 24px rgba(253,224,71,0.25)' : '0 10px 24px rgba(0,0,0,0.35)'}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <div style="font-size:16px;font-weight:900;color:${rk.color}">${rk.badge} ${rk.name}</div>
-          ${isCur ? '<span style="background:#fde047;color:#111;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px">AKTYWNA</span>' : `<span style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase">${rk.id}</span>`}
-        </div>
-        <div style="font-size:12px;color:#cbd5e1;line-height:1.45">${rk.desc}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,0.07);font-size:11px;font-weight:800">
-          <span style="background:rgba(34,197,94,0.16);color:#4ade80;padding:4px 8px;border-radius:8px">Win Boost: +${Math.round((rk.winBoost || 0) * 100)}%</span>
-          <span style="background:rgba(59,130,246,0.16);color:#60a5fa;padding:4px 8px;border-radius:8px">Cashback: ${Math.round((rk.lossCashback || 0) * 100)}%</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  return `
-    <div id="ranksInfoSection" style="margin-bottom:36px">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;background:linear-gradient(135deg,rgba(124,58,237,0.22),rgba(15,23,42,0.9));border:1px solid rgba(167,139,250,0.4);border-radius:18px;padding:18px 22px">
-        <div>
-          <div style="font-size:21px;font-weight:900;color:#fff">🏅 Info o rangach</div>
-          <div style="font-size:13px;color:#cbd5e1;margin-top:4px">Twoja aktualna ranga: <strong style="color:${activeRank.color}">${activeRank.badge} ${activeRank.name}</strong> — Bonus wygranej: <strong style="color:#4ade80">+${Math.round((activeRank.winBoost||0)*100)}%</strong> | Cashback straty: <strong style="color:#60a5fa">${Math.round((activeRank.lossCashback||0)*100)}%</strong></div>
-        </div>
-        <button class="btn btn-outline" onclick="showHome()">← Wróć do kasyna</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
-        ${cardsHtml}
-      </div>
-    </div>
-  `;
-}
-
-function openRanksInfoView() {
-  const mainContent = document.querySelector('.content');
-  if (!mainContent) return;
-  let host = document.getElementById('ranksInfoHost');
-  if (!host) {
-    host = document.createElement('div');
-    host.id = 'ranksInfoHost';
-    mainContent.prepend(host);
-  }
-  Array.from(mainContent.children).forEach(ch => {
-    if (ch.id !== 'ranksInfoHost') ch.dataset.prevDisplay = ch.style.display || '';
-    if (ch.id !== 'ranksInfoHost') ch.style.display = 'none';
-  });
-  host.innerHTML = renderRanksInfoView();
-  host.style.display = 'block';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function restoreHomeAfterRanks() {
-  const host = document.getElementById('ranksInfoHost');
-  if (host) host.style.display = 'none';
-  const mainContent = document.querySelector('.content');
-  if (mainContent) {
-    Array.from(mainContent.children).forEach(ch => {
-      if (ch.id !== 'ranksInfoHost' && ch.dataset.prevDisplay !== undefined) {
-        ch.style.display = ch.dataset.prevDisplay;
-      }
-    });
-  }
-}
-
-function syncRanksAndCmdEnhancements() {
-  // Ensure rank select exists inside CMD panel
-  const cmdModal = document.getElementById('cmdModal');
-  if (cmdModal && !document.getElementById('cmdRankSelect')) {
-    const usersPane = document.getElementById('cmdPane-users') || cmdModal;
-    const rankBox = document.createElement('div');
-    rankBox.className = 'cmd-card';
-    rankBox.style.marginTop = '10px';
-    const opts = Object.values(NEXUS_RANKS).map(r => `<option value="${r.id}">${r.badge} ${r.name} (+${Math.round(r.winBoost*100)}% win / ${Math.round(r.lossCashback*100)}% cb)</option>`).join('');
-    rankBox.innerHTML = `
-      <h4>🏅 Nadaj / Zmień rangę graczowi (CMD)</h4>
-      <div class="cmd-grid-2">
-        <div class="form-group">
-          <label>Konto gracza</label>
-          <select id="cmdRankUserSelect"></select>
-        </div>
-        <div class="form-group">
-          <label>Wybierz rangę</label>
-          <select id="cmdRankSelect">${opts}</select>
-        </div>
-      </div>
-      <div class="cmd-quick-row">
-        <button class="btn btn-gold" onclick="cmdApplyRank()">✅ Ustaw rangę</button>
-        <button class="btn btn-red" onclick="cmdClearRank()">❌ Usuń rangę</button>
-      </div>
-    `;
-    usersPane.appendChild(rankBox);
-  }
-
-  // Populate rank user select from money user select if available
-  const moneySel = document.getElementById('cmdMoneyUserSelect');
-  const rankUserSel = document.getElementById('cmdRankUserSelect');
-  if (moneySel && rankUserSel && moneySel.options.length > 0) {
-    rankUserSel.innerHTML = moneySel.innerHTML;
-  }
-
-  // Update rank badge pill in topbar
-  const authArea = document.querySelector('.auth-area');
-  if (authArea) {
-    let rkBadge = document.getElementById('topbarRankBadge');
-    const rk = getRankInfo(getCurrentUserRankId());
-    if (!rkBadge) {
-      rkBadge = document.createElement('button');
-      rkBadge.id = 'topbarRankBadge';
-      rkBadge.className = 'btn btn-outline';
-      rkBadge.style.padding = '6px 10px';
-      rkBadge.style.fontSize = '12px';
-      rkBadge.onclick = openRanksInfoView;
-      authArea.prepend(rkBadge);
-    }
-    rkBadge.innerHTML = `${rk.badge} ${rk.name}`;
-    rkBadge.style.borderColor = rk.color;
-    rkBadge.style.color = rk.color;
-  }
-}
-
-window.cmdApplyRank = function() {
-  const uSel = document.getElementById('cmdRankUserSelect') || document.getElementById('cmdMoneyUserSelect');
-  const rSel = document.getElementById('cmdRankSelect');
-  const user = uSel ? uSel.value : '';
-  const rankId = rSel ? rSel.value : 'starter_vip';
-  if (!user) return;
-  window.cmdState = window.cmdState || {};
-  window.cmdState.ranks = window.cmdState.ranks || {};
-  window.cmdState.ranks[user] = rankId;
-  try { localStorage.setItem('nexus_cmd_ranks', JSON.stringify(window.cmdState.ranks)); } catch(e){}
-  if (typeof currentUser !== 'undefined' && currentUser && (currentUser.username === user || currentUser.name === user)) {
-    currentUser.rank = rankId;
-  }
-  syncRanksAndCmdEnhancements();
-  if (typeof toast === 'function') toast(`Nadano rangę ${getRankInfo(rankId).name} dla ${user}`, 'success');
-};
-
-window.cmdClearRank = function() {
-  const uSel = document.getElementById('cmdRankUserSelect') || document.getElementById('cmdMoneyUserSelect');
-  const user = uSel ? uSel.value : '';
-  if (!user) return;
-  window.cmdState = window.cmdState || {};
-  window.cmdState.ranks = window.cmdState.ranks || {};
-  delete window.cmdState.ranks[user];
-  try { localStorage.setItem('nexus_cmd_ranks', JSON.stringify(window.cmdState.ranks)); } catch(e){}
-  syncRanksAndCmdEnhancements();
-  if (typeof toast === 'function') toast(`Usunięto rangę dla ${user}`, 'success');
-};
-
-document.addEventListener('DOMContentLoaded', function() {
-  try {
-    const saved = localStorage.getItem('nexus_cmd_ranks');
-    if (saved) {
-      window.cmdState = window.cmdState || {};
-      window.cmdState.ranks = Object.assign({}, window.cmdState.ranks || {}, JSON.parse(saved));
-    }
-  } catch(e){}
-  syncRanksAndCmdEnhancements();
-  setInterval(syncRanksAndCmdEnhancements, 1500);
-});
-</script>
 
 </body>
 </html>
