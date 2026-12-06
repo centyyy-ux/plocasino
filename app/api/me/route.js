@@ -4,7 +4,33 @@ export const dynamic = 'force-dynamic';
 const { query } = require('../../../lib/db');
 const { getSession } = require('../../../lib/auth');
 const { json, err } = require('../../../lib/api');
-const { getRankDef, normalizeRank } = require('../../../lib/ranks');
+
+const RANK_DEFS = {
+  user:        { id: 'user',        label: 'Gracz',     mult: 1.0,  cashback: 0,    daily: 0 },
+  bronze:      { id: 'bronze',      label: 'Brąz',      mult: 1.02, cashback: 0.01, daily: 25 },
+  silver:      { id: 'silver',      label: 'Srebro',    mult: 1.04, cashback: 0.02, daily: 50 },
+  gold:        { id: 'gold',        label: 'Złoto',     mult: 1.07, cashback: 0.03, daily: 100 },
+  platinum:    { id: 'platinum',    label: 'Platyna',   mult: 1.1,  cashback: 0.04, daily: 200 },
+  diamond:     { id: 'diamond',     label: 'Diament',   mult: 1.14, cashback: 0.05, daily: 350 },
+  elite:       { id: 'elite',       label: 'Elite',     mult: 1.18, cashback: 0.06, daily: 500 },
+  vip:         { id: 'vip',         label: 'VIP',       mult: 1.22, cashback: 0.07, daily: 750 },
+  legend:      { id: 'legend',      label: 'Legenda',   mult: 1.28, cashback: 0.08, daily: 1000 },
+  mythic:      { id: 'mythic',      label: 'Mityczny',  mult: 1.35, cashback: 0.1,  daily: 1500 },
+  titan:       { id: 'titan',       label: 'Tytan',     mult: 1.42, cashback: 0.12, daily: 2500 },
+  nexus:       { id: 'nexus',       label: 'Nexus',     mult: 1.5,  cashback: 0.15, daily: 5000 },
+  moderator:   { id: 'moderator',   label: 'Moderator', mult: 1.1,  cashback: 0.05, daily: 300 },
+  admin:       { id: 'admin',       label: 'Admin',     mult: 1.0,  cashback: 0,    daily: 0 },
+  owner:       { id: 'owner',       label: 'Owner',     mult: 1.0,  cashback: 0,    daily: 0 },
+};
+function normalizeRank(r) {
+  r = String(r || 'user').trim().toLowerCase();
+  if (r === 'mod') r = 'moderator';
+  if (r === 'player' || r === 'gracz' || !r) r = 'user';
+  return RANK_DEFS[r] ? r : 'user';
+}
+function getRankDef(r) {
+  return RANK_DEFS[normalizeRank(r)] || RANK_DEFS.user;
+}
 
 export async function GET() {
   try {
@@ -20,12 +46,17 @@ export async function GET() {
     const u = res.rows[0];
     if (u.banned) return err('Konto zbanowane', 403);
 
-    await query('UPDATE users SET last_seen_at = NOW() WHERE id = $1', [u.id]);
+    try {
+      await query('UPDATE users SET last_seen_at = NOW() WHERE id = $1', [u.id]);
+    } catch (_) {}
 
-    const redeemed = await query(
-      'SELECT code, redeemed_at FROM promo_redemptions WHERE user_id = $1 ORDER BY redeemed_at DESC',
-      [u.id]
-    );
+    let redeemed = { rows: [] };
+    try {
+      redeemed = await query(
+        'SELECT code, redeemed_at FROM promo_redemptions WHERE user_id = $1 ORDER BY redeemed_at DESC',
+        [u.id]
+      );
+    } catch (_) {}
 
     const rankId = normalizeRank(u.role);
     const rank = getRankDef(rankId);
@@ -38,17 +69,42 @@ export async function GET() {
         role: rankId,
         rank: rankId,
         rankMeta: rank,
-        rankDailyAt: u.rank_daily_at,
-        redeemed: redeemed.rows,
+        rankDailyAt: u.rank_daily_at || null,
+        redeemed: redeemed.rows || [],
       },
     });
   } catch (e) {
-    console.error(e);
-    return err('Błąd serwera', 500);
+    // fallback bez rank_daily_at kolumny
+    try {
+      const session = await getSession();
+      if (!session?.sub) return err('Brak sesji', 401);
+      const res = await query(
+        `SELECT id, username, balance, role, banned, ban_reason, created_at, last_seen_at
+         FROM users WHERE id = $1`,
+        [session.sub]
+      );
+      if (res.rowCount === 0) return err('Użytkownik nie istnieje', 401);
+      const u = res.rows[0];
+      if (u.banned) return err('Konto zbanowane', 403);
+      const rankId = normalizeRank(u.role);
+      return json({
+        user: {
+          id: u.id,
+          username: u.username,
+          balance: Number(u.balance),
+          role: rankId,
+          rank: rankId,
+          rankMeta: getRankDef(rankId),
+          redeemed: [],
+        },
+      });
+    } catch (e2) {
+      console.error(e, e2);
+      return err('Błąd serwera: ' + String(e.message || e).slice(0, 160), 500);
+    }
   }
 }
 
-/** POST { action: 'daily' } — odbierz daily rank bonus (1x / dzień, DB) */
 export async function POST(req) {
   try {
     const session = await getSession();
@@ -57,17 +113,15 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     if (body.action !== 'daily') return err('Nieznana akcja');
 
-    const poolRes = await query(
-      `SELECT id, balance, role, banned, rank_daily_at FROM users WHERE id = $1 FOR UPDATE`,
-      [session.sub]
-    ).catch(async () => {
-      // fallback if FOR UPDATE outside txn — plain select
-      return query(
-        `SELECT id, balance, role, banned, rank_daily_at FROM users WHERE id = $1`,
-        [session.sub]
-      );
-    });
+    // upewnij się że kolumna istnieje
+    try {
+      await query('ALTER TABLE users ADD COLUMN IF NOT EXISTS rank_daily_at DATE');
+    } catch (_) {}
 
+    const poolRes = await query(
+      `SELECT id, balance, role, banned, rank_daily_at FROM users WHERE id = $1`,
+      [session.sub]
+    );
     if (poolRes.rowCount === 0) return err('Brak konta', 401);
     const u = poolRes.rows[0];
     if (u.banned) return err('Konto zbanowane', 403);
@@ -96,6 +150,6 @@ export async function POST(req) {
     });
   } catch (e) {
     console.error(e);
-    return err('Błąd serwera', 500);
+    return err('Błąd serwera: ' + String(e && e.message || e).slice(0, 160), 500);
   }
 }
