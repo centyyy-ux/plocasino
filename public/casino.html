@@ -25738,23 +25738,36 @@ function nxSetStatus(id, text, kind){
       const res = Math.floor(R() * 37);
       const reds = {1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
       let win = 0;
+      const numBets = opts.numBets || null;
+      const outBets = opts.outBets || null;
       const nums = opts.numbers || [];
       const outside = opts.outside || [];
-      const per = Number(opts.perBet) || (bet / Math.max(1, nums.length + outside.length));
-      nums.forEach(function(n){ if (Number(n) === res) win += per * 36; });
-      outside.forEach(function(t){
-        if (t === 'red' && reds[res]) win += per * 2;
-        if (t === 'black' && res !== 0 && !reds[res]) win += per * 2;
-        if (t === 'even' && res !== 0 && res % 2 === 0) win += per * 2;
-        if (t === 'odd' && res % 2 === 1) win += per * 2;
-        if (t === 'low' && res >= 1 && res <= 18) win += per * 2;
-        if (t === 'high' && res >= 19 && res <= 36) win += per * 2;
-        if (t === 'd1' && res >= 1 && res <= 12) win += per * 3;
-        if (t === 'd2' && res >= 13 && res <= 24) win += per * 3;
-        if (t === 'd3' && res >= 25 && res <= 36) win += per * 3;
-        if (t === 'col1' && res >= 1 && (res - 1) % 3 === 0) win += per * 3;
-        if (t === 'col2' && res >= 1 && (res - 2) % 3 === 0) win += per * 3;
-        if (t === 'col3' && res >= 1 && res % 3 === 0) win += per * 3;
+      const per = Number(opts.perBet) || (bet / Math.max(1, (nums.length + outside.length) || 1));
+      if (numBets && typeof numBets === 'object') {
+        const amt = Number(numBets[String(res)] != null ? numBets[String(res)] : numBets[res]) || 0;
+        if (amt > 0) win += amt * 36;
+      } else {
+        nums.forEach(function(n){ if (Number(n) === res) win += per * 36; });
+      }
+      function outPay(t, mult) {
+        let a = per;
+        if (outBets && typeof outBets === 'object') a = Number(outBets[t]) || 0;
+        if (a > 0) win += a * mult;
+      }
+      const outs = (outBets && typeof outBets === 'object') ? Object.keys(outBets) : outside;
+      outs.forEach(function(t){
+        if (t === 'red' && reds[res]) outPay(t, 2);
+        if (t === 'black' && res !== 0 && !reds[res]) outPay(t, 2);
+        if (t === 'even' && res !== 0 && res % 2 === 0) outPay(t, 2);
+        if (t === 'odd' && res % 2 === 1) outPay(t, 2);
+        if (t === 'low' && res >= 1 && res <= 18) outPay(t, 2);
+        if (t === 'high' && res >= 19 && res <= 36) outPay(t, 2);
+        if (t === 'd1' && res >= 1 && res <= 12) outPay(t, 3);
+        if (t === 'd2' && res >= 13 && res <= 24) outPay(t, 3);
+        if (t === 'd3' && res >= 25 && res <= 36) outPay(t, 3);
+        if (t === 'col1' && res >= 1 && (res - 1) % 3 === 0) outPay(t, 3);
+        if (t === 'col2' && res >= 1 && (res - 2) % 3 === 0) outPay(t, 3);
+        if (t === 'col3' && res >= 1 && res % 3 === 0) outPay(t, 3);
       });
       won = win > 0;
       payout = win * gmult();
@@ -26508,8 +26521,8 @@ let minesState = null;
 let crashRAF = null;
 let crashRunning = false;
 let selectedKeno = new Set();
-let selectedRoulette = new Map();
-let rouletteOutside = new Set();
+let selectedRoulette = new Map(); // num -> amount stacked
+let rouletteOutside = new Map(); // type -> amount stacked
 let towerState = null;
 let floorActive = false;
 let hiloCurrent = null;
@@ -28136,19 +28149,44 @@ const redNums = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const wheelOrder = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let rWheelRot = 0, rBallRot = 0;
 function getBetPerPick() {
-  /* one chip = full stake from bet input, each selected field gets that full amount (no split) */
+  /* chip size from bet input — each click adds this amount onto a field */
   const b = getBet();
   if (!b) return null;
   return b;
 }
+function rouletteTotalStake() {
+  let t = 0;
+  selectedRoulette.forEach(function (v) { t += Number(v) || 0; });
+  rouletteOutside.forEach(function (v) { t += Number(v) || 0; });
+  return Math.round(t * 100) / 100;
+}
+function rouletteAddChip(targetMap, key) {
+  const unit = getBetPerPick();
+  if (!unit) { toast('Ustaw stawkę', 'error'); return; }
+  const k = key;
+  const prev = Number(targetMap.get(k)) || 0;
+  targetMap.set(k, Math.round((prev + unit) * 100) / 100);
+  refreshRouletteChips();
+}
+function rouletteRemoveChip(targetMap, key) {
+  const unit = getBetPerPick() || 0;
+  const k = key;
+  if (!targetMap.has(k)) return;
+  const prev = Number(targetMap.get(k)) || 0;
+  const next = Math.round((prev - (unit || prev)) * 100) / 100;
+  if (next <= 0.001) targetMap.delete(k);
+  else targetMap.set(k, next);
+  refreshRouletteChips();
+}
 function refreshRouletteChips() {
-  const per = getBetPerPick();
+  const unit = getBetPerPick();
   document.querySelectorAll('.roulette-cell').forEach(cell => {
-    const n = parseInt(cell.dataset.n);
+    const n = parseInt(cell.dataset.n, 10);
     const chipEl = cell.querySelector('.r-chip');
-    if (selectedRoulette.has(n)) {
+    const amt = Number(selectedRoulette.get(n)) || 0;
+    if (amt > 0) {
       cell.classList.add('selected');
-      if (chipEl) chipEl.textContent = per ? per.toFixed(2).replace(/\.00$/, '') : '●';
+      if (chipEl) chipEl.textContent = amt.toFixed(2).replace(/\.00$/, '');
     } else {
       cell.classList.remove('selected');
       if (chipEl) chipEl.textContent = '';
@@ -28156,11 +28194,12 @@ function refreshRouletteChips() {
   });
   document.querySelectorAll('#rouletteOutside button').forEach(btn => {
     const type = btn.dataset.t;
-    const base = btn.dataset.label || btn.textContent;
+    const base = btn.dataset.label || btn.textContent.replace(/\s*\([\d.,]+\)$/, '');
     btn.dataset.label = base;
-    if (rouletteOutside.has(type)) {
+    const amt = Number(rouletteOutside.get(type)) || 0;
+    if (amt > 0) {
       btn.classList.add('active');
-      btn.textContent = base + (per ? ' (' + per.toFixed(1) + ')' : '');
+      btn.textContent = base + ' (' + amt.toFixed(2).replace(/\.00$/, '') + ')';
     } else {
       btn.classList.remove('active');
       btn.textContent = base;
@@ -28168,11 +28207,11 @@ function refreshRouletteChips() {
   });
   const info = document.getElementById('rouletteBetInfo');
   if (info) {
-    const count = selectedRoulette.size + rouletteOutside.size;
-    const total = count && per ? (count * per) : 0;
-    info.textContent = count
-      ? 'Wybrano ' + count + ' pól · ' + (per ? per.toFixed(2) : '0.00') + ' zł/pole · łącznie ' + total.toFixed(2) + ' zł'
-      : 'Wybierz numery lub zakłady zewnętrzne';
+    const fields = selectedRoulette.size + rouletteOutside.size;
+    const total = rouletteTotalStake();
+    info.textContent = fields
+      ? 'Pól: ' + fields + ' · chip ' + (unit ? unit.toFixed(2) : '0.00') + ' zł · łącznie ' + total.toFixed(2) + ' zł · klik = +chip · PPM/Shift = −chip'
+      : 'Kliknij pole = dołóż chip (stawka z inputu). PPM lub Shift+klik = zdejmij chip.';
   }
 }
 function buildRoulette() {
@@ -28187,108 +28226,84 @@ function buildRoulette() {
     return `<div class="roulette-num-label" style="transform:rotate(${mid}deg)">${num}</div>`;
   }).join('');
 
-  // European felt: 0 vertical + 3 rows (1-34-ish columns) like real table
   const wrap = document.querySelector('.roulette-table-wrap');
   if (wrap && !wrap.classList.contains('roulette-felt')) wrap.classList.add('roulette-felt');
 
   const tbl = document.getElementById('rouletteTable');
   tbl.innerHTML = '';
-  // zero spans 3 rows
   const z = document.createElement('div');
   z.className = 'roulette-cell green r0';
   z.dataset.n = '0';
   z.innerHTML = '<span class="r-chip"></span><span class="r-num">0</span>';
-  z.onclick = () => {
-    if (selectedRoulette.has(0)) selectedRoulette.delete(0);
-    else selectedRoulette.set(0, 1);
-    refreshRouletteChips();
+  z.onclick = function (ev) {
+    if (ev.shiftKey) rouletteRemoveChip(selectedRoulette, 0);
+    else rouletteAddChip(selectedRoulette, 0);
   };
+  z.oncontextmenu = function (ev) { ev.preventDefault(); rouletteRemoveChip(selectedRoulette, 0); };
   tbl.appendChild(z);
 
-  // numbers 1-36 in European column order: bottom row 1,2,3 ... top is 3rd column
-  // visual: row0 = 3,6,9...36  | row1 = 2,5,8...35 | row2 = 1,4,7...34
   const rows = [
     [3,6,9,12,15,18,21,24,27,30,33,36],
     [2,5,8,11,14,17,20,23,26,29,32,35],
     [1,4,7,10,13,16,19,22,25,28,31,34]
   ];
-  rows.forEach(row => {
-    row.forEach(num => {
+  rows.forEach(function (row) {
+    row.forEach(function (num) {
       const col = redNums.has(num) ? 'red' : 'black';
       const c = document.createElement('div');
-      c.className = `roulette-cell ${col}`;
-      c.dataset.n = num;
-      c.innerHTML = `<span class="r-chip"></span><span class="r-num">${num}</span>`;
-      c.onclick = () => {
-        if (selectedRoulette.has(num)) selectedRoulette.delete(num);
-        else selectedRoulette.set(num, 1);
-        refreshRouletteChips();
+      c.className = 'roulette-cell ' + col;
+      c.dataset.n = String(num);
+      c.innerHTML = '<span class="r-chip"></span><span class="r-num">' + num + '</span>';
+      c.onclick = function (ev) {
+        if (ev.shiftKey) rouletteRemoveChip(selectedRoulette, num);
+        else rouletteAddChip(selectedRoulette, num);
       };
+      c.oncontextmenu = function (ev) { ev.preventDefault(); rouletteRemoveChip(selectedRoulette, num); };
       tbl.appendChild(c);
     });
   });
 
-  // column bets row under table
-  let colsRow = document.getElementById('rouletteCols');
-  if (!colsRow) {
-    colsRow = document.createElement('div');
-    colsRow.id = 'rouletteCols';
-    colsRow.className = 'roulette-cols-row';
-    tbl.parentNode.insertBefore(colsRow, tbl.nextSibling);
+  // columns row under table if present in DOM from older markup — skip, outside handles dozens/cols
+  // Outside bets
+  const outHost = document.getElementById('rouletteOutside');
+  if (outHost) {
+    const outs = [
+      { t: 'red', label: 'Czerwone 1:1', cls: 'red-btn' },
+      { t: 'black', label: 'Czarne 1:1', cls: 'black-btn' },
+      { t: 'even', label: 'Parzyste 1:1', cls: '' },
+      { t: 'odd', label: 'Nieparzyste 1:1', cls: '' },
+      { t: 'low', label: '1–18 1:1', cls: '' },
+      { t: 'high', label: '19–36 1:1', cls: '' },
+      { t: 'd1', label: '1st 12 2:1', cls: '' },
+      { t: 'd2', label: '2nd 12 2:1', cls: '' },
+      { t: 'd3', label: '3rd 12 2:1', cls: '' },
+      { t: 'col1', label: '2:1 Col 1', cls: '' },
+      { t: 'col2', label: '2:1 Col 2', cls: '' },
+      { t: 'col3', label: '2:1 Col 3', cls: '' }
+    ];
+    outHost.innerHTML = '';
+    outs.forEach(function (o) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.t = o.t;
+      b.dataset.label = o.label;
+      b.textContent = o.label;
+      if (o.cls) b.className = o.cls;
+      b.onclick = function (ev) {
+        if (ev.shiftKey) rouletteRemoveChip(rouletteOutside, o.t);
+        else rouletteAddChip(rouletteOutside, o.t);
+      };
+      b.oncontextmenu = function (ev) { ev.preventDefault(); rouletteRemoveChip(rouletteOutside, o.t); };
+      outHost.appendChild(b);
+    });
   }
-  colsRow.innerHTML = '<div></div>' + [1,2,3].map(c =>
-    `<button type="button" data-t="col${c}">2:1 Col ${c}</button>`
-  ).join('');
-  colsRow.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => {
-      const t = btn.dataset.t;
-      if (rouletteOutside.has(t)) rouletteOutside.delete(t);
-      else rouletteOutside.add(t);
-      refreshRouletteChips();
-    };
-  });
 
-  // dozens
-  let doz = document.getElementById('rouletteDozens');
-  if (!doz) {
-    doz = document.createElement('div');
-    doz.id = 'rouletteDozens';
-    doz.className = 'roulette-dozens';
-    colsRow.parentNode.insertBefore(doz, colsRow.nextSibling);
-  }
-  doz.innerHTML = [
-    {t:'d1', l:'1st 12 (2:1)'},
-    {t:'d2', l:'2nd 12 (2:1)'},
-    {t:'d3', l:'3rd 12 (2:1)'}
-  ].map(o => `<button type="button" data-t="${o.t}">${o.l}</button>`).join('');
-  doz.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => {
-      const t = btn.dataset.t;
-      if (rouletteOutside.has(t)) rouletteOutside.delete(t);
-      else rouletteOutside.add(t);
-      refreshRouletteChips();
-    };
-  });
-
-  const out = document.getElementById('rouletteOutside');
-  out.innerHTML = [
-    {t:'low', l:'1 to 18', cls:''},
-    {t:'even', l:'Even', cls:''},
-    {t:'red', l:'◆', cls:'red-btn'},
-    {t:'black', l:'◆', cls:'black-btn'},
-    {t:'odd', l:'Odd', cls:''},
-    {t:'high', l:'19 to 36', cls:''}
-  ].map(o => `<button type="button" class="${o.cls}" data-t="${o.t}" data-label="${o.l}">${o.l}</button>`).join('');
-  out.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => {
-      const t = btn.dataset.t;
-      if (rouletteOutside.has(t)) rouletteOutside.delete(t);
-      else rouletteOutside.add(t);
-      refreshRouletteChips();
-    };
-  });
+  // dozens row optional — already in outside
   const betInp = document.getElementById('betAmount');
-  if (betInp) betInp.addEventListener('input', refreshRouletteChips);
+  if (betInp && !betInp._nxRou) {
+    betInp._nxRou = true;
+    betInp.addEventListener('input', refreshRouletteChips);
+  }
   refreshRouletteChips();
 }
 function clearRoulette() {
@@ -28298,22 +28313,28 @@ function clearRoulette() {
 }
 async function playRoulette() {
   if (!requireLogin('grać')) return;
-  const unit = getBet(); if (!unit) return;
-  const picksCount = selectedRoulette.size + rouletteOutside.size;
-  if (picksCount === 0) { toast('Wybierz numer lub zakład', 'error'); return; }
-  /* each selected field is a separate unit stake — no splitting */
-  const perBet = unit;
-  const totalBet = Math.round(unit * picksCount * 100) / 100;
+  const unit = getBetPerPick();
+  const fields = selectedRoulette.size + rouletteOutside.size;
+  if (fields === 0) { toast('Wybierz numer lub zakład', 'error'); return; }
+  const totalBet = rouletteTotalStake();
+  if (!totalBet || totalBet <= 0) { toast('Ustaw stawkę / dołóż chipy', 'error'); return; }
   if (typeof state !== 'undefined' && state && Number(state.balance) + 1e-9 < totalBet) {
-    toast('Za mało środków (potrzeba ' + totalBet.toFixed(2) + ' zł na ' + picksCount + ' pól)', 'error');
+    toast('Za mało środków (potrzeba ' + totalBet.toFixed(2) + ' zł)', 'error');
     return;
   }
+  const numBets = {};
+  selectedRoulette.forEach(function (amt, n) { numBets[String(n)] = Number(amt) || 0; });
+  const outBets = {};
+  rouletteOutside.forEach(function (amt, t) { outBets[String(t)] = Number(amt) || 0; });
   try {
     const data = await ShuffleAPI.play('ruletka', totalBet, {
       numbers: Array.from(selectedRoulette.keys()),
-      outside: Array.from(rouletteOutside),
-      perBet: perBet
+      outside: Array.from(rouletteOutside.keys()),
+      numBets: numBets,
+      outBets: outBets,
+      perBet: unit || totalBet
     });
+
     state.balance = Number(data.balance);
     saveState();
     const res = Number(data.extra.res);
