@@ -1,13 +1,16 @@
+// app/api/admin/ban/route.js
+export const dynamic = 'force-dynamic';
+
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
-const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
+const { isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
 
-async function requireAdmin() {
+async function requireStaff() {
   const session = await getSession();
   if (!session?.sub) return { error: err('Brak sesji', 401) };
   const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
-  if (res.rowCount === 0 || res.rows[0].banned || !isStaffOrAdmin(normalizeRank(res.rows[0].role))) {
+  if (res.rowCount === 0 || res.rows[0].banned || !isStaffOrAdmin(res.rows[0].role)) {
     return { error: err('Brak uprawnień', 403) };
   }
   return { adminId: res.rows[0].id };
@@ -15,59 +18,41 @@ async function requireAdmin() {
 
 export async function POST(req) {
   try {
-    const gate = await requireAdmin();
+    const gate = await requireStaff();
     if (gate.error) return gate.error;
 
-    const body = await req.json();
-    const banned = Boolean(body.banned);
-    const reason = body.reason ? String(body.reason).slice(0, 500) : null;
+    const body = await req.json().catch(() => ({}));
+    const username = String(body.username || body.nick || '').trim();
+    const banned = body.banned === undefined ? true : Boolean(body.banned);
+    const reason = body.reason != null ? String(body.reason).slice(0, 240) : null;
 
-    let userId = body.userId || null;
-    const username = body.username ? String(body.username).trim() : null;
+    if (!username) return err('Podaj nick', 400);
 
-    if (!userId && username) {
-      const found = await query(
-        'SELECT id FROM users WHERE username_lc = $1',
-        [username.toLowerCase()]
-      );
-      if (found.rowCount === 0) return err('Użytkownik nie istnieje', 404);
-      userId = found.rows[0].id;
-    }
-    if (!userId) return err('Podaj userId lub username');
-
-    if (userId === gate.adminId && banned) {
-      return err('Nie możesz zbanować własnego konta', 400);
-    }
-
-    const res = await query(
-      `UPDATE users SET banned = $1, ban_reason = $2
-       WHERE id = $3
-       RETURNING id, username, banned, ban_reason, role, balance`,
-      [banned, banned ? reason : null, userId]
+    const target = await query(
+      `SELECT id, username, banned FROM users
+       WHERE username = $1 OR username_lc = $2
+       LIMIT 1`,
+      [username, username.toLowerCase()]
     );
-    if (res.rowCount === 0) return err('Użytkownik nie istnieje', 404);
+    if (target.rowCount === 0) return err('Użytkownik nie istnieje', 404);
+    const t = target.rows[0];
 
     await query(
-      `INSERT INTO admin_actions (admin_id, action, target_id, meta)
-       VALUES ($1, $2, $3, $4)`,
-      [
-        gate.adminId,
-        banned ? 'ban' : 'unban',
-        userId,
-        JSON.stringify({ reason, username: res.rows[0].username }),
-      ]
+      `UPDATE users SET banned = $1, ban_reason = $2 WHERE id = $3`,
+      [banned, banned ? reason : null, t.id]
     );
 
-    const u = res.rows[0];
+    try {
+      await query(
+        `INSERT INTO admin_actions (admin_id, action, target_id, meta)
+         VALUES ($1, $2, $3, $4)`,
+        [gate.adminId, banned ? 'ban' : 'unban', t.id, JSON.stringify({ reason })]
+      );
+    } catch (_) {}
+
     return json({
-      user: {
-        id: u.id,
-        username: u.username,
-        banned: u.banned,
-        ban_reason: u.ban_reason,
-        role: u.role,
-        balance: Number(u.balance),
-      },
+      ok: true,
+      user: { id: t.id, username: t.username, banned, ban_reason: banned ? reason : null },
     });
   } catch (e) {
     console.error(e);
