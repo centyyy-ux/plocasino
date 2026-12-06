@@ -24202,6 +24202,80 @@ html,body{min-height:100dvh}
 }
 /* ========== END OLLIE FIX PACK ========== */
 
+/* ========== OLLIE FIX v2: mobile sidebar + spin + slide + anti-flicker ========== */
+@media (max-width:900px){
+  .sidebar{
+    transform:translateX(-100%) !important;
+    transition:transform .28s cubic-bezier(.22,1,.36,1) !important;
+    z-index:1300 !important;
+  }
+  .sidebar.open{
+    transform:translateX(0) !important;
+    pointer-events:auto !important;
+  }
+  .sidebar:not(.open){
+    pointer-events:none !important;
+  }
+  .sidebar-backdrop{
+    z-index:1250 !important;
+  }
+  .sidebar-backdrop.open{
+    display:block !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+  }
+  .sidebar-close-btn{
+    display:flex !important;
+    pointer-events:auto !important;
+    z-index:1302 !important;
+  }
+  /* game modal above bottom nav */
+  .modal-overlay.open{
+    z-index:1400 !important;
+  }
+  #gameModal.modal,
+  .modal.open{
+    z-index:1401 !important;
+  }
+}
+#rouletteWheel,
+.roulette-wheel,
+#rouletteBallArm,
+.roulette-ball-arm{
+  transition: transform 0.01s linear;
+  will-change: transform !important;
+  transform: rotate(0deg);
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+.roulette-wheel.nx-spinning,
+.roulette-ball-arm.nx-spinning{
+  filter: drop-shadow(0 0 18px rgba(167,139,250,.55));
+}
+/* kill flicker from ambient/orbs repaints over modal */
+#gameModal,
+.modal-overlay.open .modal{
+  isolation: isolate;
+  contain: layout style;
+}
+.game-visual{
+  contain: layout;
+}
+.slide-seg{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  color:#fff !important;
+  text-shadow:0 1px 2px #000 !important;
+}
+#slideMarker,
+.slide-marker{
+  z-index:5 !important;
+}
+/* ========== END OLLIE FIX v2 ========== */
+
+
 </style>
 
 </head>
@@ -26575,6 +26649,7 @@ function closeModals() {
 }
 function closeGame() {
   closeModals();
+  try { toggleMobileSidebar(false); } catch (e) {}
   stopCrash();
   stopStonksLive();
   towerState = null;
@@ -27083,6 +27158,7 @@ function renderGames(list, cid, live = false) {
 
 function openGame(id, name, icon) {
   if (!requireLogin('grać')) return;
+  try { toggleMobileSidebar(false); } catch (e) {}
   currentGame = id;
   selectedKeno.clear();
   selectedRoulette.clear();
@@ -28860,27 +28936,27 @@ async function playRoulette() {
     if (deltaBall < 50) deltaBall += 360;
     rBallRot += 360 * 7 + deltaBall;
 
-    // reflow so transition always runs from current angle
-    if (wheel) {
-      wheel.classList.add('nx-spinning');
-      wheel.style.transition = 'none';
-      wheel.style.transform = 'rotate(' + (rWheelRot + 360) + 'deg)';
-      void wheel.offsetWidth;
-      wheel.style.transition = 'transform 5.2s cubic-bezier(.08,.75,.12,1)';
-      wheel.style.transform = 'rotate(' + rWheelRot + 'deg)';
+    // force visible CSS transition spin (wheel + ball arm)
+    function forceSpin(el, angle, ms, ease) {
+      if (!el) return;
+      el.classList.add('nx-spinning');
+      el.style.webkitTransition = 'none';
+      el.style.transition = 'none';
+      // kick from a nearby angle so browser always paints motion
+      const kick = angle + (angle >= 0 ? -720 : 720);
+      el.style.webkitTransform = 'rotate(' + kick + 'deg)';
+      el.style.transform = 'rotate(' + kick + 'deg)';
+      void el.offsetWidth;
+      el.style.webkitTransition = 'transform ' + ms + 'ms ' + ease;
+      el.style.transition = 'transform ' + ms + 'ms ' + ease;
+      el.style.webkitTransform = 'rotate(' + angle + 'deg)';
+      el.style.transform = 'rotate(' + angle + 'deg)';
+      setTimeout(function(){ el.classList.remove('nx-spinning'); }, ms + 80);
     }
-    if (arm) {
-      arm.classList.add('nx-spinning');
-      arm.style.transition = 'none';
-      arm.style.transform = 'rotate(' + (rBallRot - 360) + 'deg)';
-      void arm.offsetWidth;
-      arm.style.transition = 'transform 5.2s cubic-bezier(.12,.7,.1,1)';
-      arm.style.transform = 'rotate(' + rBallRot + 'deg)';
-    }
-    setTimeout(function(){
-      if (wheel) wheel.classList.remove('nx-spinning');
-      if (arm) arm.classList.remove('nx-spinning');
-    }, 5400);
+    forceSpin(wheel, rWheelRot, 5200, 'cubic-bezier(.08,.75,.12,1)');
+    forceSpin(arm, rBallRot, 5200, 'cubic-bezier(.12,.7,.1,1)');
+    const ballEl2 = document.getElementById('rouletteBall');
+    if (ballEl2) { ballEl2.style.transition = ''; ballEl2.style.transform = ''; }
     // legacy id still present as child — clear any old transform
     const ballEl = document.getElementById('rouletteBall');
     if (ballEl) { ballEl.style.transition = ''; ballEl.style.transform = ''; }
@@ -29526,43 +29602,42 @@ async function playSlide() {
     state.balance = Number(data.balance);
     saveState();
     const res = Number(data.extra.res);
-    const pct = Math.min(94, 8 + Math.log10(Math.max(1, res)) * 32);
-    // natural decelerating slide with slight overshoot
+    // 9 equal segments matching buildSlideSegs multipliers
+    const slideMults = [1.2, 1.5, 2.0, 3.0, 5.0, 10, 25, 100, 986];
+    let segIdx = 0;
+    let best = Infinity;
+    for (let i = 0; i < slideMults.length; i++) {
+      const d = Math.abs(Math.log(Math.max(0.01, res)) - Math.log(slideMults[i]));
+      if (d < best) { best = d; segIdx = i; }
+    }
+    // land near center of matched segment (equal flex width)
+    const segW = 100 / slideMults.length;
+    const to = Math.min(97, Math.max(3, segIdx * segW + segW * 0.5));
+    const showRes = function() {
+      const el = document.getElementById('slideResult');
+      if (!el) return;
+      if (data.won) {
+        el.innerHTML = `<span style="color:var(--green)">${res.toFixed(2)}x ≥ ${target.toFixed(2)}x · +${Number(data.payout).toFixed(2)} zł</span>`;
+        toast('Wygrana +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
+      } else {
+        el.innerHTML = `<span style="color:var(--red)">${res.toFixed(2)}x < ${target.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
+        toast('Za nisko', 'error');
+      }
+    };
     if (marker) {
       const from = 4;
-      const to = pct;
       const t0 = performance.now();
-      const dur = 2200;
-      function easeOutExpo(t){
-        return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      }
+      const dur = 2400;
+      function easeOutExpo(t){ return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
       function tick(now) {
         const t = Math.min(1, (now - t0) / dur);
-        const left = from + (to - from) * easeOutExpo(t);
-        marker.style.left = left + '%';
+        marker.style.left = (from + (to - from) * easeOutExpo(t)) + '%';
         if (t < 1) requestAnimationFrame(tick);
-        else {
-          marker.style.left = to + '%';
-          if (data.won) {
-            document.getElementById('slideResult').innerHTML = `<span style="color:var(--green)">${res.toFixed(2)}x ≥ ${target.toFixed(2)}x · +${Number(data.payout).toFixed(2)} zł</span>`;
-            toast('Wygrana +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
-          } else {
-            document.getElementById('slideResult').innerHTML = `<span style="color:var(--red)">${res.toFixed(2)}x < ${target.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
-            toast('Za nisko', 'error');
-          }
-        }
+        else { marker.style.left = to + '%'; showRes(); }
       }
       requestAnimationFrame(tick);
     } else {
-      setTimeout(() => {
-        if (data.won) {
-          document.getElementById('slideResult').innerHTML = `<span style="color:var(--green)">${res.toFixed(2)}x ≥ ${target.toFixed(2)}x · +${Number(data.payout).toFixed(2)} zł</span>`;
-          toast('Wygrana +' + Number(data.payout).toFixed(2) + ' zł!', 'success');
-        } else {
-          document.getElementById('slideResult').innerHTML = `<span style="color:var(--red)">${res.toFixed(2)}x < ${target.toFixed(2)}x · −${bet.toFixed(2)} zł</span>`;
-          toast('Za nisko', 'error');
-        }
-      }, 400);
+      setTimeout(showRes, 300);
     }
   } catch (e) {
     toast(e.message || 'Błąd Slide', 'error');
@@ -36454,6 +36529,20 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armObserver);
   else armObserver();
 })();
+
+(function(){
+  var bd = document.getElementById('sidebarBackdrop');
+  if (bd && !bd._nxBound) {
+    bd._nxBound = true;
+    bd.addEventListener('click', function(){ try { toggleMobileSidebar(false); } catch(e){} });
+  }
+  var closeBtn = document.querySelector('.sidebar-close-btn');
+  if (closeBtn && !closeBtn._nxBound) {
+    closeBtn._nxBound = true;
+    closeBtn.addEventListener('click', function(ev){ ev.preventDefault(); try { toggleMobileSidebar(false); } catch(e){} });
+  }
+})();
+
 </script>
 
 </body>
