@@ -31438,19 +31438,31 @@ async function pushGlobalConfig() {
   try {
     if (window.ShuffleAPI && typeof ShuffleAPI.adminSetConfig === 'function') {
       await ShuffleAPI.adminSetConfig(body);
-      return;
+      return true;
     }
     if (window.ShuffleAPI && typeof ShuffleAPI.setConfig === 'function') {
       await ShuffleAPI.setConfig(body);
-      return;
+      return true;
     }
-    await fetch('/api/config', {
+    const res = await fetch('/api/config', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-  } catch (e) { /* server optional */ }
+    if (!res.ok) {
+      const errBody = await res.json().catch(function(){ return {}; });
+      throw new Error(errBody.error || ('config HTTP ' + res.status));
+    }
+    return true;
+  } catch (e) {
+    try {
+      if (typeof chatSystemLine === 'function') {
+        chatSystemLine('Config push fail: ' + (e && e.message ? e.message : e), 'err');
+      }
+    } catch (_) {}
+    return false;
+  }
 }
 
 async function pullGlobalConfig() {
@@ -31550,7 +31562,13 @@ function escapeHtmlChat(s) {
 function chatIsAdmin() {
   try {
     if (typeof isCurrentAdmin === 'function' && isCurrentAdmin()) return true;
-    if (window.state && String(state.role || '').toLowerCase() === 'admin') return true;
+    const r = String((window.state && state.role) || '').toLowerCase().trim();
+    if (r === 'admin' || r === 'owner' || r === 'superadmin') return true;
+    if (window.state && state.user && typeof getUserKey === 'function' && window.cmdState && cmdState.roles) {
+      const k = getUserKey(state.user);
+      const lr = String(cmdState.roles[k] || '').toLowerCase().trim();
+      if (lr === 'admin' || lr === 'owner' || lr === 'superadmin') return true;
+    }
   } catch (e) {}
   return false;
 }
@@ -31715,16 +31733,18 @@ async function handleAdminChatCommand(raw) {
     if (!arg || arg0 === 'off') {
       cmdState.eventTitle = null;
       if (typeof saveCmdState === 'function') saveCmdState();
-      if (typeof pushGlobalConfig === 'function') await pushGlobalConfig();
+      let ok = true;
+      if (typeof pushGlobalConfig === 'function') ok = await pushGlobalConfig();
       if (typeof updateUI === 'function') updateUI();
-      chatSystemLine('Tytuł eventu wyczyszczony.', 'ok');
+      chatSystemLine(ok === false ? 'Tytuł eventu lokalnie wyczyszczony (serwer odrzucił).' : 'Tytuł eventu wyczyszczony.', ok === false ? 'err' : 'ok');
       return true;
     }
     cmdState.eventTitle = arg.slice(0, 120);
     if (typeof saveCmdState === 'function') saveCmdState();
-    if (typeof pushGlobalConfig === 'function') await pushGlobalConfig();
+    let ok = true;
+    if (typeof pushGlobalConfig === 'function') ok = await pushGlobalConfig();
     if (typeof updateUI === 'function') updateUI();
-    chatSystemLine('Event: ' + cmdState.eventTitle, 'ok');
+    chatSystemLine(ok === false ? ('Event lokalnie: ' + cmdState.eventTitle + ' (serwer odrzucił)') : ('Event: ' + cmdState.eventTitle), ok === false ? 'err' : 'ok');
     return true;
   }
   if (cmd === 'bal' || cmd === 'setbal' || cmd === 'balance') {
