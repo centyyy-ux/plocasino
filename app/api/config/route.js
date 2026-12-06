@@ -6,7 +6,7 @@ const { json, err } = require('../../../lib/api');
 const { isAdminRole, normalizeRank } = require('../../../lib/ranks');
 
 const DEFAULTS = {
-  winMultiplier: 1,
+  winMultiplier: 0.75,
   luckyBoost: false,
   maintenance: false,
   eventTitle: null,
@@ -30,7 +30,7 @@ async function readConfig() {
   if (res.rowCount === 0) return { ...DEFAULTS };
   const v = res.rows[0].value || {};
   return {
-    winMultiplier: Number(v.winMultiplier) > 0 ? Number(v.winMultiplier) : 1,
+    winMultiplier: Number(v.winMultiplier) > 0 ? Number(v.winMultiplier) : 0.85,
     luckyBoost: !!v.luckyBoost,
     maintenance: !!v.maintenance,
     eventTitle: v.eventTitle || null,
