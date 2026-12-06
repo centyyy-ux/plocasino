@@ -81,9 +81,14 @@ export async function POST(req) {
           const profit = payout - bet;
           payout = bet + profit * 0.55;
         }
-        // near-even wins — mild kill only
-        if (bet > 0 && payout > 0 && payout < bet * 1.15) {
+        // near-even wins — mild kill only (SKIP even-money table games: roulette outside, coinflip-style)
+        const isEvenMoneyGame = /ruletka|roulette|coinflip|baccarat|bakara/i.test(String(game || ''));
+        if (!isEvenMoneyGame && bet > 0 && payout > 0 && payout < bet * 1.15) {
           if (Math.random() < 0.30) payout = 0;
+        }
+        // never zero a clear even-money hit (payout ~= 2x bet) on roulette
+        if (isEvenMoneyGame && bet > 0 && payout >= bet * 1.9 && payout <= bet * 2.2) {
+          // keep as-is
         }
       } else {
         // progressive cashouts: ceiling vs original stake (meta.stake) or vs bet
