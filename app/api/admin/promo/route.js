@@ -1,13 +1,16 @@
+// app/api/admin/promo/route.js
+export const dynamic = 'force-dynamic';
+
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
-const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
+const { isStaffOrAdmin } = require('../../../../lib/ranks');
 
-async function requireAdmin() {
+async function requireStaff() {
   const session = await getSession();
   if (!session?.sub) return { error: err('Brak sesji', 401) };
   const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
-  if (res.rowCount === 0 || res.rows[0].banned || !isStaffOrAdmin(normalizeRank(res.rows[0].role))) {
+  if (res.rowCount === 0 || res.rows[0].banned || !isStaffOrAdmin(res.rows[0].role)) {
     return { error: err('Brak uprawnień', 403) };
   }
   return { adminId: res.rows[0].id };
@@ -15,8 +18,9 @@ async function requireAdmin() {
 
 export async function GET() {
   try {
-    const gate = await requireAdmin();
+    const gate = await requireStaff();
     if (gate.error) return gate.error;
+
     const res = await query(
       `SELECT code, amount, active, max_uses, used_count, created_at
        FROM promo_codes ORDER BY created_at DESC`
@@ -39,10 +43,10 @@ export async function GET() {
 
 export async function POST(req) {
   try {
-    const gate = await requireAdmin();
+    const gate = await requireStaff();
     if (gate.error) return gate.error;
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const code = String(body.code || '').trim().toUpperCase();
     const amount = Number(body.amount);
     const active = body.active === undefined ? true : Boolean(body.active);
@@ -62,11 +66,13 @@ export async function POST(req) {
       [code, amount, active, Number.isFinite(maxUses) ? maxUses : null]
     );
 
-    await query(
-      `INSERT INTO admin_actions (admin_id, action, target_id, meta)
-       VALUES ($1, $2, NULL, $3)`,
-      [gate.adminId, 'promo_upsert', JSON.stringify({ code, amount, active, max_uses: maxUses })]
-    );
+    try {
+      await query(
+        `INSERT INTO admin_actions (admin_id, action, target_id, meta)
+         VALUES ($1, $2, NULL, $3)`,
+        [gate.adminId, 'promo_upsert', JSON.stringify({ code, amount, active, max_uses: maxUses })]
+      );
+    } catch (_) {}
 
     const r = res.rows[0];
     return json({
