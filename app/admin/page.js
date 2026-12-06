@@ -11,7 +11,7 @@ const RANKS = [
 
 function isStaff(role) {
   const r = String(role || '').toLowerCase();
-  return r === 'admin' || r === 'owner';
+  return r === 'moderator' || r === 'admin' || r === 'owner' || r === 'superadmin';
 }
 
 export default function AdminPage() {
