@@ -868,7 +868,7 @@ body.nx-sidebar-open{overflow:hidden!important;touch-action:none}
   background:repeating-linear-gradient(45deg,#1e3a8a,#1e3a8a 6px,#2563eb 6px,#2563eb 12px);
   border:3px solid #fff;color:transparent;
 }
-@keyframes cardDeal{from{transform:translateY(-35px) rotate(-12deg) scale(0.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes cardDeal{0%{transform:translateY(-70px) rotate(-18deg) scale(.72);opacity:0}55%{transform:translateY(6px) rotate(3deg) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
 
 /* CHICKEN */
 .chicken-road{
@@ -23991,6 +23991,217 @@ html,body{min-height:100dvh}
     height:min(240px,84vw) !important;
   }
 }
+
+/* ========== OLLIE FIX PACK: contrast + anim + mobile ========== */
+.playing-card,
+.playing-card.bj-card,
+.bj-hand .playing-card,
+.bac-cards .playing-card,
+.hilo-card-big{
+  width:72px !important;
+  height:104px !important;
+  min-width:56px !important;
+  min-height:80px !important;
+  background:linear-gradient(160deg,#ffffff 0%,#f8fafc 55%,#e2e8f0 100%) !important;
+  color:#0f172a !important;
+  border-radius:10px !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-weight:900 !important;
+  box-shadow:
+    0 12px 28px rgba(0,0,0,.55),
+    0 0 0 1px rgba(15,23,42,.12),
+    inset 0 1px 0 rgba(255,255,255,.9) !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  z-index:5 !important;
+  position:relative !important;
+  transform-origin:center bottom !important;
+  animation:nxCardPull .48s cubic-bezier(.22,1.15,.36,1) both !important;
+}
+.playing-card .rank,
+.playing-card .suit{
+  color:inherit !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+.playing-card .rank{font-size:26px !important;line-height:1 !important;font-weight:900 !important}
+.playing-card .suit{font-size:22px !important;margin-top:2px !important}
+.playing-card.red,
+.playing-card.red .rank,
+.playing-card.red .suit{color:#dc2626 !important}
+.playing-card.back{
+  background:
+    repeating-linear-gradient(45deg,#1e3a8a 0 7px,#1d4ed8 7px 14px),
+    linear-gradient(145deg,#1e40af,#172554) !important;
+  border:3px solid #f8fafc !important;
+  color:transparent !important;
+  box-shadow:0 12px 28px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.25) !important;
+}
+.playing-card.back .rank,
+.playing-card.back .suit{display:none !important}
+@keyframes nxCardPull{
+  0%{transform:translateY(-70px) rotate(-18deg) scale(.72);opacity:0;filter:blur(2px)}
+  55%{transform:translateY(6px) rotate(3deg) scale(1.04);opacity:1;filter:blur(0)}
+  100%{transform:translateY(0) rotate(0) scale(1);opacity:1;filter:none}
+}
+.bj-stage{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  gap:18px !important;
+  width:100% !important;
+  padding:8px 4px !important;
+}
+.bj-hand{
+  display:flex !important;
+  gap:10px !important;
+  min-height:112px !important;
+  justify-content:center !important;
+  flex-wrap:wrap !important;
+  align-items:flex-end !important;
+  padding:8px 6px !important;
+  background:radial-gradient(ellipse at 50% 80%,rgba(15,23,42,.55),transparent 70%) !important;
+  border-radius:14px !important;
+}
+.bj-label{
+  font-size:12px !important;
+  color:#e2e8f0 !important;
+  letter-spacing:1.4px !important;
+  font-weight:800 !important;
+  margin-bottom:8px !important;
+  text-align:center !important;
+  text-shadow:0 1px 2px #000 !important;
+}
+.bj-hand .playing-card:nth-child(1){animation-delay:.02s !important}
+.bj-hand .playing-card:nth-child(2){animation-delay:.10s !important}
+.bj-hand .playing-card:nth-child(3){animation-delay:.18s !important}
+.bj-hand .playing-card:nth-child(4){animation-delay:.26s !important}
+.bj-hand .playing-card:nth-child(5){animation-delay:.34s !important}
+
+/* Roulette spin reliability */
+.roulette-wheel,
+.roulette-ball-arm{
+  will-change:transform !important;
+  transform:rotate(0deg);
+  backface-visibility:hidden;
+}
+.roulette-wheel.nx-spinning,
+.roulette-ball-arm.nx-spinning{
+  filter:drop-shadow(0 0 22px rgba(124,58,237,.4));
+}
+.roulette-wheel-box,
+.roulette-bowl{
+  border-radius:50% !important;
+  overflow:hidden !important;
+}
+.roulette-ball{
+  width:12px !important;
+  height:12px !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle at 30% 30%,#fff,#cbd5e1 55%,#64748b) !important;
+  box-shadow:0 0 8px rgba(255,255,255,.8) !important;
+  position:absolute !important;
+  top:8px !important;
+  left:50% !important;
+  margin-left:-6px !important;
+}
+.roulette-ball-arm{
+  position:absolute !important;
+  inset:0 !important;
+  pointer-events:none !important;
+  transform-origin:50% 50% !important;
+}
+
+/* Slide: one-way settle, no ugly reverse feel */
+#slideMarker,
+.slide-marker{
+  transition:none !important;
+  will-change:left !important;
+  width:5px !important;
+  background:linear-gradient(180deg,#fff,#a78bfa) !important;
+  box-shadow:0 0 18px #fff,0 0 8px var(--purple-light) !important;
+  border-radius:2px !important;
+}
+.slide-track{
+  height:78px !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+}
+
+/* Mobile overhaul */
+@media (max-width:900px){
+  .game-visual{
+    min-height:min(52vh,420px) !important;
+    overflow:auto !important;
+    padding:14px 10px !important;
+    -webkit-overflow-scrolling:touch !important;
+  }
+  .playing-card,
+  .playing-card.bj-card,
+  .bj-hand .playing-card{
+    width:58px !important;
+    height:84px !important;
+    min-width:48px !important;
+    min-height:70px !important;
+  }
+  .playing-card .rank{font-size:20px !important}
+  .playing-card .suit{font-size:18px !important}
+  .bj-hand{min-height:96px !important;gap:6px !important}
+  .bj-stage{gap:12px !important}
+  .roulette-wheel-box{
+    width:min(260px,82vw) !important;
+    height:min(260px,82vw) !important;
+    margin-bottom:12px !important;
+  }
+  .roulette-table-wrap{
+    width:100% !important;
+    overflow-x:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    padding-bottom:10px !important;
+  }
+  .roulette-table{
+    min-width:340px !important;
+    gap:2px !important;
+  }
+  .roulette-cell{min-height:30px !important;font-size:11px !important}
+  .roulette-outside,
+  .roulette-dozens{
+    min-width:340px !important;
+  }
+  .slide-track{height:64px !important}
+  .slide-seg{font-size:10px !important}
+  .game-grid{grid-template-columns:repeat(2,1fr) !important;gap:10px !important}
+  .live-grid{grid-template-columns:repeat(2,1fr) !important}
+  .modal{
+    max-height:94vh !important;
+    width:100% !important;
+  }
+  #gameModal .game-controls{
+    padding:10px 12px calc(12px + var(--safe-bottom)) !important;
+  }
+  .mobile-bottom-nav{
+    z-index:1200 !important;
+  }
+  .content{padding:12px 10px 24px !important}
+  .banner{min-width:78vw !important}
+}
+@media (max-width:380px){
+  .playing-card,
+  .bj-hand .playing-card{
+    width:50px !important;
+    height:72px !important;
+  }
+  .playing-card .rank{font-size:17px !important}
+  .playing-card .suit{font-size:15px !important}
+  .roulette-wheel-box{
+    width:min(220px,88vw) !important;
+    height:min(220px,88vw) !important;
+  }
+}
+/* ========== END OLLIE FIX PACK ========== */
+
 </style>
 
 </head>
@@ -28651,17 +28862,25 @@ async function playRoulette() {
 
     // reflow so transition always runs from current angle
     if (wheel) {
+      wheel.classList.add('nx-spinning');
       wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(' + (rWheelRot + 360) + 'deg)';
       void wheel.offsetWidth;
-      wheel.style.transition = 'transform 5s cubic-bezier(.08,.75,.12,1)';
+      wheel.style.transition = 'transform 5.2s cubic-bezier(.08,.75,.12,1)';
       wheel.style.transform = 'rotate(' + rWheelRot + 'deg)';
     }
     if (arm) {
+      arm.classList.add('nx-spinning');
       arm.style.transition = 'none';
+      arm.style.transform = 'rotate(' + (rBallRot - 360) + 'deg)';
       void arm.offsetWidth;
-      arm.style.transition = 'transform 5s cubic-bezier(.12,.7,.1,1)';
+      arm.style.transition = 'transform 5.2s cubic-bezier(.12,.7,.1,1)';
       arm.style.transform = 'rotate(' + rBallRot + 'deg)';
     }
+    setTimeout(function(){
+      if (wheel) wheel.classList.remove('nx-spinning');
+      if (arm) arm.classList.remove('nx-spinning');
+    }, 5400);
     // legacy id still present as child — clear any old transform
     const ballEl = document.getElementById('rouletteBall');
     if (ballEl) { ballEl.style.transition = ''; ballEl.style.transform = ''; }
@@ -29312,27 +29531,16 @@ async function playSlide() {
     if (marker) {
       const from = 4;
       const to = pct;
-      const overshoot = Math.min(96, to + 3.5 + Math.random() * 2);
       const t0 = performance.now();
-      const phase1 = 1600; // rush past
-      const phase2 = 900;  // settle back
-      function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
-      function easeOutBack(t){
-        const c1 = 1.70158, c3 = c1 + 1;
-        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      const dur = 2200;
+      function easeOutExpo(t){
+        return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
       }
       function tick(now) {
-        const elapsed = now - t0;
-        let left;
-        if (elapsed < phase1) {
-          const t = Math.min(1, elapsed / phase1);
-          left = from + (overshoot - from) * easeOutCubic(t);
-        } else {
-          const t = Math.min(1, (elapsed - phase1) / phase2);
-          left = overshoot + (to - overshoot) * easeOutBack(t);
-        }
+        const t = Math.min(1, (now - t0) / dur);
+        const left = from + (to - from) * easeOutExpo(t);
         marker.style.left = left + '%';
-        if (elapsed < phase1 + phase2) requestAnimationFrame(tick);
+        if (t < 1) requestAnimationFrame(tick);
         else {
           marker.style.left = to + '%';
           if (data.won) {
