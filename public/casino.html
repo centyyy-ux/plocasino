@@ -27961,7 +27961,16 @@ function setMinBet() {
 function setMaxBet() {
   const el = document.getElementById('betAmount');
   if (!el) return;
-  el.value = Math.max(1, Math.floor((Number(state.balance) || 0) * 100) / 100);
+  let bal = Number(state.balance) || 0;
+  // roulette: MAX = remaining budget after chips already on the table
+  try {
+    if (typeof currentGame !== 'undefined' && currentGame === 'ruletka' && typeof rouletteTotalStake === 'function') {
+      bal = bal - (Number(rouletteTotalStake()) || 0);
+    }
+  } catch (e) {}
+  const v = Math.floor(Math.max(0, bal) * 100) / 100;
+  el.value = v > 0 ? v : 0;
+  try { if (typeof refreshRouletteChips === 'function') refreshRouletteChips(); } catch (e2) {}
 }
 function chgBet(d) { const el = document.getElementById('betAmount'); if (el) el.value = Math.max(1, (parseFloat(el.value) || 0) + d); }
 
@@ -28162,7 +28171,15 @@ function rouletteTotalStake() {
 }
 function rouletteAddChip(targetMap, key) {
   const unit = getBetPerPick();
-  if (!unit) { toast('Ustaw stawkę', 'error'); return; }
+  if (!unit || unit <= 0) { toast('Ustaw stawkę', 'error'); return; }
+  const bal = Number(state && state.balance) || 0;
+  const onTable = rouletteTotalStake();
+  const nextTotal = Math.round((onTable + unit) * 100) / 100;
+  if (nextTotal > bal + 1e-9) {
+    const left = Math.max(0, Math.round((bal - onTable) * 100) / 100);
+    toast('Za mało środków (wolne ' + left.toFixed(2) + ' zł, chip ' + unit.toFixed(2) + ' zł)', 'error');
+    return;
+  }
   const k = key;
   const prev = Number(targetMap.get(k)) || 0;
   targetMap.set(k, Math.round((prev + unit) * 100) / 100);
@@ -28209,9 +28226,11 @@ function refreshRouletteChips() {
   if (info) {
     const fields = selectedRoulette.size + rouletteOutside.size;
     const total = rouletteTotalStake();
+    const bal = Number(state && state.balance) || 0;
+    const free = Math.max(0, Math.round((bal - total) * 100) / 100);
     info.textContent = fields
-      ? 'Pól: ' + fields + ' · chip ' + (unit ? unit.toFixed(2) : '0.00') + ' zł · łącznie ' + total.toFixed(2) + ' zł · klik = +chip · PPM/Shift = −chip'
-      : 'Kliknij pole = dołóż chip (stawka z inputu). PPM lub Shift+klik = zdejmij chip.';
+      ? 'Pól: ' + fields + ' · chip ' + (unit ? unit.toFixed(2) : '0.00') + ' zł · na stole ' + total.toFixed(2) + ' zł · wolne ' + free.toFixed(2) + ' zł'
+      : 'Klik = +chip · PPM/Shift = −chip · MAX = wolny budżet po chipach na stole';
   }
 }
 function buildRoulette() {
