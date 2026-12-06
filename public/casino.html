@@ -22547,8 +22547,13 @@ function updateUI() {
     payout = Number(payout);
     if (!isFinite(bet) || bet < 0) bet = 0;
     if (!isFinite(payout) || payout < 0) payout = 0;
-    /* HARD ECONOMY: ~15-20% effective win rate, small wins only */
-    if (payout > 0 && bet > 0) {
+    meta = meta || null;
+    // Cashout / credit rounds already paid the stake at start — never HOUSE-kill them
+    const isCredit = !!(meta && (meta.credit === true || meta.cashout === true));
+    const g = String(game || '');
+    const isCashoutGame = /_cash$|_cashout$|cashout/i.test(g) || isCredit;
+    /* HARD ECONOMY on fresh single-round bets only (~10% WR). Cashouts pay what was earned. */
+    if (payout > 0 && bet > 0 && !isCashoutGame) {
       const HOUSE = 0.18; // keep only ~18% of theoretical win — ~10% WR target
       payout = parseFloat((payout * HOUSE).toFixed(2));
       // near-even / tiny wins → mostly kill
@@ -22559,6 +22564,11 @@ function updateUI() {
       // hard per-round ceiling — no more big spikes
       const MAX_MULT = 3.2;
       if (payout > bet * MAX_MULT) payout = parseFloat((bet * MAX_MULT).toFixed(2));
+    }
+    // Soft ceiling even on cashouts — no infinite printer
+    if (isCashoutGame && payout > 0 && bet > 0) {
+      const MAX_CASHOUT_MULT = 12;
+      if (payout > bet * MAX_CASHOUT_MULT) payout = parseFloat((bet * MAX_CASHOUT_MULT).toFixed(2));
     }
     // no client-side payout ceiling
     if (window.ShuffleAPI && typeof ShuffleAPI.settle === 'function') {
@@ -22824,7 +22834,7 @@ function updateUI() {
     const gm = gmult();
     const payout = parseFloat((s.bet * s.mult * (Number(gm) > 0 ? Number(gm) : 1)).toFixed(2));
     // bet already deducted at start → settle with bet=0, payout=win
-    const settled = await settle('miny_cash', 0, payout, { mult: s.mult, credit: true });
+    const settled = await settle('miny_cash', 0, payout, { mult: s.mult, credit: true, cashout: true });
     return { balance: settled.balance, payout: payout, cashout: payout, mult: s.mult, status: 'won', won: true };
   };
 
@@ -22874,7 +22884,7 @@ function updateUI() {
     if (s.pos >= s.steps.length) {
       s.active = false;
       if (typeof window !== 'undefined') window._chickenAlive = false;
-      const settled = await settle('chicken_cash', cashout, cashout * 2, { mult: s.mult, pos: s.pos, credit: true });
+      const settled = await settle('chicken_cash', 0, cashout, { mult: s.mult, pos: s.pos, credit: true, cashout: true });
       return { balance: settled.balance, hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: cashout, status: 'won', won: true };
     }
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, pos: s.pos, mult: s.mult, cashout: cashout, payout: 0, status: 'playing' };
@@ -22886,7 +22896,7 @@ function updateUI() {
     if (typeof window !== 'undefined') window._chickenAlive = false;
     const mult = s.pos > 0 ? (Number(s.steps[s.pos - 1]) || 1) : 1;
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, credit: true });
+    const settled = await settle('chicken_cash', 0, payout, { mult: mult, pos: s.pos, credit: true, cashout: true });
     return { balance: settled.balance, payout: payout, cashout: payout, mult: mult, pos: s.pos, status: 'won', won: true };
   };
 
@@ -22895,7 +22905,7 @@ function updateUI() {
   API.startCrash = async function(bet) {
     bet = Number(bet);
     if (!(bet > 0)) throw new Error('Zła stawka');
-    const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.72));
+    const crashAt = Math.max(1.01, Math.pow(Math.random(), -0.92)); // harder crash — dies earlier more often
     API._crash = { bet: bet, crashAt: crashAt, active: true };
     const settled = await settle('crash_start', bet, 0, null);
     return { balance: settled.balance, crashAt: crashAt, mult: 1, status: 'playing' };
@@ -22909,7 +22919,8 @@ function updateUI() {
       return { balance: (typeof state !== 'undefined' ? state.balance : 0), payout: 0, status: 'lost', won: false, crashAt: s.crashAt };
     }
     const payout = parseFloat((s.bet * mult * gmult()).toFixed(2));
-    const settled = await settle('crash_cash', payout, payout * 2, { mult: mult, credit: true });
+    // bet=0 because stake already taken on crash_start; payout is full credit
+    const settled = await settle('crash_cash', 0, payout, { mult: mult, credit: true, cashout: true });
     return { balance: settled.balance, payout: payout, status: 'won', won: true, mult: mult };
   };
 
@@ -22940,7 +22951,7 @@ function updateUI() {
     if (s.row >= s.cfg.rows) {
       s.active = false;
       const payout = cashout;
-      const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true });
+      const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true, cashout: true });
       return { balance: settled.balance, hit: null, row: s.row, mult: s.mult, cashout: payout, payout: payout, status: 'won', won: true };
     }
     return { balance: (typeof state !== 'undefined' ? state.balance : 0), hit: null, trap: false, row: s.row, mult: s.mult, cashout: cashout, status: 'playing' };
@@ -22950,7 +22961,7 @@ function updateUI() {
     if (!s || !s.active) throw new Error('Brak gry');
     s.active = false;
     const payout = parseFloat((s.bet * s.mult * gmult()).toFixed(2));
-    const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true });
+    const settled = await settle('tower_cash', 0, payout, { mult: s.mult, credit: true, cashout: true });
     return { balance: settled.balance, payout: payout, cashout: payout, mult: s.mult, status: 'won', won: true };
   };
 
@@ -23014,7 +23025,7 @@ function updateUI() {
     if (ps > 21) status = 'lost';
     else if (ds > 21 || ps > ds) { status = 'won'; payout = parseFloat((s.bet * 2 * gmult()).toFixed(2)); }
     else if (ps === ds) { status = 'push'; payout = s.bet; }
-    const settled = await settle('bj_end', payout > 0 ? payout : 0, payout > 0 ? payout * 2 : 0, { status: status, ps: ps, ds: ds, credit: true });
+    const settled = await settle('bj_end', 0, payout > 0 ? payout : 0, { status: status, ps: ps, ds: ds, credit: true, cashout: true });
     return { balance: settled.balance, player: s.player, dealer: s.dealer, status: status, payout: payout };
   };
 })();
@@ -28311,7 +28322,7 @@ async function deepLaserCash(auto) {
   const payout = parseFloat((bet * mult).toFixed(2));
   try {
     if (ShuffleAPI.settle) {
-      const data = await ShuffleAPI.settle('laserdodge_cash', payout, payout * 2, { mult: mult });
+      const data = await ShuffleAPI.settle('laserdodge_cash', 0, payout, { mult: mult, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } else {
       state.balance += payout; saveState();
@@ -28366,7 +28377,7 @@ async function deepCardWarDeal() {
     if (won) {
       const payout = parseFloat((s.bet * mult).toFixed(2));
       try {
-        const data = await ShuffleAPI.settle('cardwar', payout, payout * 2, { mult: mult });
+        const data = await ShuffleAPI.settle('cardwar', 0, payout, { mult: mult, credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('warResult').innerHTML = '<span style="color:var(--green)">Wygrana ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28427,7 +28438,7 @@ async function deepDartsThrow() {
     if (won) {
       const payout = parseFloat((s.bet * Math.min(6, mult)).toFixed(2));
       try {
-        const data = await ShuffleAPI.settle('darts', payout, payout * 2, { pts: s.pts });
+        const data = await ShuffleAPI.settle('darts', 0, payout, { pts: s.pts, credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('dartResult').innerHTML = '<span style="color:var(--green)">' + s.pts + ' pkt · +' + payout.toFixed(2) + ' zł</span>';
@@ -28476,7 +28487,7 @@ async function deepForgeFinish() {
   if (won) {
     const payout = parseFloat((bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('forge', payout, payout * 2, { score: score });
+      const data = await ShuffleAPI.settle('forge', 0, payout, { score: score, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('forgeAnvil').textContent = '💎';
@@ -28536,7 +28547,7 @@ async function deepPlinkoSalvo() {
   const payout = parseFloat((bet * avg).toFixed(2));
   if (avg >= 1) {
     try {
-      const data = await ShuffleAPI.settle('plinko_pro', payout, payout * 2, { avg: avg });
+      const data = await ShuffleAPI.settle('plinko_pro', 0, payout, { avg: avg, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('ppResult').innerHTML = '<span style="color:var(--green)">Salwa ' + avg.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28604,7 +28615,7 @@ async function deepTreasureDig(i, el) {
     const payout = parseFloat((s.bet * mult).toFixed(2));
     window._th = null;
     try {
-      const data = await ShuffleAPI.settle('treasure', payout, payout * 2, { found: 3 });
+      const data = await ShuffleAPI.settle('treasure', 0, payout, { found: 3, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('thResult').innerHTML = '<span style="color:var(--green)">Łup ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28674,7 +28685,7 @@ async function deepHackClick(sym, el) {
       const payout = parseFloat((s.bet * mult).toFixed(2));
       window._hack = null;
       try {
-        const data = await ShuffleAPI.settle('cyber_hack', payout, payout * 2, { mult: mult });
+        const data = await ShuffleAPI.settle('cyber_hack', 0, payout, { mult: mult, credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('chResult').innerHTML = '<span style="color:var(--green)">BREACH ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28735,7 +28746,7 @@ async function deepMeteorCash() {
   const mult = s.target;
   const payout = parseFloat((s.bet * mult).toFixed(2));
   try {
-    const data = await ShuffleAPI.settle('meteor', payout, payout * 2, { alt: s.alt });
+    const data = await ShuffleAPI.settle('meteor', 0, payout, { alt: s.alt, credit: true, cashout: true });
     state.balance = Number(data.balance); saveState();
   } catch (e) { state.balance += payout; saveState(); }
   document.getElementById('mrResult').innerHTML = '<span style="color:var(--green)">Dock ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28816,7 +28827,7 @@ async function deepCrystalEnd() {
   if (won) {
     const payout = parseFloat((s.bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('crystal', payout, payout * 2, { score: s.score });
+      const data = await ShuffleAPI.settle('crystal', 0, payout, { score: s.score, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('cmResult').innerHTML = '<span style="color:var(--green)">Score ' + s.score + ' · +' + payout.toFixed(2) + ' zł</span>';
@@ -28944,7 +28955,7 @@ async function deepLuckyHoldDraw() {
   if (mult >= 1) {
     const payout = parseFloat((s.bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('lucky_cards', payout, payout * 2, { mult: mult });
+      const data = await ShuffleAPI.settle('lucky_cards', 0, payout, { mult: mult, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('lcResult').innerHTML = '<span style="color:var(--green)">' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -28998,7 +29009,7 @@ async function deepVoltClick(i, el) {
     const payout = parseFloat((s.bet * mult).toFixed(2));
     window._volt = null;
     try {
-      const data = await ShuffleAPI.settle('volt', payout, payout * 2, { mult: mult });
+      const data = await ShuffleAPI.settle('volt', 0, payout, { mult: mult, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('vgResult').innerHTML = '<span style="color:var(--green)">Charged ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29042,7 +29053,7 @@ async function deepSkyOpen() {
     const mult = s.target;
     const payout = parseFloat((s.bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('sky', payout, payout * 2, { fall: s.fall });
+      const data = await ShuffleAPI.settle('sky', 0, payout, { fall: s.fall, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('sdIcon').textContent = '🪂✅';
@@ -29114,7 +29125,7 @@ async function deepDragonEscape() {
   const mult = 1.3 + s.loot * 0.45;
   const payout = parseFloat((s.bet * mult).toFixed(2));
   try {
-    const data = await ShuffleAPI.settle('dragon', payout, payout * 2, { loot: s.loot });
+    const data = await ShuffleAPI.settle('dragon', 0, payout, { loot: s.loot, credit: true, cashout: true });
     state.balance = Number(data.balance); saveState();
   } catch (e) { state.balance += payout; saveState(); }
   document.getElementById('dvResult').innerHTML = '<span style="color:var(--green)">Escape loot ' + s.loot + ' · ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29161,7 +29172,7 @@ async function deepSniperShot() {
     if (won) {
       const payout = parseFloat((s.bet * mult).toFixed(2));
       try {
-        const data = await ShuffleAPI.settle('sniper', payout, payout * 2, { score: s.score });
+        const data = await ShuffleAPI.settle('sniper', 0, payout, { score: s.score, credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('snipResult').innerHTML = '<span style="color:var(--green)">Score ' + s.score + ' · +' + payout.toFixed(2) + ' zł</span>';
@@ -29210,7 +29221,7 @@ async function deepReactorCommit() {
     const mult = 1.8 + (100 - Math.abs(s.out - target)) / 40;
     const payout = parseFloat((bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('reactor', payout, payout * 2, { out: s.out });
+      const data = await ShuffleAPI.settle('reactor', 0, payout, { out: s.out, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('reactResult').innerHTML = '<span style="color:var(--green)">Stable ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29275,7 +29286,7 @@ async function deepHeistCash() {
   window._heist = null;
   document.getElementById('heistCashBtn').style.display = 'none';
   try {
-    const data = await ShuffleAPI.settle('heist', payout, payout * 2, { loot: s.loot });
+    const data = await ShuffleAPI.settle('heist', 0, payout, { loot: s.loot, credit: true, cashout: true });
     state.balance = Number(data.balance); saveState();
   } catch (e) { state.balance += payout; saveState(); }
   document.getElementById('heistResult').innerHTML = '<span style="color:var(--green)">Escape ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29321,7 +29332,7 @@ async function deepWaveCash() {
   }
   const payout = parseFloat((s.bet * s.target).toFixed(2));
   try {
-    const data = await ShuffleAPI.settle('wave', payout, payout * 2, { spd: s.spd });
+    const data = await ShuffleAPI.settle('wave', 0, payout, { spd: s.spd, credit: true, cashout: true });
     state.balance = Number(data.balance); saveState();
   } catch (e) { state.balance += payout; saveState(); }
   document.getElementById('waveResult').innerHTML = '<span style="color:var(--green)">Bail ' + s.target.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29364,7 +29375,7 @@ async function deepAlchBrew() {
   if (mult >= 1) {
     const payout = parseFloat((bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('alchemy', payout, payout * 2, { key: key });
+      const data = await ShuffleAPI.settle('alchemy', 0, payout, { key: key, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('alchPot').textContent = '💎';
@@ -29415,7 +29426,7 @@ async function deepArenaEnd() {
     const mult = 2.2;
     const payout = parseFloat((s.bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('arena', payout, payout * 2, {});
+      const data = await ShuffleAPI.settle('arena', 0, payout, { credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('arenaResult').innerHTML = '<span style="color:var(--green)">Victory · +' + payout.toFixed(2) + ' zł</span>';
@@ -29490,7 +29501,7 @@ async function deepNebCash() {
   }
   const payout = parseFloat((s.bet * s.target).toFixed(2));
   try {
-    const data = await ShuffleAPI.settle('nebula', payout, payout * 2, {});
+    const data = await ShuffleAPI.settle('nebula', 0, payout, { credit: true, cashout: true });
     state.balance = Number(data.balance); saveState();
   } catch (e) { state.balance += payout; saveState(); }
   document.getElementById('nebResult').innerHTML = '<span style="color:var(--green)">Dock ' + s.target.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29544,7 +29555,7 @@ async function deepGoldDig(i, el) {
       const payout = parseFloat((s.bet * mult).toFixed(2));
       window._gold = null;
       try {
-        const data = await ShuffleAPI.settle('gold', payout, payout * 2, {});
+        const data = await ShuffleAPI.settle('gold', 0, payout, { credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('goldResult').innerHTML = '<span style="color:var(--green)">All gold · +' + payout.toFixed(2) + ' zł</span>';
@@ -29631,7 +29642,7 @@ async function deepTempoEnd(natural) {
     const mult = 1.8 + Math.min(3, s.streak * 0.15);
     const payout = parseFloat((s.bet * mult).toFixed(2));
     try {
-      const data = await ShuffleAPI.settle('tempo', payout, payout * 2, { hits: s.hits });
+      const data = await ShuffleAPI.settle('tempo', 0, payout, { hits: s.hits, credit: true, cashout: true });
       state.balance = Number(data.balance); saveState();
     } catch (e) { state.balance += payout; saveState(); }
     document.getElementById('tempoResult').innerHTML = '<span style="color:var(--green)">Rhythm ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
@@ -29692,7 +29703,7 @@ async function deepMirrorTap(i) {
       const payout = parseFloat((s.bet * mult).toFixed(2));
       window._mirror = null;
       try {
-        const data = await ShuffleAPI.settle('mirror', payout, payout * 2, {});
+        const data = await ShuffleAPI.settle('mirror', 0, payout, { credit: true, cashout: true });
         state.balance = Number(data.balance); saveState();
       } catch (e) { state.balance += payout; saveState(); }
       document.getElementById('mirrorResult').innerHTML = '<span style="color:var(--green)">Perfect ' + mult.toFixed(2) + 'x · +' + payout.toFixed(2) + ' zł</span>';
