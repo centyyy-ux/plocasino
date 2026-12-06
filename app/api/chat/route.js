@@ -1,8 +1,8 @@
 // app/api/chat/route.js
-// Global chat — widoczny dla wszystkich graczy
 const { query } = require('../../../lib/db');
 const { getSession } = require('../../../lib/auth');
 const { json, err } = require('../../../lib/api');
+const { isAdminRole, normalizeRank } = require('../../../lib/ranks');
 
 function noStore(data, status = 200) {
   return Response.json(data, {
@@ -38,9 +38,7 @@ async function ensureTable() {
 }
 
 async function getWipeId() {
-  const res = await query(
-    `SELECT value FROM chat_meta WHERE key = 'wipe' LIMIT 1`
-  );
+  const res = await query(`SELECT value FROM chat_meta WHERE key = 'wipe' LIMIT 1`);
   if (res.rowCount === 0) return 0;
   const v = res.rows[0].value || {};
   return Number(v.id) || 0;
@@ -53,24 +51,12 @@ async function bumpWipeId() {
     `INSERT INTO chat_meta (key, value, updated_at)
      VALUES ('wipe', $1::jsonb, NOW())
      ON CONFLICT (key) DO UPDATE
-       SET value = EXCLUDED.value,
-           updated_at = NOW()`,
+       SET value = EXCLUDED.value, updated_at = NOW()`,
     [JSON.stringify({ id: next })]
   );
   return next;
 }
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session?.sub) return { error: err('Brak sesji', 401) };
-  const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
-  if (res.rowCount === 0 || res.rows[0].banned || res.rows[0].role !== 'admin') {
-    return { error: err('Brak uprawnień', 403) };
-  }
-  return { adminId: res.rows[0].id };
-}
-
-/** Public GET — lista wiadomości (opcjonalnie ?after=id) */
 export async function GET(req) {
   try {
     await ensureTable();
@@ -83,18 +69,13 @@ export async function GET(req) {
     if (after > 0) {
       res = await query(
         `SELECT id, username, role, text, created_at
-         FROM chat_messages
-         WHERE id > $1
-         ORDER BY id ASC
-         LIMIT $2`,
+         FROM chat_messages WHERE id > $1 ORDER BY id ASC LIMIT $2`,
         [after, limit]
       );
     } else {
       res = await query(
         `SELECT id, username, role, text, created_at
-         FROM chat_messages
-         ORDER BY id DESC
-         LIMIT $1`,
+         FROM chat_messages ORDER BY id DESC LIMIT $1`,
         [limit]
       );
       res.rows.reverse();
@@ -104,8 +85,8 @@ export async function GET(req) {
       id: Number(r.id),
       user: r.username,
       username: r.username,
-      role: r.role || 'user',
-      admin: r.role === 'admin',
+      role: normalizeRank(r.role || 'user'),
+      admin: isAdminRole(r.role),
       text: r.text,
       ts: r.created_at,
       created_at: r.created_at,
@@ -130,7 +111,6 @@ export async function GET(req) {
   }
 }
 
-/** Logged-in POST — nowa wiadomość */
 export async function POST(req) {
   try {
     await ensureTable();
@@ -147,9 +127,8 @@ export async function POST(req) {
 
     const body = await req.json().catch(() => ({}));
 
-    // admin clear — kasuje czat u wszystkich
     if (body && body.action === 'clear') {
-      if (user.role !== 'admin') return err('Brak uprawnień', 403);
+      if (!isAdminRole(user.role)) return err('Brak uprawnień', 403);
       await query('DELETE FROM chat_messages');
       const wipeId = await bumpWipeId();
       return noStore({ ok: true, cleared: true, wipeId });
@@ -162,19 +141,20 @@ export async function POST(req) {
     if (!text) return err('Pusta wiadomość', 400);
     if (text.startsWith('/')) return err('Komendy tylko lokalnie', 400);
 
+    const role = normalizeRank(user.role);
     const ins = await query(
       `INSERT INTO chat_messages (user_id, username, role, text)
        VALUES ($1, $2, $3, $4)
        RETURNING id, username, role, text, created_at`,
-      [user.id, user.username, user.role === 'admin' ? 'admin' : 'user', text]
+      [user.id, user.username, role, text]
     );
     const r = ins.rows[0];
     const message = {
       id: Number(r.id),
       user: r.username,
       username: r.username,
-      role: r.role,
-      admin: r.role === 'admin',
+      role: normalizeRank(r.role),
+      admin: isAdminRole(r.role),
       text: r.text,
       ts: r.created_at,
       created_at: r.created_at,
