@@ -22149,18 +22149,26 @@ function applyRankToUser(nick, rankId, byAdmin) {
 async function serverSetRank(nick, rankId) {
   rankId = normalizeRankId(rankId);
   if (!RANK_DEFS[rankId]) throw new Error('Nieznana ranga: ' + rankId);
+  // always hit server so rank is global
+  let data = null;
   if (window.ShuffleAPI && typeof ShuffleAPI.adminSetRole === 'function') {
-    await ShuffleAPI.adminSetRole(nick, rankId);
-    return applyRankToUser(nick, rankId, true);
+    try {
+      data = await ShuffleAPI.adminSetRole(nick, rankId);
+    } catch (e) {
+      // fall through to fetch for real error body
+      data = null;
+    }
   }
-  const res = await fetch('/api/admin/role', {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: nick, role: rankId })
-  });
-  const data = await res.json().catch(function(){ return {}; });
-  if (!res.ok) throw new Error(data.error || 'Set rank fail');
+  if (!data || data.error) {
+    const res = await fetch('/api/admin/role', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: nick, role: rankId, rank: rankId })
+    });
+    data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  }
   return applyRankToUser(nick, (data.user && (data.user.role || data.user.rank)) || rankId, true);
 }
 window.serverSetRank = serverSetRank;
