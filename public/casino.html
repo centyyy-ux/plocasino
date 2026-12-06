@@ -20814,13 +20814,12 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
 
 /* chat dock */
 .chat-dock{
-  position:fixed;right:16px;bottom:calc(18px + var(--safe-bottom));
-  width:min(360px,calc(100vw - 24px));z-index:10060;
+  position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom, 0px));
+  width:min(360px,calc(100vw - 32px));z-index:99999;
   display:flex;flex-direction:column;gap:0;
   font-family:inherit;
   filter:drop-shadow(0 18px 40px rgba(0,0,0,0.55));
   pointer-events:none;
-  /* left/top set by drag JS when moved */
 }
 .chat-dock > *{pointer-events:auto}
 .chat-dock.collapsed .chat-panel{display:none!important}
@@ -20828,16 +20827,23 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
 .chat-toggle{
   align-self:flex-end;border:1px solid rgba(245,215,110,0.45);
   background:linear-gradient(135deg,#1f1f28,#121218);color:#f5d76e;
-  font-weight:800;font-size:13px;padding:10px 16px;border-radius:14px;
-  cursor:grab;display:inline-flex;align-items:center;gap:8px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.45);
-  position:relative;z-index:10061;
+  font-weight:800;font-size:13px;padding:10px 16px;border-radius:999px;
+  cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.4);
+  position:relative;z-index:100000;
   pointer-events:auto!important;
   -webkit-tap-highlight-color:transparent;
   user-select:none;
-  min-width:96px;min-height:40px;
-  justify-content:center;
+  touch-action:manipulation;
+  min-width:96px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
   white-space:nowrap;
+}
+@media (max-width: 768px) {
+  .chat-dock {
+    right: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 24px);
+  }
 }
 .chat-toggle:active{cursor:grabbing}
 .chat-toggle:hover{border-color:#f5d76e;transform:translateY(-1px)}
@@ -36624,7 +36630,8 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
 
 
 <script>
-/* Chat dock drag — UI only, no game/API state */
+<script>
+/* Chat dock drag & tap fix */
 (function () {
   'use strict';
   var KEY = 'nexus_chat_pos_v1';
@@ -36660,7 +36667,6 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
     var dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
 
     function onDown(ev) {
-      // only primary button / touch
       if (ev.type === 'mousedown' && ev.button !== 0) return;
       var pt = ev.touches ? ev.touches[0] : ev;
       dragging = true;
@@ -36670,63 +36676,69 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
       var rect = dock.getBoundingClientRect();
       ol = rect.left;
       ot = rect.top;
-      // switch to left/top positioning immediately
-      applyPos(dock, ol, ot);
-      dock.classList.add('nx-dragging');
-      ev.preventDefault();
     }
+
     function onMove(ev) {
       if (!dragging) return;
       var pt = ev.touches ? ev.touches[0] : ev;
       var dx = pt.clientX - sx;
       var dy = pt.clientY - sy;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      var maxL = Math.max(0, window.innerWidth - 72);
-      var maxT = Math.max(0, window.innerHeight - 44);
-      var nl = clamp(ol + dx, 0, maxL);
-      var nt = clamp(ot + dy, 0, maxT);
-      applyPos(dock, nl, nt);
-      if (ev.cancelable) ev.preventDefault();
+
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+        if (!moved) {
+          moved = true;
+          dock.classList.add('nx-dragging');
+          applyPos(dock, ol, ot);
+        }
+        var maxL = Math.max(0, window.innerWidth - 72);
+        var maxT = Math.max(0, window.innerHeight - 44);
+        var nl = clamp(ol + dx, 0, maxL);
+        var nt = clamp(ot + dy, 0, maxT);
+        applyPos(dock, nl, nt);
+        if (ev.cancelable) ev.preventDefault();
+      }
     }
+
     function onUp(ev) {
       if (!dragging) return;
       dragging = false;
       dock.classList.remove('nx-dragging');
-      var rect = dock.getBoundingClientRect();
-      savePos(rect.left, rect.top);
-      // if user dragged, suppress the click that would toggle
       if (moved) {
+        var rect = dock.getBoundingClientRect();
+        savePos(rect.left, rect.top);
         btn._nxSkipClick = true;
-        setTimeout(function () { btn._nxSkipClick = false; }, 40);
+        setTimeout(function () { btn._nxSkipClick = false; }, 100);
       }
     }
+
     btn.addEventListener('mousedown', onDown);
-    btn.addEventListener('touchstart', onDown, { passive: false });
+    btn.addEventListener('touchstart', onDown, { passive: true });
     window.addEventListener('mousemove', onMove, { passive: false });
     window.addEventListener('touchmove', onMove, { passive: false });
     window.addEventListener('mouseup', onUp);
     window.addEventListener('touchend', onUp);
 
-    // wrap toggle to ignore click after drag
-    var prev = window.toggleChatDock;
-    window.toggleChatDock = function (ev) {
+    btn.addEventListener('click', function (ev) {
       if (btn._nxSkipClick) {
-        if (ev && ev.preventDefault) ev.preventDefault();
+        ev.preventDefault();
+        ev.stopPropagation();
         return false;
       }
-      if (typeof prev === 'function') return prev(ev);
-      return false;
-    };
+      if (typeof window.toggleChatDock === 'function') {
+        window.toggleChatDock(ev);
+      }
+    });
 
     window.addEventListener('resize', function () {
-      var rect = dock.getBoundingClientRect();
       if (dock.style.left) {
+        var rect = dock.getBoundingClientRect();
         var maxL = Math.max(0, window.innerWidth - 72);
         var maxT = Math.max(0, window.innerHeight - 44);
         applyPos(dock, clamp(rect.left, 0, maxL), clamp(rect.top, 0, maxT));
       }
     });
   }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(init, 300);
