@@ -24460,6 +24460,45 @@ html,body{min-height:100dvh}
   0%,100%{ filter:brightness(1); }
   50%{ filter:brightness(1.35) drop-shadow(0 0 6px #fff); }
 }
+
+/* ROULETTE READABILITY */
+.roulette-num-label{
+  width:28px !important;
+  height:28px !important;
+  margin:-14px 0 0 -14px !important;
+  font-size:13px !important;
+  font-weight:900 !important;
+  color:#fff !important;
+  text-shadow:0 0 4px #000, 0 1px 2px #000, 0 0 1px #000 !important;
+  letter-spacing:-0.5px;
+  z-index:4 !important;
+}
+.roulette-wheel-box{
+  width:min(360px,90vw) !important;
+  height:min(360px,90vw) !important;
+}
+.roulette-cell.nx-hit{
+  outline:3px solid #fbbf24 !important;
+  box-shadow:0 0 12px rgba(251,191,36,.85) !important;
+  z-index:2;
+  position:relative;
+}
+.roulette-cell .r-num{
+  font-size:14px !important;
+  font-weight:800 !important;
+}
+@media(max-width:900px){
+  .roulette-num-label{
+    font-size:11px !important;
+    width:22px !important;
+    height:22px !important;
+    margin:-11px 0 0 -11px !important;
+  }
+  .roulette-wheel-box{
+    width:min(300px,88vw) !important;
+    height:min(300px,88vw) !important;
+  }
+}
 </style>
 
 </head>
@@ -28994,7 +29033,7 @@ function buildRoulette() {
   // numbers sit in outer third of the disk, upright relative to pocket
   const box = document.querySelector('.roulette-wheel-box');
   const boxSize = box ? box.clientWidth : 300;
-  const radiusPx = Math.max(70, Math.round(boxSize * 0.32));
+  const radiusPx = Math.max(88, Math.round(boxSize * 0.36));
   const numsEl = document.getElementById('rouletteNums');
   if (numsEl) {
     numsEl.innerHTML = wheelOrder.map(function (num, i) {
@@ -29201,13 +29240,18 @@ async function playRoulette() {
 
     setTimeout(function () {
       var colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
+      var colCss = res === 0 ? '#16a34a' : (redNums.has(res) ? '#ef4444' : '#e5e7eb');
       var el = document.getElementById('rouletteResult');
+      // highlight winning number on felt
+      document.querySelectorAll('.roulette-cell.nx-hit').forEach(function(c){ c.classList.remove('nx-hit'); });
+      var hit = document.querySelector('.roulette-cell[data-n="' + res + '"]');
+      if (hit) hit.classList.add('nx-hit');
       if (totalWin > 0) {
-        if (el) el.innerHTML = '<span style="color:var(--green)">Wypadło ' + res + ' (' + colName + ') · Wygrana +' + totalWin.toFixed(2) + ' zł!</span>';
+        if (el) el.innerHTML = '<span style="color:var(--green);font-weight:800">Wypadło <b style="color:' + colCss + '">' + res + ' · ' + colName + '</b> · Wygrana +' + totalWin.toFixed(2) + ' zł!</span>';
         toast('Wygrana +' + totalWin.toFixed(2) + ' zł!', 'success');
       } else {
-        if (el) el.innerHTML = '<span style="color:var(--red)">Wypadło ' + res + ' (' + colName + ') · −' + totalBet.toFixed(2) + ' zł</span>';
-        toast('Wypadło ' + res, 'error');
+        if (el) el.innerHTML = '<span style="color:var(--red);font-weight:800">Wypadło <b style="color:' + colCss + '">' + res + ' · ' + colName + '</b> · −' + totalBet.toFixed(2) + ' zł</span>';
+        toast('Wypadło ' + res + ' (' + colName + ')', 'error');
       }
     }, ballMs + 200);
   } catch (e) {
