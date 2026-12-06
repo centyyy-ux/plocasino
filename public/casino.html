@@ -1400,7 +1400,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
 }
 .chicken-road-v2{
-  width:100%;height:310px;
+  width:100%;height:340px;
   background:linear-gradient(180deg,#081c15 0%,#122b20 18%,#1b1d26 18%,#1b1d26 82%,#0f291e 82%,#071710 100%);
   border-radius:20px;position:relative;overflow:hidden;
   border:2px solid rgba(74,222,128,0.28);
@@ -1417,9 +1417,12 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .chicken-lane-col{
   flex:1;position:relative;border-left:2px dashed rgba(255,255,255,0.16);
   border-right:2px dashed rgba(255,255,255,0.16);
-  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.25));
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.35)),
+    repeating-linear-gradient(180deg,transparent 0 18px,rgba(251,191,36,0.12) 18px 20px);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:8px 2px;transition:background .25s,box-shadow .25s;overflow:visible;
+  padding:8px 2px;transition:background .25s,box-shadow .25s;overflow:hidden;
+  min-height:0;
 }
 .chicken-lane-col.passed{
   background:linear-gradient(180deg,rgba(34,197,94,0.16),rgba(21,128,61,0.26));
@@ -1455,12 +1458,18 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 @keyframes barrierDrop{from{transform:translateY(-28px) scale(0.4);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 
 .traffic-vehicle{
-  position:absolute;left:50%;top:0;transform:translateX(-50%) translateY(-40px);
-  font-size:28px;z-index:3;pointer-events:none;will-change:transform;
-  filter:drop-shadow(0 6px 10px rgba(0,0,0,0.75));
+  position:absolute;left:50%;top:0;
+  transform:translateX(-50%);
+  font-size:32px;line-height:1;z-index:5;pointer-events:none;
+  will-change:top,transform;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,0.85));
+  transition:none;
+  opacity:1;
 }
-.traffic-vehicle.dir-down{animation:driveDown linear infinite}
-.traffic-vehicle.dir-up{animation:driveUp linear infinite}
+.traffic-vehicle.dir-down,
+.traffic-vehicle.dir-up{
+  animation:none!important; /* JS drives motion */
+}
 @keyframes driveDown{
   0%{transform:translateX(-50%) translateY(-48px)}
   100%{transform:translateX(-50%) translateY(210px)}
@@ -1871,9 +1880,8 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 .chicken-lane-col.passed .traffic-vehicle,
 .chicken-lane-col.dead .traffic-vehicle{
-  animation-play-state: paused !important;
-  opacity: 0.15;
-  filter: grayscale(1);
+  opacity: 0.2 !important;
+  filter: grayscale(1) brightness(0.7);
 }
 .chicken-lane-col.passed .lane-barrier{
   display:block;
@@ -22691,7 +22699,7 @@ body.nx-lucky .mult-pill{display:inline-flex!important}
 /* Crash history scroll */
 .crash-history{max-width:100%;overflow-x:auto;justify-content:flex-start!important;padding-bottom:4px}
 /* Chicken lanes overflow */
-.chicken-lanes-wrap,.chicken-road-v2{max-width:100%;overflow:hidden}
+.chicken-lanes-wrap{max-width:100%;overflow:visible}.chicken-road-v2{max-width:100%;overflow:hidden}
 /* Mines cell min size */
 .mines-board{grid-template-columns:repeat(5,minmax(44px,1fr))!important}
 @media(max-width:480px){
@@ -23216,23 +23224,20 @@ input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
 #gameModal .nx-burst i{animation:nxSpark .7s ease-out forwards}
 
 /* FORCE native chicken traffic + hero (undo any bad overrides) */
-#gameModal .traffic-vehicle.dir-down{
-  animation:driveDown linear infinite!important;
-}
+#gameModal .traffic-vehicle.dir-down,
 #gameModal .traffic-vehicle.dir-up{
-  animation:driveUp linear infinite!important;
+  animation:none!important; /* JS traffic loop */
 }
 #gameModal .traffic-vehicle{
   position:absolute!important;
   left:50%!important;
-  top:0!important;
-  font-size:28px!important;
-  z-index:3!important;
+  font-size:32px!important;
+  z-index:5!important;
   pointer-events:none!important;
-  filter:drop-shadow(0 6px 10px rgba(0,0,0,0.75))!important;
-  will-change:transform!important;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,0.85))!important;
+  will-change:top,transform!important;
+  opacity:1!important;
 }
-/* keyframes live in global — transform based */
 
 #gameModal .chicken-hero,
 #gameModal #chickenSprite.chicken-hero,
@@ -23298,9 +23303,278 @@ input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
 }
 
 /* kill any global nx overrides that still target these */
-.traffic-vehicle.dir-down{animation:driveDown linear infinite!important}
-.traffic-vehicle.dir-up{animation:driveUp linear infinite!important}
+.traffic-vehicle.dir-down,.traffic-vehicle.dir-up{animation:none!important}
 .plinko-ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef3c7,#f59e0b 55%,#b45309);box-shadow:0 0 16px rgba(245,158,11,.9);z-index:5;pointer-events:none;animation:none!important;will-change:left,top,transform}
+
+
+/* chicken traffic readability */
+.chicken-road-v2 .traffic-vehicle{text-shadow:0 0 8px rgba(255,255,255,.35)}
+.chicken-lane-col .lane-mult-tag{backdrop-filter:blur(4px)}
+.plinko-trail{opacity:.7}
+
+/* =====================================================================
+   NEXUS UI/UX + MOTION POLISH LAYER (presentation only — no game/API logic)
+   ===================================================================== */
+:root{
+  --nx-ease:cubic-bezier(.22,1,.36,1);
+  --nx-ease-out:cubic-bezier(.16,1,.3,1);
+  --nx-press:cubic-bezier(.2,.8,.2,1);
+  --nx-radius:16px;
+  --nx-radius-sm:12px;
+  --nx-glass:rgba(13,13,18,.72);
+  --nx-glass-border:rgba(255,255,255,.1);
+  --nx-hairline:rgba(255,255,255,.08);
+  --nx-depth:0 12px 40px rgba(0,0,0,.45);
+  --nx-depth-sm:0 6px 20px rgba(0,0,0,.35);
+  --nx-text-dim:#a8b3c7;
+}
+
+/* Typography / numbers — no layout shift */
+.balance-amount,
+#balanceDisplay,
+.result-text,
+.crash-mult,
+.limbo-mult,
+.stonks-price,
+.chicken-hud-pill span,
+[class*="mult"],
+.nx-tabular{
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+}
+#balanceDisplay{
+  display:inline-block;
+  min-width:7.5ch;
+  text-align:right;
+  transition:transform .28s var(--nx-ease), color .25s ease, text-shadow .25s ease;
+  will-change:auto;
+}
+#balanceDisplay.nx-bal-tick{
+  will-change:transform;
+  transform:scale(1.06);
+  color:#86efac;
+  text-shadow:0 0 18px rgba(34,197,94,.55);
+}
+
+/* Cards / glass */
+.game-card,
+.banner,
+.cmd-card,
+.balance-box,
+.user-chip,
+.chicken-hud,
+.slot-frame,
+.live-dealer{
+  border-radius:var(--nx-radius)!important;
+  border-color:var(--nx-hairline);
+  box-shadow:var(--nx-depth-sm);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:transform .32s var(--nx-ease), box-shadow .32s ease, border-color .25s ease;
+}
+.game-card:hover{
+  transform:translateY(-6px) scale(1.02);
+  border-color:rgba(167,139,250,.55)!important;
+  box-shadow:0 18px 42px rgba(124,58,237,.28), var(--nx-depth-sm);
+}
+.game-card:active{
+  transform:translateY(-2px) scale(.985);
+  transition-duration:.12s;
+}
+
+/* Buttons — press & settle */
+.btn{
+  border-radius:var(--nx-radius-sm)!important;
+  transition:transform .22s var(--nx-press), box-shadow .22s ease, background .22s ease, opacity .2s ease, filter .2s ease!important;
+}
+.btn:hover:not(:disabled){
+  transform:translateY(-1px);
+}
+.btn:active:not(:disabled){
+  transform:translateY(1px) scale(.97);
+  transition-duration:.08s!important;
+}
+.btn:disabled{
+  opacity:.42!important;
+  filter:grayscale(.15);
+  cursor:not-allowed;
+}
+.btn-purple,.btn-green,.btn-gold,.btn-red{
+  box-shadow:0 4px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+/* Topbar / sidebar glass */
+.topbar{
+  background:rgba(6,6,9,.78)!important;
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:1px solid var(--nx-hairline)!important;
+}
+.sidebar{
+  background:rgba(13,13,18,.94)!important;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.nav-item{
+  transition:transform .22s var(--nx-ease), background .22s ease, color .2s ease!important;
+  border-radius:12px!important;
+}
+.nav-item:hover{transform:translateX(3px)}
+.nav-item:active{transform:translateX(1px) scale(.98)}
+
+/* Modal polish */
+.modal-overlay{
+  background:rgba(3,3,8,.82)!important;
+  backdrop-filter:blur(12px) saturate(1.1);
+  -webkit-backdrop-filter:blur(12px) saturate(1.1);
+}
+.modal-overlay.open{animation:nxOverlayIn .24s ease both}
+.modal{
+  border:1px solid var(--nx-glass-border)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(139,92,246,.12)!important;
+  border-radius:20px!important;
+}
+@keyframes nxOverlayIn{from{opacity:0}to{opacity:1}}
+
+/* Result / status — reserved height = zero CLS */
+.result-text{
+  min-height:32px!important;
+  line-height:1.35;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:color .25s ease, opacity .25s ease, transform .3s var(--nx-ease);
+}
+.nx-status-bar{
+  min-height:28px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--nx-text-dim);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.nx-status-bar.ok{color:#4ade80}
+.nx-status-bar.err{color:#f87171}
+.nx-status-bar.warn{color:#fbbf24}
+
+/* Toast */
+.toast{
+  border-radius:14px!important;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--nx-glass-border)!important;
+  box-shadow:var(--nx-depth)!important;
+  transition:opacity .3s var(--nx-ease), transform .3s var(--nx-ease)!important;
+}
+
+/* Game boards — cleaner edges */
+.plinko-board,
+.mines-board,
+.crash-graph,
+.chicken-road-v2,
+.slot-frame,
+.wheel-outer,
+.roulette-wheel,
+.keno-board,
+.floor-grid,
+.tower-rows{
+  border-radius:18px;
+}
+.mine-cell,
+.tower-cell,
+.keno-num,
+.floor-tile,
+.roulette-cell{
+  transition:transform .18s var(--nx-ease), border-color .18s ease, box-shadow .18s ease, background .18s ease!important;
+}
+.mine-cell:hover:not(.revealed):not(.safe):not(.bomb),
+.tower-cell:hover:not(.done):not(.disabled),
+.keno-num:hover,
+.floor-tile:hover:not(.done){
+  transform:translateY(-2px) scale(1.04);
+}
+
+/* Win / lose feedback on visual stage */
+.game-visual.nx-win{
+  animation:nxWinPulse .55s var(--nx-ease);
+}
+.game-visual.nx-lose{
+  animation:nxLosePulse .5s var(--nx-ease);
+}
+@keyframes nxWinPulse{
+  0%{filter:brightness(1)}
+  40%{filter:brightness(1.18)}
+  100%{filter:brightness(1)}
+}
+@keyframes nxLosePulse{
+  0%{filter:brightness(1)}
+  35%{filter:brightness(.88)}
+  100%{filter:brightness(1)}
+}
+
+/* Mobile bottom nav */
+.mobile-bottom-nav{
+  background:rgba(13,13,18,.96)!important;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--nx-hairline)!important;
+}
+.mb-item{transition:transform .2s var(--nx-ease), color .2s ease, background .2s ease!important}
+.mb-item:active{transform:scale(.92)}
+
+/* Readable muted text on dark */
+.game-provider,
+.form-group label,
+.view-all,
+.chat-login-hint,
+.section-title + .view-all{
+  color:var(--nx-text-dim)!important;
+}
+
+/* Scrollbar cleaner */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:#2a2a38;border-radius:999px;border:1px solid rgba(255,255,255,.04)}
+::-webkit-scrollbar-thumb:hover{background:var(--purple,#7c3aed)}
+
+/* Body scroll lock when modal open (class toggled by JS polish) */
+html.nx-modal-lock,
+html.nx-modal-lock body{
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+html.nx-modal-lock body{
+  /* position fixed applied via JS with scrollY restore — class is marker only */
+}
+
+/* Focus rings for a11y without ugliness */
+.btn:focus-visible,
+.nav-item:focus-visible,
+.game-card:focus-visible,
+input:focus-visible,
+select:focus-visible{
+  outline:2px solid rgba(167,139,250,.65);
+  outline-offset:2px;
+}
+
+/* Reduced motion — keep usability, kill decorative motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+  .bg-orbs::before,.bg-orbs::after,.bg-grid,.ambient-particle,.banner::before{
+    animation:none!important;
+  }
+  .game-card:hover{transform:none}
+}
+
+/* Touch: prevent double-tap zoom on controls */
+.btn,.nav-item,.mb-item,.mine-cell,.tower-cell,.keno-num,.floor-tile,.quick-bets button{
+  touch-action:manipulation;
+}
 
 /* ========== end tile fix ========== */
 </style>
@@ -25045,10 +25319,13 @@ function updateUI() {
   /* chat auth surface */
   if (typeof syncChatAuthUI === 'function') syncChatAuthUI();
 
-  const balEl = document.getElementById('balanceDisplay');
-  balEl.textContent = state.balance.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-  balEl.style.transform = 'scale(1.12)';
-  setTimeout(() => { balEl.style.transform = 'scale(1)'; }, 220);
+  /* presentation only — source of truth remains state.balance / server */
+  if (typeof window.nxPresentBalance === 'function') {
+    window.nxPresentBalance(Number(state.balance) || 0);
+  } else {
+    const balEl = document.getElementById('balanceDisplay');
+    if (balEl) balEl.textContent = (Number(state.balance)||0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  }
   const pb = document.getElementById('promoBtn'); if (pb) pb.disabled = !logged;
   document.querySelectorAll('.game-card').forEach(c => c.classList.toggle('locked', !logged));
 }
@@ -26285,6 +26562,12 @@ function openGame(id, name, icon) {
     window._chickenBet = 0;
     window._chickenAlive = false;
     window.rebuildChickenRoad = function() {
+      // stop previous traffic loop
+      if (window._chickenTrafficRAF) {
+        cancelAnimationFrame(window._chickenTrafficRAF);
+        window._chickenTrafficRAF = null;
+      }
+      window._chickenCars = [];
       const d = document.getElementById('chickenDiff').value;
       let steps;
       if (d === 'easy') steps = [1.05, 1.12, 1.20, 1.30, 1.42, 1.58, 1.80];
@@ -26293,26 +26576,75 @@ function openGame(id, name, icon) {
       else steps = [1.08, 1.18, 1.32, 1.50, 1.75, 2.10, 2.60, 3.30];
       window._chickenSteps = steps;
       const wrap = document.getElementById('chickenLanesWrap');
-      const vehicles = ['🚗','🚕','🚙','🏎️','🚐','🚓','🚚','🚑'];
-      wrap.innerHTML = steps.map((s, i) => {
-        const v1 = vehicles[(i * 3) % vehicles.length];
-        const v2 = vehicles[(i * 3 + 4) % vehicles.length];
-        const dir = i % 2 === 0 ? 'dir-down' : 'dir-up';
-        const dur = (1.6 + (i % 4) * 0.35).toFixed(2);
-        const delay1 = -(i * 0.45).toFixed(2);
-        const delay2 = -(i * 0.45 + parseFloat(dur) / 2).toFixed(2);
-        return `<div class="chicken-lane-col" data-i="${i}">
-          <div class="lane-mult-tag">${s.toFixed(2)}x</div>
-          <div class="traffic-vehicle ${dir}" style="animation-duration:${dur}s;animation-delay:${delay1}s">${v1}</div>
-          <div class="traffic-vehicle ${dir}" style="animation-duration:${dur}s;animation-delay:${delay2}s">${v2}</div>
-          <div class="lane-manhole"></div>
-        </div>`;
-      }).join('');
+      if (!wrap) return;
+      const vehicles = ['🚗','🚕','🚙','🏎️','🚐','🚓','🚚','🚑','🚌','🛻'];
+      wrap.innerHTML = '';
+      const cars = [];
+      steps.forEach(function(s, i) {
+        const col = document.createElement('div');
+        col.className = 'chicken-lane-col';
+        col.dataset.i = String(i);
+        col.innerHTML = '<div class="lane-mult-tag">' + s.toFixed(2) + 'x</div><div class="lane-manhole"></div>';
+        wrap.appendChild(col);
+        // 3 cars per lane, staggered, alternating direction
+        const dirDown = (i % 2 === 0);
+        const count = 3;
+        for (let c = 0; c < count; c++) {
+          const el = document.createElement('div');
+          el.className = 'traffic-vehicle ' + (dirDown ? 'dir-down' : 'dir-up');
+          el.textContent = vehicles[(i * 3 + c * 4) % vehicles.length];
+          col.appendChild(el);
+          const laneH = 200; // nominal, measured each frame
+          const speed = 55 + (i % 5) * 18 + c * 12; // px/s
+          const startY = dirDown
+            ? (-40 - c * (laneH / count + 30))
+            : (laneH + 40 + c * (laneH / count + 30));
+          cars.push({
+            el: el,
+            col: col,
+            dir: dirDown ? 1 : -1,
+            y: startY,
+            speed: speed,
+            paused: false
+          });
+        }
+      });
+      window._chickenCars = cars;
+      // continuous traffic loop
+      let last = performance.now();
+      function trafficTick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const list = window._chickenCars || [];
+        for (let i = 0; i < list.length; i++) {
+          const car = list[i];
+          if (!car.el || !car.el.isConnected) continue;
+          if (car.col.classList.contains('passed') || car.col.classList.contains('dead')) {
+            car.el.style.opacity = '0.18';
+            car.el.style.filter = 'grayscale(1)';
+            // still creep slowly so road isn't frozen dead
+            car.y += car.dir * car.speed * dt * 0.25;
+          } else {
+            car.el.style.opacity = '1';
+            car.el.style.filter = '';
+            car.y += car.dir * car.speed * dt;
+          }
+          const h = car.col.clientHeight || 200;
+          if (car.dir > 0 && car.y > h + 50) car.y = -50 - Math.random() * 40;
+          if (car.dir < 0 && car.y < -50) car.y = h + 50 + Math.random() * 40;
+          car.el.style.top = car.y + 'px';
+          car.el.style.transform = 'translateX(-50%)';
+        }
+        window._chickenTrafficRAF = requestAnimationFrame(trafficTick);
+      }
+      window._chickenTrafficRAF = requestAnimationFrame(trafficTick);
+
       const hudLane = document.getElementById('chickenHudLane');
       if (hudLane) hudLane.textContent = '0 / ' + steps.length;
       const sp = document.getElementById('chickenSprite');
       if (sp) { sp.style.left = '26px'; sp.textContent = '🐔'; }
     };
+
     window.rebuildChickenRoad();
     document.getElementById('chickenDiff').onchange = function() {
       if (!window._chickenAlive) window.rebuildChickenRoad();
@@ -27935,7 +28267,7 @@ async function stepChicken() {
       if (col) {
         col.classList.remove('next');
         col.classList.add('passed');
-        col.querySelectorAll('.traffic-vehicle').forEach(function(v){ v.style.animationPlayState = 'paused'; v.style.opacity = '0.12'; });
+        col.querySelectorAll('.traffic-vehicle').forEach(function(v){ v.style.opacity = '0.18'; v.style.filter = 'grayscale(1)'; });
         if (!col.querySelector('.lane-barrier')) {
           const barrier = document.createElement('div');
           barrier.className = 'lane-barrier';
@@ -28601,6 +28933,8 @@ function buildPlinko() {
       el.className = 'peg';
       el.style.left = x + 'px';
       el.style.top = y + 'px';
+      el.style.width = '12px';
+      el.style.height = '12px';
       pegsEl.appendChild(el);
       const peg = { x: x, y: y, r: pegR, el: el, row: r, col: c };
       window._plinkoPegs.push(peg);
@@ -28650,25 +28984,24 @@ async function playPlinko() {
 
 /** Build a sequence of L/R bounces that ends in target bin (natural path, not linear slide). */
 function plinkoPathDecisions(binIdx, binCount, rows) {
-  // After `rows` L/R choices, slot index is in [0..rows] mapped onto bins.
-  // We map binIdx -> number of RIGHT moves.
+  // Map target bin → required RIGHT count, then shuffle a path that still ends there.
   const rightsTarget = Math.round((binIdx / Math.max(1, binCount - 1)) * rows);
   const decisions = [];
   let rights = 0;
   for (let r = 0; r < rows; r++) {
     const remain = rows - r;
     const need = rightsTarget - rights;
-    // prefer random when both options still can reach target
     let goRight;
     if (need <= 0) goRight = false;
     else if (need >= remain) goRight = true;
-    else goRight = Math.random() < 0.5;
-    // keep reachable
-    if (goRight && rights + 1 + (remain - 1) < rightsTarget) goRight = true;
-    if (!goRight && rights + (remain - 1) < rightsTarget) goRight = true;
-    if (goRight && rights + 1 > rightsTarget && rights <= rightsTarget) {
-      // only force if must
-      if (need < remain) goRight = Math.random() < (need / remain);
+    else {
+      // bias slightly toward needed side but keep coin-flip feel
+      const p = 0.35 + 0.30 * (need / remain);
+      goRight = Math.random() < p;
+      // guarantee reachability
+      if (goRight && rights + 1 + (remain - 1) < rightsTarget) goRight = true;
+      if (!goRight && rights + (remain - 1) < rightsTarget) goRight = true;
+      if (goRight && rights + 1 > rightsTarget) goRight = false;
     }
     decisions.push(goRight ? 1 : -1);
     if (goRight) rights++;
@@ -28684,65 +29017,79 @@ function animatePlinkoBall(binIdx, binCount, mult, payout) {
   const boardW = board.clientWidth || L.boardW || 360;
   const boardH = board.clientHeight || L.boardH || 460;
   const binH = L.binH || 48;
-  const floorY = boardH - binH - 6;
-  const ballR = 8;
-  const pegR = (L.pegR || 5.5) + 0.5;
-  const pegs = window._plinkoPegs || [];
-  const gravity = 0.42;
-  const restitution = 0.62;
-  const friction = 0.992;
-  const airDrag = 0.9992;
+  const floorY = boardH - binH - 4;
+  const ballR = 9;
+  const rows = window._plinkoRows;
+  const nRows = rows.length;
+  const spacing = L.spacing || 28;
+  const rowGap = L.rowGap || 30;
 
   const ball = document.createElement('div');
   ball.className = 'plinko-ball';
   board.appendChild(ball);
   window._plinkoBalls = (window._plinkoBalls || 0) + 1;
 
-  // final bin center (outcome from server)
+  // Classic plinko: sequence of L/R that lands in target bin
+  const decisions = plinkoPathDecisions(binIdx, binCount, nRows);
+  // start column near center of first row
+  let col = Math.floor(rows[0].length / 2);
+  // slight random offset start so multi-balls don't stack
+  if (Math.random() < 0.5 && col > 0) col--;
+  else if (col < rows[0].length - 1 && Math.random() < 0.5) col++;
+
+  // Build waypoints: above each peg → contact → exit toward next gap
+  const wps = [];
+  const startX = boardW / 2 + (Math.random() - 0.5) * 14;
+  wps.push({ x: startX, y: 6, kind: 'start' });
+
+  for (let r = 0; r < nRows; r++) {
+    const row = rows[r];
+    col = Math.max(0, Math.min(row.length - 1, col));
+    const peg = row[col];
+    const dir = decisions[r] || (Math.random() < 0.5 ? -1 : 1);
+    // approach just above peg
+    wps.push({ x: peg.x + (Math.random() - 0.5) * 1.5, y: peg.y - ballR - peg.r + 0.5, kind: 'approach', peg: peg });
+    // contact point
+    wps.push({ x: peg.x + dir * 1.2, y: peg.y - 1, kind: 'hit', peg: peg, dir: dir });
+    // bounce exit — arc out to the side then down
+    const exitX = peg.x + dir * (spacing * 0.48) + (Math.random() - 0.5) * 3;
+    const exitY = peg.y + rowGap * 0.55;
+    wps.push({ x: exitX, y: exitY, kind: 'exit', dir: dir });
+    // triangle growth: right move → col+1 next row
+    if (dir > 0) col = col + 1;
+  }
+
   const targetX = ((binIdx + 0.5) / binCount) * boardW;
-  // start slightly randomized near top center, soft bias toward target
-  let x = boardW * 0.5 + (Math.random() - 0.5) * 18;
-  let y = 10;
-  let vx = (targetX - x) * 0.012 + (Math.random() - 0.5) * 1.4;
-  let vy = 0.6 + Math.random() * 0.5;
+  wps.push({ x: targetX + (Math.random() - 0.5) * 4, y: floorY - 2, kind: 'bin' });
+  wps.push({ x: targetX, y: floorY + 10, kind: 'land' });
+
+  let seg = 0;
   let rot = 0;
   let lastTrail = 0;
-  let settled = false;
-  let frames = 0;
-  const maxFrames = 900;
-  // soft steering only after most of the fall so it still looks random
-  const decisions = (typeof plinkoPathDecisions === 'function')
-    ? plinkoPathDecisions(binIdx, binCount, (window._plinkoRows || []).length)
-    : [];
-  let decisionRow = 0;
-  const rowGap = L.rowGap || 30;
-  const topPad = L.topPad || 26;
-  const hitPegs = new Set();
+  let done = false;
 
   function flashPeg(peg) {
     if (!peg || !peg.el) return;
-    peg.el.style.transform = 'translate(-50%,-50%) scale(1.7)';
-    peg.el.style.boxShadow = '0 0 18px #fbbf24, 0 0 6px #fff';
+    peg.el.style.transform = 'translate(-50%,-50%) scale(1.85)';
+    peg.el.style.boxShadow = '0 0 22px #fbbf24, 0 0 8px #fff';
     setTimeout(function () {
       if (!peg.el) return;
       peg.el.style.transform = 'translate(-50%,-50%) scale(1)';
       peg.el.style.boxShadow = '';
-    }, 120);
+    }, 130);
   }
 
-  function finish() {
-    if (settled) return;
-    settled = true;
-    x = targetX;
-    y = floorY + 8;
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
+  function finish(x, y) {
+    if (done) return;
+    done = true;
+    ball.style.left = targetX + 'px';
+    ball.style.top = (floorY + 8) + 'px';
     ball.style.transition = 'opacity .35s ease';
-    const bins = document.querySelectorAll('#plinkoBins .plinko-bin, .plinko-bin');
+    const bins = document.querySelectorAll('#plinkoBins .plinko-bin');
     bins.forEach(function (b) { b.classList.remove('hit'); });
     if (bins[binIdx]) {
       bins[binIdx].classList.add('hit');
-      setTimeout(function () { if (bins[binIdx]) bins[binIdx].classList.remove('hit'); }, 900);
+      setTimeout(function () { if (bins[binIdx]) bins[binIdx].classList.remove('hit'); }, 1000);
     }
     const res = document.getElementById('plinkoResult');
     const payN = Number(payout);
@@ -28758,107 +29105,88 @@ function animatePlinkoBall(binIdx, binCount, mult, payout) {
     setTimeout(function () {
       try { ball.remove(); } catch (e) {}
       window._plinkoBalls = Math.max(0, (window._plinkoBalls || 1) - 1);
-    }, 380);
+    }, 400);
+  }
+
+  // duration for a segment based on distance + kind (hit is snappy, fall is longer)
+  function segDuration(a, b) {
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    if (a.kind === 'hit') return Math.max(55, Math.min(110, 50 + dist * 0.4));
+    if (a.kind === 'start' || a.kind === 'approach') return Math.max(90, Math.min(200, 70 + dist * 0.7));
+    if (a.kind === 'exit') return Math.max(100, Math.min(220, 80 + dist * 0.75));
+    return Math.max(120, Math.min(280, 90 + dist * 0.8));
   }
 
   function frame(now) {
-    if (settled) return;
-    frames++;
-    // integrate
-    vy += gravity;
-    vx *= airDrag;
-    vy *= airDrag;
-    x += vx;
-    y += vy;
-    rot += vx * 3.2;
-
-    // walls
-    if (x < ballR) { x = ballR; vx = Math.abs(vx) * restitution; }
-    if (x > boardW - ballR) { x = boardW - ballR; vx = -Math.abs(vx) * restitution; }
-
-    // peg collisions (circle-circle)
-    for (let i = 0; i < pegs.length; i++) {
-      const p = pegs[i];
-      const dx = x - p.x;
-      const dy = y - p.y;
-      const minD = ballR + pegR;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < minD * minD && d2 > 0.0001) {
-        const d = Math.sqrt(d2);
-        const nx = dx / d;
-        const ny = dy / d;
-        // separate
-        const overlap = minD - d;
-        x += nx * overlap;
-        y += ny * overlap;
-        // reflect velocity
-        const vn = vx * nx + vy * ny;
-        if (vn < 0) {
-          vx = (vx - (1 + restitution) * vn * nx) * friction;
-          vy = (vy - (1 + restitution) * vn * ny) * friction;
-          // tiny random scatter so path isn't robotic
-          vx += (Math.random() - 0.5) * 0.55;
-          // soft bias toward target after bounce (keeps server outcome)
-          const bias = (targetX - x) * 0.018;
-          vx += bias;
-          // optional decision nudge near row
-          if (decisions.length && y > topPad) {
-            const approxRow = Math.min(decisions.length - 1, Math.floor((y - topPad) / rowGap));
-            if (approxRow >= decisionRow && decisions[approxRow] != null) {
-              vx += decisions[approxRow] * 0.35;
-              decisionRow = approxRow + 1;
-            }
-          }
-          const key = p.row + ':' + p.col;
-          if (!hitPegs.has(key)) {
-            hitPegs.add(key);
-            flashPeg(p);
-          }
-        }
-      }
+    if (done) return;
+    if (seg >= wps.length - 1) {
+      finish(wps[wps.length - 1].x, wps[wps.length - 1].y);
+      return;
     }
-
-    // floor / bin zone
-    if (y >= floorY - ballR) {
-      // steer into target bin over last stretch
-      const pull = (targetX - x) * 0.22;
-      vx += pull;
-      x += pull * 0.35;
-      y = floorY - ballR;
-      vy *= -0.22;
-      vx *= 0.7;
-      if (Math.abs(vy) < 0.35 && Math.abs(vx) < 0.55 && Math.abs(x - targetX) < (boardW / binCount) * 0.55) {
-        finish();
-        return;
-      }
-      if (frames > 120 && Math.abs(y - (floorY - ballR)) < 1.5 && Math.abs(vy) < 0.8) {
-        finish();
-        return;
-      }
-    }
-
-    if (frames > maxFrames || y > boardH + 40) {
-      finish();
+    const a = wps[seg];
+    const b = wps[seg + 1];
+    if (!a._t0) a._t0 = now;
+    const dur = segDuration(a, b);
+    let t = (now - a._t0) / dur;
+    if (t >= 1) {
+      if (b.kind === 'hit' && b.peg) flashPeg(b.peg);
+      else if (a.kind === 'hit' && a.peg) flashPeg(a.peg);
+      seg++;
+      if (wps[seg]) wps[seg]._t0 = now;
+      requestAnimationFrame(frame);
       return;
     }
 
+    // Gravity-shaped interpolation:
+    // x: ease slightly, y: accelerate (t^2) when falling down
+    const falling = b.y >= a.y;
+    let uX = t;
+    // smooth horizontal
+    uX = t * t * (3 - 2 * t); // smoothstep
+    let uY;
+    if (falling) {
+      // accelerate downward like gravity
+      uY = t * t;
+    } else {
+      // bounce up — ease out
+      uY = 1 - (1 - t) * (1 - t);
+    }
+    // on hit segments, pop sideways faster
+    if (a.kind === 'hit') {
+      uX = 1 - Math.pow(1 - t, 2.4);
+      uY = t;
+    }
+
+    let x = a.x + (b.x - a.x) * uX;
+    let y = a.y + (b.y - a.y) * uY;
+
+    // micro wobble in air (not on hit)
+    if (a.kind === 'exit' || a.kind === 'start') {
+      x += Math.sin(now * 0.03 + seg) * 0.5;
+    }
+
+    // clamp walls
+    if (x < ballR) x = ballR;
+    if (x > boardW - ballR) x = boardW - ballR;
+
+    rot += (b.x - a.x) * 0.12;
     ball.style.left = x + 'px';
     ball.style.top = y + 'px';
-    ball.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)';
+    ball.style.transform = 'translate(-50%,-50%) rotate(' + (rot) + 'deg)';
 
-    if (now - lastTrail > 36) {
+    if (now - lastTrail > 32 && (a.kind === 'exit' || a.kind === 'start' || a.kind === 'approach')) {
       lastTrail = now;
       const tr = document.createElement('div');
       tr.className = 'plinko-trail';
       tr.style.left = x + 'px';
       tr.style.top = y + 'px';
       board.appendChild(tr);
-      setTimeout(function () { try { tr.remove(); } catch (e) {} }, 260);
+      setTimeout(function () { try { tr.remove(); } catch (e) {} }, 240);
     }
     requestAnimationFrame(frame);
   }
-  ball.style.left = x + 'px';
-  ball.style.top = y + 'px';
+  ball.style.left = wps[0].x + 'px';
+  ball.style.top = wps[0].y + 'px';
   ball.style.transform = 'translate(-50%,-50%)';
   requestAnimationFrame(frame);
 }
@@ -34846,6 +35174,10 @@ window.toggleChatDock = toggleChatDock;
     window.closeGame = function(){
       try{ if(typeof stopCrash === 'function') stopCrash(); }catch(e){}
       try{ if(typeof stopStonksLive === 'function') stopStonksLive(); }catch(e){}
+      try{
+        if(window._chickenTrafficRAF){ cancelAnimationFrame(window._chickenTrafficRAF); window._chickenTrafficRAF=null; }
+        window._chickenCars = [];
+      }catch(e){}
       return _cg.apply(this, arguments);
     };
     window.closeGame._nxStop = true;
@@ -34940,5 +35272,154 @@ window.nxScoreFloat = function(root, text, color){
 };
 window.nxPing = function(){ return { ok: true, v: 4 }; };
 </script>
+
+<script>
+/* NEXUS presentation polish — does NOT mutate game/API state or balances */
+(function () {
+  'use strict';
+  var _balShown = null;
+  var _balRAF = null;
+  var _lockY = 0;
+
+  function fmtPL(n) {
+    n = Number(n);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  }
+
+  /** Visual-only balance tween. Never writes state.balance. */
+  window.nxPresentBalance = function (target) {
+    var el = document.getElementById('balanceDisplay');
+    if (!el) return;
+    target = Number(target);
+    if (!isFinite(target)) target = 0;
+    var from = _balShown;
+    if (from == null || !isFinite(from)) {
+      from = target;
+      _balShown = target;
+      el.textContent = fmtPL(target);
+      return;
+    }
+    if (Math.abs(from - target) < 0.001) {
+      _balShown = target;
+      el.textContent = fmtPL(target);
+      return;
+    }
+    if (_balRAF) cancelAnimationFrame(_balRAF);
+    var t0 = performance.now();
+    var dur = 420;
+    el.classList.add('nx-bal-tick');
+    function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      // ease out cubic
+      var e = 1 - Math.pow(1 - t, 3);
+      var v = from + (target - from) * e;
+      el.textContent = fmtPL(v);
+      if (t < 1) {
+        _balRAF = requestAnimationFrame(step);
+      } else {
+        _balShown = target;
+        el.textContent = fmtPL(target);
+        el.classList.remove('nx-bal-tick');
+        _balRAF = null;
+      }
+    }
+    _balRAF = requestAnimationFrame(step);
+  };
+
+  function anyModalOpen() {
+    return !!document.querySelector('.modal-overlay.open');
+  }
+
+  function syncModalLock() {
+    var open = anyModalOpen();
+    var html = document.documentElement;
+    if (open) {
+      if (!html.classList.contains('nx-modal-lock')) {
+        _lockY = window.scrollY || window.pageYOffset || 0;
+        html.classList.add('nx-modal-lock');
+        document.body.style.position = 'fixed';
+        document.body.style.top = '-' + _lockY + 'px';
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+      }
+    } else if (html.classList.contains('nx-modal-lock')) {
+      html.classList.remove('nx-modal-lock');
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, _lockY || 0);
+    }
+  }
+
+  // Observe modal class changes without wrapping open/close APIs
+  var mo = new MutationObserver(function () { syncModalLock(); });
+  document.querySelectorAll('.modal-overlay').forEach(function (node) {
+    mo.observe(node, { attributes: true, attributeFilter: ['class'] });
+  });
+  // late modals
+  setTimeout(function () {
+    document.querySelectorAll('.modal-overlay').forEach(function (node) {
+      mo.observe(node, { attributes: true, attributeFilter: ['class'] });
+    });
+  }, 0);
+
+  // Backdrop click close — skip when game modal has active round if buttons disabled
+  document.addEventListener('click', function (ev) {
+    var ov = ev.target;
+    if (!ov || !ov.classList || !ov.classList.contains('modal-overlay')) return;
+    if (!ov.classList.contains('open')) return;
+    // game modal: only close if primary action buttons not mid-request
+    if (ov.id === 'gameModal') {
+      var busy = ov.querySelector('.btn:disabled');
+      // still allow close — closeGame already exists; user asked backdrop close when not conflicting
+      // If chicken/crash live, closeGame stops loops — OK
+      if (typeof closeGame === 'function') closeGame();
+      return;
+    }
+    ov.classList.remove('open');
+    syncModalLock();
+  }, true);
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    var tag = (el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    if (el.isContentEditable) return true;
+    return false;
+  }
+
+  // Keyboard: Escape already handled elsewhere; Space/Enter → primary visible game CTA
+  document.addEventListener('keydown', function (ev) {
+    if (isTypingTarget(document.activeElement)) return;
+    if (ev.key !== ' ' && ev.key !== 'Enter') return;
+    var gm = document.getElementById('gameModal');
+    if (!gm || !gm.classList.contains('open')) return;
+    // prefer enabled primary buttons inside game controls
+    var btn =
+      gm.querySelector('.game-controls .btn-green:not([disabled])') ||
+      gm.querySelector('.game-controls .btn-purple:not([disabled])') ||
+      gm.querySelector('.game-controls button.btn:not([disabled])');
+    if (!btn) return;
+    // ignore if display none
+    if (btn.offsetParent === null) return;
+    ev.preventDefault();
+    btn.click();
+  }, true);
+
+  // Init displayed balance from DOM text if present
+  try {
+    var el = document.getElementById('balanceDisplay');
+    if (el && el.textContent) {
+      var n = parseFloat(String(el.textContent).replace(/[^\d,.-]/g, '').replace(',', '.'));
+      if (isFinite(n)) _balShown = n;
+    }
+  } catch (e) {}
+})();
+</script>
+
 </body>
 </html>
