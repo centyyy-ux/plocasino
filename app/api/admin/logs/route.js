@@ -2,6 +2,7 @@
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
+const { isAdminRole, normalizeRank } = require('../../../../lib/ranks');
 
 export async function GET() {
   try {
@@ -12,7 +13,7 @@ export async function GET() {
     if (meRes.rowCount === 0) return err('Użytkownik nie istnieje', 401);
     const me = meRes.rows[0];
     if (me.banned) return err('Konto zbanowane', 403);
-    if (me.role !== 'admin') return err('Brak uprawnień administratora', 403);
+    if (!isAdminRole(normalizeRank(me.role))) return err('Brak uprawnień administratora', 403);
 
     const res = await query(`
       SELECT a.id, a.action, a.target_id, a.meta, a.created_at,
