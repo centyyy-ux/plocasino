@@ -700,40 +700,87 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 
 /* ROULETTE */
 .roulette-stage{width:100%;max-width:580px}
-.roulette-wheel-box{position:relative;width:min(260px,68vw);height:min(260px,68vw);margin:0 auto 20px}
+.roulette-wheel-box{
+  position:relative;
+  width:min(300px,78vw);
+  height:min(300px,78vw);
+  margin:0 auto 18px;
+  border-radius:50%!important;
+  /* kill any box-level spin animation that warps the circle */
+  animation:none!important;
+}
+.roulette-bowl{
+  position:absolute;inset:0;
+  border-radius:50%!important;
+  background:
+    radial-gradient(circle at 50% 42%, #2a2a32 0%, #141418 55%, #0a0a0c 100%);
+  box-shadow:
+    inset 0 0 0 10px #1a1a1f,
+    inset 0 0 0 14px #c9a227,
+    inset 0 0 0 18px #1a1a1f,
+    0 18px 40px rgba(0,0,0,.55);
+  overflow:hidden;
+}
 .roulette-wheel{
-  width:100%;height:100%;border-radius:50%;border:10px solid #d4af37;
-  box-shadow:0 0 0 4px #14141d,0 0 48px rgba(212,175,55,.45),inset 0 0 30px rgba(0,0,0,.6);
-  position:relative;overflow:hidden;transition:transform 5s cubic-bezier(.08,.7,.1,1);
+  position:absolute;
+  inset:22px;
+  border-radius:50%!important;
+  border:3px solid #111;
+  box-shadow:
+    inset 0 0 24px rgba(0,0,0,.55),
+    0 0 0 2px #3f3f46;
+  overflow:hidden;
+  transform-origin:50% 50%;
+  will-change:transform;
+  /* conic gradient set by JS */
+  background:#18181b;
 }
-.roulette-wheel-nums{position:absolute;inset:0;pointer-events:none}
+.roulette-wheel-nums{
+  position:absolute;inset:0;pointer-events:none;border-radius:50%;
+}
 .roulette-num-label{
-  position:absolute;left:50%;top:50%;width:50%;height:50%;transform-origin:0 0;
-  font-size:11px;font-weight:800;color:#fff;display:flex;align-items:flex-start;
-  justify-content:center;padding-top:12px;text-shadow:0 1px 3px #000;pointer-events:none;
-}
-.roulette-ball-track{
-  position:absolute;inset:12px;border-radius:50%;pointer-events:none;z-index:5;
+  position:absolute;
+  left:50%;top:50%;
+  width:22px;height:22px;
+  margin:-11px 0 0 -11px;
+  font-size:10px;font-weight:900;color:#fff;
+  text-align:center;line-height:22px;
+  text-shadow:0 1px 2px #000;
+  pointer-events:none;
+  transform-origin:center center;
+  /* JS: rotate(Adeg) translateY(-Rpx) rotate(Adeg) for radial text */
 }
 .roulette-ball-arm{
-  position:absolute;inset:0;border-radius:50%;
+  position:absolute;inset:8px;border-radius:50%;
   transform-origin:50% 50%;
+  pointer-events:none;z-index:6;
   will-change:transform;
 }
 .roulette-ball{
-  position:absolute;width:14px;height:14px;
-  background:radial-gradient(circle at 35% 30%,#fff,#e2e8f0 55%,#94a3b8);
+  position:absolute;
+  width:12px;height:12px;
+  top:4px;left:50%;margin-left:-6px;
   border-radius:50%;
-  box-shadow:0 0 14px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.55);
-  top:2px;left:50%;margin-left:-7px;
-  /* ball does NOT rotate on its own — arm carries it */
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#e2e8f0 45%,#94a3b8 100%);
+  box-shadow:0 0 10px #fff,0 2px 4px rgba(0,0,0,.6);
   transform:none!important;
+  pointer-events:none;
 }
-.roulette-center-dot{
-  position:absolute;top:50%;left:50%;width:40px;height:40px;
-  background:radial-gradient(circle at 35% 30%,#fde047,#a16207);
-  border:4px solid #fff;border-radius:50%;transform:translate(-50%,-50%);z-index:4;
-  box-shadow:0 0 15px rgba(0,0,0,.5);
+.roulette-center-dot,.roulette-hub{
+  position:absolute;top:50%;left:50%;
+  width:44px;height:44px;
+  margin:-22px 0 0 -22px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fef3c7,#ca8a04 55%,#854d0e);
+  border:3px solid #f8fafc;
+  box-shadow:0 0 16px rgba(253,224,71,.45), inset 0 2px 6px rgba(255,255,255,.35);
+  z-index:4;pointer-events:none;
+}
+.roulette-frets{
+  position:absolute;inset:20px;border-radius:50%;
+  pointer-events:none;z-index:3;
+  background:repeating-conic-gradient(from 0deg, transparent 0deg 4deg, rgba(0,0,0,.22) 4deg 5deg);
+  opacity:.55;mix-blend-mode:multiply;
 }
 .roulette-table-wrap{display:flex;flex-direction:column;gap:8px;width:100%;overflow-x:auto;padding-bottom:4px}
 .roulette-table{
@@ -2235,12 +2282,11 @@ body::before{
 .roulette-outside button.red-btn{background:linear-gradient(180deg,#be123c,#9f1239)}
 .roulette-outside button.black-btn{background:linear-gradient(180deg,#1f2937,#0f172a)}
 .roulette-wheel{
-  border:6px solid #1c1917;
+  border-radius:50%!important;
+  border:3px solid #1c1917;
   box-shadow:
-    0 0 0 3px #ca8a04,
-    0 0 0 6px #1c1917,
-    0 20px 50px rgba(0,0,0,.6),
-    inset 0 0 30px rgba(0,0,0,.4);
+    inset 0 0 28px rgba(0,0,0,.5),
+    0 0 0 1px rgba(201,162,39,.35);
 }
 .roulette-center-dot{
   background:radial-gradient(circle at 35% 30%,#fef3c7,#ca8a04 55%,#854d0e);
@@ -22466,8 +22512,7 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
 /* Keno */
 .keno-grid button.hit,.keno-board button.hit{animation:nxKenoHit .45s ease}
 /* Roulette */
-.roulette-wheel-box{animation:nxSoftGlowLoop 3s ease-in-out infinite}
-.roulette-wheel-box.spinning{animation:nxSpinSlow 3s cubic-bezier(.12,.7,.1,1)}
+.roulette-wheel-box{animation:none!important}
 /* Blackjack / Baccarat */
 .bj-hand .card-face:nth-child(1){animation-delay:.05s}
 .bj-hand .card-face:nth-child(2){animation-delay:.12s}
@@ -23498,11 +23543,14 @@ input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
 .chicken-road-v2,
 .slot-frame,
 .wheel-outer,
-.roulette-wheel,
 .keno-board,
 .floor-grid,
 .tower-rows{
   border-radius:18px;
+}
+/* roulette stays a CIRCLE — never 18px */
+.roulette-wheel,.roulette-bowl,.roulette-wheel-box{
+  border-radius:50%!important;
 }
 .mine-cell,
 .tower-cell,
@@ -26740,11 +26788,16 @@ function openGame(id, name, icon) {
     vis.innerHTML = `
       <div class="roulette-stage">
         <div class="roulette-wheel-box">
-          <div class="roulette-wheel" id="rouletteWheel">
-            <div class="roulette-wheel-nums" id="rouletteNums"></div>
-            <div class="roulette-center-dot"></div>
+          <div class="roulette-bowl">
+            <div class="roulette-wheel" id="rouletteWheel">
+              <div class="roulette-frets"></div>
+              <div class="roulette-wheel-nums" id="rouletteNums"></div>
+              <div class="roulette-hub" id="rouletteHub"></div>
+            </div>
+            <div class="roulette-ball-arm" id="rouletteBallArm">
+              <div class="roulette-ball" id="rouletteBall"></div>
+            </div>
           </div>
-          <div class="roulette-ball-track"><div class="roulette-ball-arm" id="rouletteBallArm"><div class="roulette-ball" id="rouletteBall"></div></div></div>
         </div>
         <div class="roulette-table-wrap">
           <div class="roulette-outside" id="rouletteOutside"></div>
@@ -28250,9 +28303,11 @@ function buildRoulette() {
     return `${col} ${i*step}deg ${(i+1)*step}deg`;
   }).join(',');
   document.getElementById('rouletteWheel').style.background = `conic-gradient(${stops})`;
-  document.getElementById('rouletteNums').innerHTML = wheelOrder.map((num, i) => {
+  const radiusPx = 108; // matches ~ inset 22 + rim on 300px wheel
+  document.getElementById('rouletteNums').innerHTML = wheelOrder.map(function (num, i) {
     const mid = i * step + step / 2;
-    return `<div class="roulette-num-label" style="transform:rotate(${mid}deg)">${num}</div>`;
+    // rotate to pocket, push out to rim, counter-rotate so digits stay readable along radius
+    return '<div class="roulette-num-label" style="transform:rotate(' + mid + 'deg) translateY(-' + radiusPx + 'px) rotate(' + mid + 'deg)">' + num + '</div>';
   }).join('');
 
   const wrap = document.querySelector('.roulette-table-wrap');
