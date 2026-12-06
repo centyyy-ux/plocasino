@@ -24242,11 +24242,14 @@ html,body{min-height:100dvh}
 .roulette-wheel,
 #rouletteBallArm,
 .roulette-ball-arm{
-  transition: transform 0.01s linear;
   will-change: transform !important;
-  transform: rotate(0deg);
   backface-visibility: hidden !important;
   -webkit-backface-visibility: hidden !important;
+}
+.roulette-wheel.nx-spinning,
+.roulette-ball-arm.nx-spinning,
+#rouletteBallArm.nx-spinning{
+  /* transition set inline by JS for the spin duration */
 }
 .roulette-wheel.nx-spinning,
 .roulette-ball-arm.nx-spinning{
@@ -29103,33 +29106,55 @@ async function playRoulette() {
     const ballTurns = 9 + Math.floor(Math.random() * 3);
     rBallRot = ballTurns * 360; // ends at 0 = top
 
-    function forceSpin(el, fromAng, toAng, ms, ease) {
-      if (!el) return;
-      el.classList.add('nx-spinning');
-      el.style.webkitTransition = 'none';
-      el.style.transition = 'none';
-      el.style.webkitTransform = 'rotate(' + fromAng + 'deg)';
-      el.style.transform = 'rotate(' + fromAng + 'deg)';
-      void el.offsetWidth;
-      el.style.webkitTransition = 'transform ' + ms + 'ms ' + ease;
-      el.style.transition = 'transform ' + ms + 'ms ' + ease;
-      el.style.webkitTransform = 'rotate(' + toAng + 'deg)';
-      el.style.transform = 'rotate(' + toAng + 'deg)';
-      setTimeout(function(){ el.classList.remove('nx-spinning'); }, ms + 100);
+    // Guaranteed visible spin via rAF (CSS transitions were being killed by other rules)
+    function rafSpin(el, fromAng, toAng, ms, easeOut) {
+      if (!el) return Promise.resolve();
+      return new Promise(function (resolve) {
+        el.classList.add('nx-spinning');
+        el.style.transition = 'none';
+        el.style.webkitTransition = 'none';
+        var start = null;
+        function frame(ts) {
+          if (start === null) start = ts;
+          var t = Math.min(1, (ts - start) / ms);
+          // ease-out cubic
+          var e = easeOut ? (1 - Math.pow(1 - t, 3)) : t;
+          var ang = fromAng + (toAng - fromAng) * e;
+          el.style.transform = 'rotate(' + ang + 'deg)';
+          el.style.webkitTransform = 'rotate(' + ang + 'deg)';
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            el.style.transform = 'rotate(' + toAng + 'deg)';
+            el.style.webkitTransform = 'rotate(' + toAng + 'deg)';
+            el.classList.remove('nx-spinning');
+            resolve();
+          }
+        }
+        el.style.transform = 'rotate(' + fromAng + 'deg)';
+        el.style.webkitTransform = 'rotate(' + fromAng + 'deg)';
+        requestAnimationFrame(frame);
+      });
     }
-    // read current computed rotation-ish: start from last known
-    const prevW = (window._nxLastWheel || 0);
-    const prevB = (window._nxLastBall || 0);
-    forceSpin(wheel, prevW, rWheelRot, 5800, 'cubic-bezier(.06,.7,.1,1)');
-    forceSpin(arm, prevB, rBallRot, 6200, 'cubic-bezier(.05,.65,.08,1)');
+
+    var prevW = (window._nxLastWheel || 0);
+    var prevB = (window._nxLastBall || 0);
+    // ensure we always travel a long visible arc even if targets wrap
+    if (Math.abs(rWheelRot - prevW) < 720) rWheelRot = prevW - (6 + Math.floor(Math.random() * 3)) * 360 - pocketMidFromTop;
+    if (Math.abs(rBallRot - prevB) < 720) rBallRot = prevB + (9 + Math.floor(Math.random() * 3)) * 360;
+
+    var wheelMs = 5500;
+    var ballMs = 6000;
+    rafSpin(wheel, prevW, rWheelRot, wheelMs, true);
+    rafSpin(arm, prevB, rBallRot, ballMs, true);
     window._nxLastWheel = rWheelRot;
     window._nxLastBall = rBallRot;
-    const ballEl = document.getElementById('rouletteBall');
-    if (ballEl) { ballEl.style.transition = ''; ballEl.style.transform = ''; }
+    var ballEl = document.getElementById('rouletteBall');
+    if (ballEl) { ballEl.style.transition = 'none'; ballEl.style.transform = ''; }
 
     setTimeout(function () {
-      const colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
-      const el = document.getElementById('rouletteResult');
+      var colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
+      var el = document.getElementById('rouletteResult');
       if (totalWin > 0) {
         if (el) el.innerHTML = '<span style="color:var(--green)">Wypadło ' + res + ' (' + colName + ') · Wygrana +' + totalWin.toFixed(2) + ' zł!</span>';
         toast('Wygrana +' + totalWin.toFixed(2) + ' zł!', 'success');
@@ -29137,7 +29162,7 @@ async function playRoulette() {
         if (el) el.innerHTML = '<span style="color:var(--red)">Wypadło ' + res + ' (' + colName + ') · −' + totalBet.toFixed(2) + ' zł</span>';
         toast('Wypadło ' + res, 'error');
       }
-    }, 6300);
+    }, ballMs + 150);
   } catch (e) {
     toast(e.message || 'Błąd ruletki', 'error');
   }
