@@ -1,7 +1,7 @@
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
-const { isAdminRole, normalizeRank } = require('../../../../lib/ranks');
+const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
 
 export async function POST(req) {
   try {
@@ -12,7 +12,7 @@ export async function POST(req) {
     if (meRes.rowCount === 0) return err('Użytkownik nie istnieje', 401);
     const me = meRes.rows[0];
     if (me.banned) return err('Konto zbanowane', 403);
-    if (!isAdminRole(normalizeRank(me.role))) return err('Brak uprawnień administratora', 403);
+    if (!isStaffOrAdmin(me.role) && !isStaffOrAdmin(normalizeRank(me.role))) return err('Brak uprawnień administratora', 403);
 
     const body = await req.json().catch(() => ({}));
     const username = String(body.username || '').trim();
