@@ -20735,22 +20735,29 @@ body{background:radial-gradient(ellipse at 20% 0%,rgba(245,215,110,0.06),transpa
   font-family:inherit;
   filter:drop-shadow(0 18px 40px rgba(0,0,0,0.55));
   pointer-events:none;
+  /* left/top set by drag JS when moved */
 }
 .chat-dock > *{pointer-events:auto}
 .chat-dock.collapsed .chat-panel{display:none!important}
 .chat-dock:not(.collapsed) .chat-panel{display:flex!important}
 .chat-toggle{
-  align-self:flex-end;border:1px solid rgba(245,215,110,0.35);
-  background:linear-gradient(135deg,#1a1a1f,#0a0a0c);color:#f5d76e;
-  font-weight:800;font-size:12px;padding:10px 14px;border-radius:14px 14px 4px 14px;
-  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  align-self:flex-end;border:1px solid rgba(245,215,110,0.45);
+  background:linear-gradient(135deg,#1f1f28,#121218);color:#f5d76e;
+  font-weight:800;font-size:13px;padding:10px 16px;border-radius:14px;
+  cursor:grab;display:inline-flex;align-items:center;gap:8px;
   box-shadow:0 8px 24px rgba(0,0,0,0.45);
   position:relative;z-index:10061;
   pointer-events:auto!important;
   -webkit-tap-highlight-color:transparent;
   user-select:none;
+  min-width:96px;min-height:40px;
+  justify-content:center;
+  white-space:nowrap;
 }
+.chat-toggle:active{cursor:grabbing}
 .chat-toggle:hover{border-color:#f5d76e;transform:translateY(-1px)}
+.chat-dock.nx-dragging .chat-toggle{cursor:grabbing}
+.chat-dock.nx-dragging{filter:drop-shadow(0 22px 48px rgba(0,0,0,0.7))}
 .chat-panel{
   background:rgba(10,10,12,0.94);backdrop-filter:blur(16px);
   border:1px solid rgba(255,255,255,0.1);border-radius:16px 16px 6px 16px;
@@ -23576,6 +23583,27 @@ select:focus-visible{
   touch-action:manipulation;
 }
 
+
+/* plinko pegs centered on coordinates */
+#plinkoBoard .peg,
+.plinko-board .peg{
+  position:absolute!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;
+  border-radius:50%!important;
+}
+#plinkoBoard .plinko-bins{
+  display:flex!important;
+  width:100%!important;
+  box-sizing:border-box;
+}
+#plinkoBoard .plinko-bin{
+  flex:1 1 0!important;
+  min-width:0!important;
+  text-align:center;
+  font-size:clamp(9px,2.4vw,11px)!important;
+  padding:4px 1px!important;
+}
 /* ========== end tile fix ========== */
 </style>
 </head>
@@ -26812,11 +26840,8 @@ function openGame(id, name, icon) {
           <button class="btn btn-outline" data-r="high">Wysoka</button>
         </div>
       </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-purple" style="flex:1;padding:13px" onclick="playPlinko()">● Upuść 1</button>
-        <button class="btn btn-outline" style="flex:1;padding:13px" onclick="playPlinkoMulti(3)">●●● ×3</button>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px">Fizyka + multi-ball · możesz spuszczać kolejne w trakcie</div>`;
+      <button class="btn btn-purple" id="plinkoDropBtn" style="width:100%;padding:14px;font-size:15px" onclick="playPlinko()">● Upuść</button>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Każde kliknięcie = kolejna kulka (możesz spamować)</div>`;
     vis.innerHTML = `
       <div class="plinko-board" id="plinkoBoard">
         <div class="plinko-pegs" id="plinkoPegs"></div>
@@ -28910,31 +28935,43 @@ function buildPlinko() {
   window._plinkoPegs = [];
   window._plinkoRows = [];
   const board = document.getElementById('plinkoBoard');
-  const boardW = (board && board.clientWidth) ? board.clientWidth : 360;
-  const boardH = (board && board.clientHeight) ? board.clientHeight : 460;
-  const rows = 11;
-  const topPad = 26;
+  // force layout read
+  const boardW = Math.max(280, (board && board.clientWidth) ? board.clientWidth : 360);
+  const boardH = Math.max(360, (board && board.clientHeight) ? board.clientHeight : 460);
+  const m = getPlinkoMults();
+  const binCount = (m && m.length) ? m.length : 10;
+  const sidePad = 8;
+  const topPad = 20;
   const binH = 48;
-  const usableH = boardH - topPad - binH - 16;
-  const rowGap = usableH / (rows - 1);
+  const usableW = boardW - sidePad * 2;
+  const binW = usableW / binCount;
+  // peg spacing = bin width → bottom pegs sit exactly on bin walls
+  const spacing = binW;
+  // bottom row: binCount-1 pegs (walls between bins)
+  const bottomCols = binCount - 1;
+  const topCols = 2;
+  const rows = bottomCols - topCols + 1; // e.g. 9-2+1 = 8 rows
+  const usableH = boardH - topPad - binH - 10;
+  const rowGap = usableH / Math.max(1, rows - 1);
   const pegR = 5.5;
-  const maxCols = rows + 2;
-  const spacing = Math.min(32, (boardW - 28) / (maxCols + 1));
 
   for (let r = 0; r < rows; r++) {
-    const cols = r + 3;
+    const cols = topCols + r;
+    // center row; bottom row centers align to bin boundaries:
+    // boundary j is at sidePad + (j+1)*binW for j=0..binCount-2
     const rowW = (cols - 1) * spacing;
     const startX = (boardW - rowW) / 2;
+    const y = topPad + r * rowGap;
     const rowPegs = [];
     for (let c = 0; c < cols; c++) {
       const x = startX + c * spacing;
-      const y = topPad + r * rowGap;
       const el = document.createElement('div');
       el.className = 'peg';
       el.style.left = x + 'px';
       el.style.top = y + 'px';
-      el.style.width = '12px';
-      el.style.height = '12px';
+      el.style.width = '11px';
+      el.style.height = '11px';
+      el.style.transform = 'translate(-50%,-50%)';
       pegsEl.appendChild(el);
       const peg = { x: x, y: y, r: pegR, el: el, row: r, col: c };
       window._plinkoPegs.push(peg);
@@ -28950,11 +28987,20 @@ function buildPlinko() {
     topPad: topPad,
     rowGap: rowGap,
     binH: binH,
-    pegR: pegR
+    pegR: pegR,
+    sidePad: sidePad,
+    binCount: binCount,
+    binW: binW
   };
-  const m = getPlinkoMults();
   const bins = document.getElementById('plinkoBins');
-  if (bins) bins.innerHTML = m.map(function (x) { return '<div class="plinko-bin">' + x + 'x</div>'; }).join('');
+  if (bins) {
+    bins.style.paddingLeft = sidePad + 'px';
+    bins.style.paddingRight = sidePad + 'px';
+    bins.style.boxSizing = 'border-box';
+    bins.innerHTML = m.map(function (x) {
+      return '<div class="plinko-bin" style="flex:1 1 0;min-width:0">' + x + 'x</div>';
+    }).join('');
+  }
 }
 
 function playPlinkoMulti(n) {
@@ -35112,7 +35158,7 @@ window.toggleChatDock = toggleChatDock;
 </script>
 
 <div class="chat-dock collapsed" id="chatDock">
-  <button type="button" class="chat-toggle" id="chatToggleBtn" onclick="return window.toggleChatDock && window.toggleChatDock(event)">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">0</span></button>
+  <button type="button" class="chat-toggle" id="chatToggleBtn" title="Przeciągnij żeby przenieść · kliknij żeby otworzyć">💬 Chat <span id="chatUnread" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px">0</span></button>
   <div class="chat-panel" id="chatPanel">
     <div class="chat-head">
       <b>NEXUS CHAT</b>
@@ -35418,6 +35464,117 @@ window.nxPing = function(){ return { ok: true, v: 4 }; };
       if (isFinite(n)) _balShown = n;
     }
   } catch (e) {}
+})();
+</script>
+
+
+<script>
+/* Chat dock drag — UI only, no game/API state */
+(function () {
+  'use strict';
+  var KEY = 'nexus_chat_pos_v1';
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function applyPos(dock, left, top) {
+    if (!dock) return;
+    dock.style.left = left + 'px';
+    dock.style.top = top + 'px';
+    dock.style.right = 'auto';
+    dock.style.bottom = 'auto';
+  }
+  function loadPos(dock) {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (!p || p.left == null || p.top == null) return;
+      var maxL = Math.max(0, window.innerWidth - 80);
+      var maxT = Math.max(0, window.innerHeight - 48);
+      applyPos(dock, clamp(Number(p.left), 0, maxL), clamp(Number(p.top), 0, maxT));
+    } catch (e) {}
+  }
+  function savePos(left, top) {
+    try { localStorage.setItem(KEY, JSON.stringify({ left: left, top: top })); } catch (e) {}
+  }
+  function init() {
+    var dock = document.getElementById('chatDock');
+    var btn = document.getElementById('chatToggleBtn');
+    if (!dock || !btn || btn._nxDrag) return;
+    btn._nxDrag = true;
+    loadPos(dock);
+
+    var dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
+
+    function onDown(ev) {
+      // only primary button / touch
+      if (ev.type === 'mousedown' && ev.button !== 0) return;
+      var pt = ev.touches ? ev.touches[0] : ev;
+      dragging = true;
+      moved = false;
+      sx = pt.clientX;
+      sy = pt.clientY;
+      var rect = dock.getBoundingClientRect();
+      ol = rect.left;
+      ot = rect.top;
+      // switch to left/top positioning immediately
+      applyPos(dock, ol, ot);
+      dock.classList.add('nx-dragging');
+      ev.preventDefault();
+    }
+    function onMove(ev) {
+      if (!dragging) return;
+      var pt = ev.touches ? ev.touches[0] : ev;
+      var dx = pt.clientX - sx;
+      var dy = pt.clientY - sy;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      var maxL = Math.max(0, window.innerWidth - 72);
+      var maxT = Math.max(0, window.innerHeight - 44);
+      var nl = clamp(ol + dx, 0, maxL);
+      var nt = clamp(ot + dy, 0, maxT);
+      applyPos(dock, nl, nt);
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function onUp(ev) {
+      if (!dragging) return;
+      dragging = false;
+      dock.classList.remove('nx-dragging');
+      var rect = dock.getBoundingClientRect();
+      savePos(rect.left, rect.top);
+      // if user dragged, suppress the click that would toggle
+      if (moved) {
+        btn._nxSkipClick = true;
+        setTimeout(function () { btn._nxSkipClick = false; }, 40);
+      }
+    }
+    btn.addEventListener('mousedown', onDown);
+    btn.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove, { passive: false });
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+
+    // wrap toggle to ignore click after drag
+    var prev = window.toggleChatDock;
+    window.toggleChatDock = function (ev) {
+      if (btn._nxSkipClick) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        return false;
+      }
+      if (typeof prev === 'function') return prev(ev);
+      return false;
+    };
+
+    window.addEventListener('resize', function () {
+      var rect = dock.getBoundingClientRect();
+      if (dock.style.left) {
+        var maxL = Math.max(0, window.innerWidth - 72);
+        var maxT = Math.max(0, window.innerHeight - 44);
+        applyPos(dock, clamp(rect.left, 0, maxL), clamp(rect.top, 0, maxT));
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 300);
 })();
 </script>
 
