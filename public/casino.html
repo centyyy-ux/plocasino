@@ -28,6 +28,7 @@ html,body{
   background-color:var(--bg);
   color:var(--text);
   min-height:100vh;
+  min-height:100dvh;
   overflow-x:hidden;
   touch-action:manipulation;
 }
@@ -162,7 +163,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .nav-divider.cmd-divider.visible{display:block}
 
 /* MAIN & TOPBAR */
-.main{margin-left:252px;flex:1;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;width:calc(100% - 252px)}
+.main{margin-left:252px;flex:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;z-index:1;width:calc(100% - 252px)}
 .topbar{
   height:72px;border-bottom:1px solid var(--border);
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -958,17 +959,29 @@ button,input,select{font-family:inherit;touch-action:manipulation}
 .hilo-card-big.red{color:#dc2626}
 
 /* COINFLIP */
-.coin-stage{perspective:700px}
-.coin{width:156px;height:156px;position:relative;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.8,.3,1)}
+.coin-stage{perspective:800px;-webkit-perspective:800px}
+.coin{
+  width:min(156px,42vw);height:min(156px,42vw);position:relative;
+  transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform 1.2s cubic-bezier(.2,.8,.3,1);
+  -webkit-transition:-webkit-transform 1.2s cubic-bezier(.2,.8,.3,1);
+  margin:0 auto;will-change:transform;
+}
 .coin-face{
   position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:60px;backface-visibility:hidden;border:4px solid rgba(255,255,255,0.28);
+  font-size:clamp(40px,12vw,60px);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:4px solid rgba(255,255,255,0.28);
   box-shadow:0 0 48px rgba(59,130,246,.45),inset 0 0 20px rgba(0,0,0,0.3);
+  -webkit-transform:translateZ(1px);transform:translateZ(1px);
 }
 .coin-front{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
-.coin-back{background:linear-gradient(145deg,#f59e0b,#b45309);transform:rotateY(180deg)}
-.coin.flip-orzel{transform:rotateY(1800deg)}
-.coin.flip-reszka{transform:rotateY(1980deg)}
+.coin-back{
+  background:linear-gradient(145deg,#f59e0b,#b45309);
+  transform:rotateY(180deg);-webkit-transform:rotateY(180deg) translateZ(1px);
+}
+.coin.flip-orzel{transform:rotateY(1800deg);-webkit-transform:rotateY(1800deg)}
+.coin.flip-reszka{transform:rotateY(1980deg);-webkit-transform:rotateY(1980deg)}
 
 /* KENO */
 .keno-board{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;width:min(430px, 92vw)}
@@ -1354,7 +1367,7 @@ button,input,select{font-family:inherit;touch-action:manipulation}
   .cmd-grid-2{grid-template-columns:1fr}
   .cmd-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cmd-tabs::-webkit-scrollbar{display:none}
-  .cmd-tab{flex-shrink:0;white-nowrap:nowrap}
+  .cmd-tab{flex-shrink:0;white-space:nowrap}
 
   .game-layout{display:flex;flex-direction:column-reverse;min-height:auto}
   .game-visual{min-height:260px;padding:14px 10px}
@@ -23853,6 +23866,123 @@ select:focus-visible{
 }
 /* ========== end tile fix ========== */
 </style>
+
+<style id="nx-mobile-fix">
+/* ===== NEXUS MOBILE HARD FIX (roulette / coinflip / cmd / stages) ===== */
+html,body{min-height:100dvh}
+.main{min-height:100dvh}
+
+@media (max-width:900px){
+  /* kill horizontal min-width traps on roulette */
+  .roulette-table,
+  .roulette-table-wrap,
+  .roulette-outside,
+  .roulette-dozens,
+  .roulette-cols-row{
+    min-width:0 !important;
+    width:100% !important;
+    max-width:100% !important;
+  }
+  .roulette-table-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:8px;
+  }
+  .roulette-stage{max-width:100%}
+  .roulette-wheel-box{
+    width:min(280px,78vw) !important;
+    height:min(280px,78vw) !important;
+  }
+  .roulette-outside{
+    grid-template-columns:repeat(3,1fr) !important;
+    gap:6px !important;
+  }
+  .roulette-dozens{
+    grid-template-columns:repeat(3,1fr) !important;
+  }
+  .roulette-cell{
+    min-height:40px !important;
+    font-size:12px !important;
+    padding:4px 2px !important;
+  }
+  .roulette-outside button,
+  .roulette-dozens button{
+    min-height:42px !important;
+    padding:10px 4px !important;
+    font-size:12px !important;
+  }
+
+  /* game stage: don't clip animations */
+  .game-layout{display:flex !important;flex-direction:column-reverse !important;min-height:auto !important}
+  .game-visual{
+    min-height:240px !important;
+    overflow:visible !important;
+    padding:12px 8px !important;
+  }
+  .game-controls{width:100% !important;max-width:100% !important}
+
+  /* coinflip */
+  .coin-stage{perspective:800px;-webkit-perspective:800px;width:100%;display:flex;justify-content:center}
+  .coin{
+    width:min(140px,40vw) !important;
+    height:min(140px,40vw) !important;
+  }
+
+  /* cmd panel sheet */
+  .cmd-modal{
+    max-width:100% !important;
+    width:100% !important;
+    max-height:min(92vh,92dvh) !important;
+    border-radius:18px 18px 0 0 !important;
+    padding:16px 12px calc(16px + var(--safe-bottom)) !important;
+    overflow:auto !important;
+  }
+  .cmd-tabs{
+    flex-wrap:nowrap !important;
+    overflow-x:auto !important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    gap:6px !important;
+  }
+  .cmd-tabs::-webkit-scrollbar{display:none}
+  .cmd-tab{
+    flex-shrink:0 !important;
+    white-space:nowrap !important;
+    font-size:12px !important;
+    padding:8px 10px !important;
+  }
+  .cmd-grid-2{grid-template-columns:1fr !important;gap:10px !important}
+  .cmd-quick-row button{min-height:40px !important}
+
+  /* bottom safe */
+  .mobile-bottom-nav{
+    padding-bottom:calc(6px + var(--safe-bottom)) !important;
+  }
+  .content{padding:14px 10px calc(88px + var(--safe-bottom)) !important}
+
+  /* general stages */
+  .crash-graph{height:200px !important}
+  .plinko-board{height:min(360px,55vh) !important;max-width:100% !important}
+  .keno-board{width:min(100%,96vw) !important;gap:4px !important}
+  .tower-stage{flex-direction:column !important;align-items:center !important}
+  .nx-stage,.orbit-stage,.live-table-stage{max-width:100% !important}
+}
+
+@media (max-width:480px){
+  .roulette-outside{grid-template-columns:repeat(2,1fr) !important}
+  .roulette-cell{min-height:36px !important;font-size:11px !important}
+  .btn{min-height:44px}
+  .coinflip-btns .btn,.coin-stage + * .btn{min-width:0 !important;flex:1}
+}
+
+@media (max-width:360px){
+  .roulette-wheel-box{
+    width:min(240px,84vw) !important;
+    height:min(240px,84vw) !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="bg-orbs"></div>
@@ -25352,14 +25482,18 @@ async function refreshKnownAccounts(showMsg) {
       const list = await ShuffleAPI.listUsers();
       if (Array.isArray(list)) list.forEach(registerAccount);
     } else {
-      const resp = await fetch('/api/users', { credentials: 'include' });
+      const resp = await fetch('/api/admin/users', { credentials: 'include' });
       if (resp.ok) {
         const data = await resp.json();
         const arr = Array.isArray(data) ? data : (data.users || []);
         arr.forEach(registerAccount);
+      } else if (showMsg) {
+        toast('Lista kont niedostępna (HTTP ' + resp.status + ')', 'error');
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    if (showMsg) toast((e && e.message) || 'Nie udało się pobrać kont', 'error');
+  }
   populateAccountSelects();
   if (showMsg) toast('Odświeżono listę kont (' + knownAccounts.length + ')', 'success');
 }
@@ -26237,14 +26371,17 @@ async function syncBalanceToBackend(username, newBalance, reason) {
   try {
     if (typeof ShuffleAPI.adminSetBalance === 'function') {
       const res = await ShuffleAPI.adminSetBalance(username, newBalance, reason || 'cmd');
-      if (res && res.balance != null && getUserKey(username) === getUserKey(state.user)) {
-        state.balance = Number(res.balance);
+      const bal = res && (res.balance != null ? res.balance : (res.user && res.user.balance));
+      if (bal != null && getUserKey(username) === getUserKey(state.user)) {
+        state.balance = Number(bal);
         updateUI();
       }
     } else if (getUserKey(username) === getUserKey(state.user) && typeof ShuffleAPI.settle === 'function') {
       await ShuffleAPI.settle('cmd_admin', 0, newBalance, reason || 'cmd');
     }
-  } catch (e) {}
+  } catch (e) {
+    try { toast(e.message || 'Sync salda nieudany', 'error'); } catch (_) {}
+  }
 }
 function applyAccountBalanceChange(username, nextBalance, logText) {
   const k = getUserKey(username);
@@ -28964,7 +29101,8 @@ async function playCoinflip(pick) {
     let delta = (targetMod - curMod + 360) % 360;
     if (delta === 0) delta = 360;
     coinAngle += 1800 + delta;
-    coin.style.transform = `rotateY(${coinAngle}deg)`;
+    coin.style.webkitTransform = 'rotateY(' + coinAngle + 'deg)';
+    coin.style.transform = 'rotateY(' + coinAngle + 'deg)';
     setTimeout(() => {
       if (data.won) {
         document.getElementById('coinResult').innerHTML = `<span style="color:var(--green)">${res.toUpperCase()} · +${Number(data.payout).toFixed(2)} zł</span>`;
