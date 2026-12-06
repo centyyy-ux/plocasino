@@ -81,6 +81,10 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Błąd zmiany salda');
+      // route returns { user: { balance, ... } } — normalize for CMD UI
+      if (data && data.balance == null && data.user && data.user.balance != null) {
+        data.balance = Number(data.user.balance);
+      }
       return data;
     },
     async adminBan(username, banned, reason) {
