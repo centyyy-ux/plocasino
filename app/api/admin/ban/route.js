@@ -1,13 +1,13 @@
 const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
-const { isAdminRole, normalizeRank } = require('../../../../lib/ranks');
+const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
 
 async function requireAdmin() {
   const session = await getSession();
   if (!session?.sub) return { error: err('Brak sesji', 401) };
   const res = await query('SELECT id, role, banned FROM users WHERE id = $1', [session.sub]);
-  if (res.rowCount === 0 || res.rows[0].banned || !isAdminRole(normalizeRank(res.rows[0].role))) {
+  if (res.rowCount === 0 || res.rows[0].banned || !isStaffOrAdmin(normalizeRank(res.rows[0].role))) {
     return { error: err('Brak uprawnień', 403) };
   }
   return { adminId: res.rows[0].id };
