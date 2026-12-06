@@ -24441,6 +24441,25 @@ html,body{min-height:100dvh}
 }
 /* ========== END REAL ROULETTE LOOK v3 ========== */
 
+
+/* ball rests on winning pocket after spin */
+.roulette-ball{
+  transition: top 0.45s cubic-bezier(.2,.8,.2,1), transform 0.45s ease !important;
+}
+.roulette-ball.nx-in-pocket{
+  top: 22% !important; /* slide from rim into pocket band */
+  box-shadow:
+    0 0 8px rgba(255,255,255,.95),
+    0 2px 6px rgba(0,0,0,.65),
+    0 0 0 1px rgba(0,0,0,.25);
+}
+.roulette-ball.nx-highlight{
+  animation: nxBallPulse 0.9s ease-in-out 2;
+}
+@keyframes nxBallPulse{
+  0%,100%{ filter:brightness(1); }
+  50%{ filter:brightness(1.35) drop-shadow(0 0 6px #fff); }
+}
 </style>
 
 </head>
@@ -29096,15 +29115,15 @@ async function playRoulette() {
     let arm = document.getElementById('rouletteBallArm');
     if (!arm) arm = document.querySelector('.roulette-ball-arm');
 
-    // wheel: several full turns + land with winning pocket under top pointer
-    // final wheel angle brings pocketMidFromTop to 0 (top)
+    // wheel lands so winning pocket center is at top (under pointer)
     const wheelTurns = 6 + Math.floor(Math.random() * 3);
     const targetWheel = -pocketMidFromTop - wheelTurns * 360;
     rWheelRot = targetWheel;
 
-    // ball: spins opposite, more turns, ends at top (pointer) where it "drops"
+    // ball spins opposite; final absolute angle = same top (0) so it sits ON the winning pocket
+    // (pocket is under pointer at top after wheel stops)
     const ballTurns = 9 + Math.floor(Math.random() * 3);
-    rBallRot = ballTurns * 360; // ends at 0 = top
+    rBallRot = ballTurns * 360; // ends at 0deg = top = winning field
 
     // Guaranteed visible spin via rAF (CSS transitions were being killed by other rules)
     function rafSpin(el, fromAng, toAng, ms, easeOut) {
@@ -29145,12 +29164,22 @@ async function playRoulette() {
 
     var wheelMs = 5500;
     var ballMs = 6000;
+    // reset ball from previous pocket
+    var ballEl = document.getElementById('rouletteBall');
+    if (ballEl) {
+      ballEl.classList.remove('nx-in-pocket', 'nx-highlight');
+      ballEl.style.top = '';
+    }
+
     rafSpin(wheel, prevW, rWheelRot, wheelMs, true);
-    rafSpin(arm, prevB, rBallRot, ballMs, true);
+    rafSpin(arm, prevB, rBallRot, ballMs, true).then(function () {
+      // ball finished at top — drop it onto the winning pocket on the wheel
+      if (ballEl) {
+        ballEl.classList.add('nx-in-pocket', 'nx-highlight');
+      }
+    });
     window._nxLastWheel = rWheelRot;
     window._nxLastBall = rBallRot;
-    var ballEl = document.getElementById('rouletteBall');
-    if (ballEl) { ballEl.style.transition = 'none'; ballEl.style.transform = ''; }
 
     setTimeout(function () {
       var colName = res === 0 ? 'Zielone' : (redNums.has(res) ? 'Czerwone' : 'Czarne');
@@ -29162,7 +29191,7 @@ async function playRoulette() {
         if (el) el.innerHTML = '<span style="color:var(--red)">Wypadło ' + res + ' (' + colName + ') · −' + totalBet.toFixed(2) + ' zł</span>';
         toast('Wypadło ' + res, 'error');
       }
-    }, ballMs + 150);
+    }, ballMs + 200);
   } catch (e) {
     toast(e.message || 'Błąd ruletki', 'error');
   }
