@@ -5,10 +5,7 @@ const { query } = require('../../../../lib/db');
 const { getSession } = require('../../../../lib/auth');
 const { json, err } = require('../../../../lib/api');
 
-function isAdminRole(r) {
-  const id = String(r || '').toLowerCase();
-  return id === 'admin' || id === 'owner';
-}
+const { isAdminRole, isStaffOrAdmin, normalizeRank } = require('../../../../lib/ranks');
 function normalizeRank(r) {
   r = String(r || 'user').trim().toLowerCase();
   if (r === 'mod') r = 'moderator';
@@ -25,7 +22,7 @@ export async function GET() {
     if (meRes.rowCount === 0) return err('Użytkownik nie istnieje', 401);
     const me = meRes.rows[0];
     if (me.banned) return err('Konto zbanowane', 403);
-    if (!isAdminRole(me.role)) {
+    if (!isStaffOrAdmin(me.role)) {
       return err('Brak uprawnień administratora (role=' + String(me.role) + ')', 403);
     }
 
